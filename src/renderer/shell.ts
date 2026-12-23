@@ -4,8 +4,10 @@ import type { Snapshot } from '../shared/types.ts';
 import { app } from './bridge.ts';
 import { courseText, h, svg } from './dom.ts';
 import { calm, kick, set, spring } from './motion.ts';
-import { mapPage, settingsPage, wordsPage } from './pages/later.ts';
+import { mapPage } from './pages/map.ts';
+import { settingsPage } from './pages/settings.ts';
 import { todayPage } from './pages/today.ts';
+import { wordsPage } from './pages/words.ts';
 import type { Scene } from './scene.ts';
 import { isMuted, setMuted, snd } from './sound.ts';
 
@@ -15,6 +17,8 @@ export interface RideSidebar { at(group: number): void; time(secondsLeft: number
 export interface ShellContext {
   scene: Scene;
   refresh(next?: Snapshot): Promise<void>;
+  /** Takes in a snapshot that the page on screen already shows, so that it is not drawn again. */
+  keep(next: Snapshot): void;
   depart(): void;
   endRide(): void;
 }
@@ -32,7 +36,7 @@ const PAGES: [PageId, string, (s: Snapshot, context: ShellContext) => Page][] = 
 
 let context: ShellContext;
 let current: PageId = 'today';
-/** The last snapshot drawn, for the line's name on the sidebar of a ride. */
+/** The last snapshot taken in, which a page is drawn from. */
 let latest: Snapshot;
 let markY = 0;
 
@@ -184,7 +188,7 @@ function stopButton(s: Snapshot, id: PageId, label: string): HTMLElement {
     }
     if (current === id) return;
     snd.clack(0.9);
-    turn(s, id, current);
+    turn(latest, id, current);
   };
   button.onkeydown = (event) => {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];

@@ -802,6 +802,32 @@ test('a host that lets go after a skip is not told to open later', async (t) => 
   assert.equal(opened(), 0);
 });
 
+test('settings that cannot be saved are refused and left as they were', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, store, calls, saved } = await setup(t, { state: ready() });
+  const save = store.save;
+  store.save = () => Promise.reject(new Error('the disk is full'));
+  await assert.rejects(app.setSettings({ minutes: 9, startWithWindows: true }), /could not be saved/);
+  const { settings } = await app.snapshot();
+  assert.deepEqual([settings.minutes, settings.startWithWindows], [7, false]);
+  // Windows was told, and then told otherwise.
+  assert.deepEqual(calls, ['startup true', 'startup false']);
+  store.save = save;
+  await app.setSettings({ sounds: false });
+  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: false });
+});
+
+test('a write that another program gets in the way of for a moment still lands', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'fl-app-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  // A folder where the save wants to write its file, gone again shortly.
+  await mkdir(join(dir, 'state.tmp.json'));
+  const gone = sleep(150).then(() => rm(join(dir, 'state.tmp.json'), { recursive: true }));
+  await new Store(dir).save(ready({ line: 'spanish' }));
+  await gone;
+  assert.equal((JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')) as AppState).line, 'spanish');
+});
+
 test('a release when nothing is locked changes nothing', async (t) => {
   const { app, calls, saved } = await setup(t, { state: ready() });
   app.released();

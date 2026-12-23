@@ -63,7 +63,7 @@ for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventL
 
 installPress();
 const scene = new Scene(document.getElementById('scene') as HTMLCanvasElement);
-const context: ShellContext = { scene, refresh, depart: () => void depart(), endRide: () => void endRide() };
+const context: ShellContext = { scene, refresh, keep, depart: () => void depart(), endRide: () => void endRide() };
 initShell(context);
 
 let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' = 'none';
@@ -113,6 +113,16 @@ function render(s: Snapshot) {
   }
   if (view === 'ride' && s.phase === 'arrived') return void arrival();
   today(s);
+}
+
+/** For a change that the page on screen made and shows already, such as a setting. */
+function keep(s: Snapshot) {
+  // A lock that came on meanwhile must still change the screen.
+  if (s.phase !== latest!.phase || s.locked !== latest!.locked) return render(s);
+  latest = s;
+  shown = JSON.stringify(s);
+  keepSnapshot(s);
+  setMuted(!s.settings.sounds);
 }
 
 async function refresh(next?: Snapshot) {

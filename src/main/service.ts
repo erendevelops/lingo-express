@@ -467,14 +467,27 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#state = { ...this.#state, settings };
   }
 
+  /** A choice that cannot be kept is refused, so that the screen never shows what will be forgotten. */
   async setSettings(s: Partial<Settings>): Promise<Snapshot> {
     this.#requireUnlocked();
-    const before = this.#state.settings.startWithWindows;
+    const before = this.#state.settings;
     this.#applySettings(s);
-    const { startWithWindows } = this.#state.settings;
-    if (startWithWindows !== before) attempt(() => this.#host.setStartup(startWithWindows));
-    await this.#save();
+    const after = this.#state.settings;
+    const startup = after.startWithWindows !== before.startWithWindows;
+    if (startup) attempt(() => this.#host.setStartup(after.startWithWindows));
+    if (!(await this.#save())) {
+      this.#undoSettings(before, after);
+      if (startup) attempt(() => this.#host.setStartup(before.startWithWindows));
+      throw new Error('The setting could not be saved');
+    }
     return this.snapshot();
+  }
+
+  /** Puts back what was changed, unless it has been changed again since. */
+  #undoSettings(before: Settings, after: Settings) {
+    const now = this.#state.settings;
+    const back = <K extends keyof Settings>(key: K): Settings[K] => (now[key] === after[key] ? before[key] : now[key]);
+    this.#state = { ...this.#state, settings: { minutes: back('minutes'), startWithWindows: back('startWithWindows'), sounds: back('sounds') } };
   }
 
   async setLine(id: string): Promise<Snapshot> {
@@ -563,11 +576,13 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   }
 
   /** A failed save loses nothing: the state stays here and goes out with the next one. */
-  async #save(): Promise<void> {
+  async #save(): Promise<boolean> {
     try {
       await this.#store.save(this.#state);
+      return true;
     } catch (error) {
       console.error('Could not save:', error);
+      return false;
     }
   }
 }

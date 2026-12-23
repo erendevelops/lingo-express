@@ -11,8 +11,11 @@ const clampMinutes = (n: number) => Math.max(LOWEST, Math.min(HIGHEST, n));
 /** The angle of the lever at so many minutes. */
 const angle = (n: number) => -55 + (n - LOWEST) * 22;
 
+/** A control that can also be told what to show, without saying that it changed. */
+export type Control<T> = HTMLElement & { show(value: T): void };
+
 /** The ride length, clicking into each minute. */
-export function lever(minutes: number, onchange: (minutes: number) => void): HTMLElement {
+export function lever(minutes: number, onchange: (minutes: number) => void): Control<number> {
   let value = clampMinutes(minutes);
   const space = 'http://www.w3.org/2000/svg';
   const arc = svg([], { box: '30 0 240 156', name: 'arc' });
@@ -74,11 +77,15 @@ export function lever(minutes: number, onchange: (minutes: number) => void): HTM
     event.preventDefault();
     aim(step ? clampMinutes(value + step) : event.key === 'Home' ? LOWEST : HIGHEST);
   };
-  return el;
+  const show = (n: number) => {
+    value = clampMinutes(n);
+    paint(false);
+  };
+  return Object.assign(el, { show });
 }
 
 /** A train running between two stops, with On or Off in words. */
-export function toggle(label: string, on: boolean, onchange: (on: boolean) => void): HTMLElement {
+export function toggle(label: string, on: boolean, onchange: (on: boolean) => void): Control<boolean> {
   let value = on;
   const knob = h('span', { class: 'kn' });
   const word = h('span', { class: 'tx' });
@@ -97,5 +104,9 @@ export function toggle(label: string, on: boolean, onchange: (on: boolean) => vo
     paint(false);
     snd.clack(1.4);
   };
-  return el;
+  const show = (next: boolean) => {
+    value = next;
+    paint(false);
+  };
+  return Object.assign(el, { show });
 }

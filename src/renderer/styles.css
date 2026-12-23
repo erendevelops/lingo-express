@@ -195,6 +195,84 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page .got .tk.punched { padding-right: 50px; }
 .page .note { margin-top: 26px; font-size: 1rem; }
 
+/* ---------- The Line Map ---------- */
+.head .note { margin-top: 4px; font-size: 1rem; }
+.page .head .note { margin: 4px 0 0; }
+.map { position: relative; margin-top: 6px; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 16; }
+.map .track { stroke: #cbd6cf; }
+.map .gone { stroke: var(--line); }
+.page .map h2 { position: absolute; margin: 0; font-size: clamp(1rem, 1.6vw, 1.375rem); white-space: nowrap; }
+.mstop { position: absolute; width: 46px; height: 46px; margin: -23px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; scroll-margin-top: 80px; }
+.mstop::before { content: ""; position: absolute; box-sizing: border-box; inset: 11px; border: 4px solid #7b8a83; border-radius: 50%; background: #fff; transition: scale .22s cubic-bezier(.3, 1.7, .5, 1); }
+.mstop.coming::before { border-color: #a7b5ae; }
+.mstop.did::before { background: var(--ink); border-color: var(--ink); }
+.mstop.next::before { inset: 4px; border-color: var(--ink); background: var(--line); }
+.mstop:hover::before { scale: 1.3; }
+.mstop[aria-pressed="true"]::before { scale: 1.3; border-color: var(--ink); box-shadow: 0 0 0 5px var(--line); }
+.mstop .label { position: absolute; left: 50%; bottom: 43px; translate: -50% 0; white-space: nowrap; font-size: clamp(.8125rem, 1.35vw, 1.125rem); font-weight: 600; }
+.mstop .label.glyphs { font-size: clamp(1rem, 1.7vw, 1.375rem); }
+.mstop.next .label, .mstop[aria-pressed="true"] .label { bottom: 52px; }
+.mstop.coming .label { color: #56635d; font-weight: 500; }
+.mstop.coming .label.glyphs { font-weight: 400; }
+/* The sign stays at the foot of the page, however far down the line runs. */
+.page:has(> .info) { padding-bottom: 0; }
+.page > .info { position: sticky; z-index: 1; bottom: 0; display: flex; align-items: center; gap: 26px; min-height: 104px; margin-top: 4px; padding: 14px 0 20px; background: var(--page); }
+/* What runs under the sign fades out, and is not cut off. */
+.page > .info::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(rgba(237, 242, 238, 0), var(--page)); pointer-events: none; }
+.info .nm { flex: none; min-width: 170px; padding: 13px 22px 21px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; text-align: center; font-size: 1.875rem; line-height: 1.3; font-weight: 600; }
+.info .nm.glyphs { font-weight: 700; }
+.info > div { min-width: 0; }
+.info strong { display: block; font-size: 1.25rem; }
+
+/* ---------- Words ---------- */
+.tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.tabs { position: relative; display: flex; }
+.tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ink); }
+.tabs button { position: relative; z-index: 1; min-height: 46px; padding: 0 22px; border: 0; background: none; font-weight: 600; cursor: pointer; transition: color .15s; }
+.tabs button[aria-pressed="true"] { color: #fff; }
+.tabs button:focus-visible { outline-offset: 2px; }
+.slider { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 9px 9px 0 0; }
+/* The dark is the slider's, but the chosen tab has to be legible without it. */
+.tabs button[aria-pressed="true"] { background: rgba(13, 26, 22, .6); border-radius: 9px 9px 0 0; }
+.find { display: flex; align-items: center; gap: 12px; width: 290px; max-width: 100%; min-height: 48px; border-bottom: 4px solid var(--ink); cursor: text; }
+.find:focus-within { border-color: var(--line); box-shadow: 0 3px 0 var(--ink); }
+.find svg { width: 24px; flex: none; }
+.find input { flex: 1; min-width: 0; padding: 6px 0; border: 0; outline: 0; box-shadow: none; background: none; color: inherit; font: inherit; font-size: 1.125rem; user-select: text; caret-color: #a46f00; }
+.find input::placeholder { color: #55635d; opacity: 1; }
+.words { margin-top: 20px; }
+.words [role="row"] { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr 1.1fr 1fr; align-items: center; gap: 12px; min-height: 60px; border-top: 2px solid var(--rule); }
+.words .columns { min-height: 38px; border: 0; color: var(--ink-2); }
+.words .word:hover { background: #fff; }
+.words [role="cell"] { min-width: 0; overflow-wrap: break-word; }
+.words b { font-size: 1.5rem; }
+.sig { display: flex; align-items: center; gap: 10px; }
+.sig i { display: flex; gap: 4px; padding: 5px 6px; border-radius: 11px; background: var(--ink); }
+.sig i::before, .sig i::after, .sig i u { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #47554f; }
+.sig.s1 i::before, .sig.s2 i::before, .sig.s2 i u, .sig.s3 i::before, .sig.s3 i u, .sig.s3 i::after { background: var(--line); }
+.none { padding: 40px 0; font-size: 1.25rem; }
+.page .none p { margin-bottom: 14px; }
+
+/* ---------- Settings ---------- */
+.options { margin-top: -4px; }
+.opt { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.25fr); align-items: center; gap: 30px; padding: 22px 0; border-top: 2px solid var(--rule); }
+.opt strong { font-size: 1.1875rem; font-weight: 600; }
+.opt .lever, .opt .sw { justify-self: start; }
+.value { font-weight: 600; }
+.credits { padding-top: 26px; border-top: 2px solid var(--rule); }
+.credit { padding: 16px 0; border-top: 2px solid var(--rule); }
+.named { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.25fr); align-items: center; gap: 12px 30px; }
+.credit h3 { margin: 0; font-size: 1.1875rem; font-weight: 600; }
+.asks { display: flex; gap: 26px; }
+.textbtn[aria-expanded="true"] { border-color: var(--line); }
+.paper { max-height: 320px; overflow-y: auto; margin-top: 14px; padding: 16px 20px; background: #fff; border-radius: 3px; overflow-wrap: break-word; user-select: text; }
+.paper::-webkit-scrollbar-thumb { border-color: #fff; }
+.paper h4 { margin: 16px 0 6px; font-size: 1.0625rem; font-weight: 600; }
+.paper h4:first-child { margin-top: 0; }
+.paper p { white-space: pre-line; }
+.paper p + p { margin-top: 10px; }
+.page .paper .quoted { white-space: pre-wrap; }
+
 /* ---------- The ride ---------- */
 #ui { --left: calc(264px + clamp(20px, 3vw, 48px)); position: fixed; inset: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(170px, 1fr) auto auto; padding: 34px clamp(24px, 4.5vw, 76px) 34px var(--left); }
 #win, .msg, #sill { justify-self: start; width: 100%; max-width: 1560px; }
@@ -271,6 +349,11 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
   #dash.ride .leave { right: 190px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .head { flex-wrap: wrap; }
+  .opt, .named { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .words [role="row"] { grid-template-columns: 1fr 1fr 1.2fr; }
+  .words [role="row"] > :nth-child(2), .words [role="row"] > :nth-child(5) { display: none; }
+  .info { gap: 16px; }
+  .info .nm { min-width: 118px; padding: 9px 14px 17px; font-size: 1.5rem; }
   .courses { flex-direction: column; }
   .tickets { flex-wrap: wrap; gap: 10px; }
   .tickets .tk { flex: 1 1 40%; min-height: 74px; }

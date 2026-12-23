@@ -14,6 +14,8 @@ const STATUSES: DayStatus[] = ['partial', 'done', 'skipped', 'left-early', 'welc
 /** A file held by another program is tried again this often, for about two seconds. */
 const RETRY_MS = 100;
 const RETRIES = 20;
+/** A write that fails is tried again for about half a second before it counts as failed. */
+const WRITE_RETRIES = 5;
 /** Where the files that could not be used whole are kept. Each is written once and then left alone. */
 const DAMAGED = ['', '-2', '-3', '-4', '-5'].map((number) => `state.damaged${number}.json`);
 
@@ -217,7 +219,18 @@ export class Store {
       });
       await rename(this.#path('state.tmp.json'), this.#path('state.json'));
     };
-    this.#saving = this.#saving.catch(() => {}).then(write);
+    // A virus scanner or a sync program may hold one of the files for a moment.
+    const patiently = async () => {
+      for (let tries = 0; ; tries++) {
+        try {
+          return await write();
+        } catch (error) {
+          if (tries === WRITE_RETRIES) throw error;
+        }
+        await setTimeout(RETRY_MS);
+      }
+    };
+    this.#saving = this.#saving.catch(() => {}).then(patiently);
     return this.#saving;
   }
 }

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { build } from 'esbuild';
+import { packCredits } from './tools/credits.ts';
 
 const root = import.meta.dirname;
 const source = (...parts) => join(root, ...parts);
@@ -15,7 +16,11 @@ const bundles = [
   { ...node, entry: 'src/main/watchdog.ts', out: 'main/watchdog.js' },
   // A sandboxed preload script has to be CommonJS.
   { ...node, format: 'cjs', entry: 'src/main/preload.cts', out: 'main/preload.cjs' },
-  { entry: 'src/renderer/app.ts', out: 'renderer/app.js', platform: 'browser', format: 'iife', target: 'chrome140' },
+  {
+    entry: 'src/renderer/app.ts', out: 'renderer/app.js', platform: 'browser', format: 'iife', target: 'chrome140',
+    // The page reads no files, so what Settings shows of each pack's sources and licence goes in here.
+    define: { PACK_CREDITS: JSON.stringify(await packCredits(source('packs'))) },
+  },
 ];
 const copies = [
   ['src/renderer/index.html', 'renderer/index.html'],
