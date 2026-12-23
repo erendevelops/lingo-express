@@ -1,13 +1,20 @@
 // Keeps the state on disk. A damaged or half-written file must never stop the app, so writing
 // goes through a temporary file, a backup is kept, and everything read back is checked.
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { grade, retrievability } from '../engine/reviews.ts';
 import type { AppState, CardState, DayRecord, DayStatus, LineProgress, Settings } from '../shared/types.ts';
 
 const MAX_MINUTES = 10;
 const MIN_MINUTES = 5;
 const STATUSES: DayStatus[] = ['partial', 'done', 'skipped', 'left-early', 'welcome'];
+
+/** A file held by another program is tried again this often, for about two seconds. */
+const RETRY_MS = 100;
+const RETRIES = 20;
+/** Where the files that could not be used whole are kept. Each is written once and then left alone. */
+const DAMAGED = ['', '-2', '-3', '-4', '-5'].map((number) => `state.damaged${number}.json`);
 
 export const clampMinutes = (minutes: number) => Math.min(Math.max(Math.round(minutes), MIN_MINUTES), MAX_MINUTES);
 
@@ -34,8 +41,10 @@ function isCard(value: unknown): value is CardState {
   if (![Date.parse(card.due), Date.parse(lastReviewAt as string), stability, difficulty].every(Number.isFinite)) return false;
   if ((stability as number) <= 0) return false;
   try {
-    // A wrong answer is always scheduled, so this tries the whole card.
-    return Number.isFinite(retrievability(card, new Date())) && Boolean(grade(card, false, new Date()));
+    // A wrong answer is always scheduled, so this tries the whole card. It is tried at the card's
+    // own time, so that a wrong clock on this PC cannot make a good card look broken.
+    const at = new Date(lastReviewAt as string);
+    return Number.isFinite(retrievability(card, at)) && Boolean(grade(card, false, at));
   } catch {
     return false;
   }
@@ -69,6 +78,23 @@ function settings(value: unknown, fallback: Settings): Settings {
   };
 }
 
+/** A file without these was not written by this app, or has lost too much to be worth repairing. */
+const isPlausible = (value: unknown): value is Fields =>
+  isObject(value) && value.version === 1 && isObject(value.days) && isObject(value.lines) && isObject(value.settings);
+
+/** Names the parts of the file that repair could not keep whole. */
+function losses(saved: Fields, state: AppState): string[] {
+  const fewer = (before: unknown, after: object) =>
+    before !== undefined && (!isObject(before) || Object.keys(before).length > Object.keys(after).length);
+  const { skipDays, days, lines } = saved as { skipDays: unknown; days: Fields; lines: Record<string, Fields> };
+  return [
+    ...(skipDays === undefined || (Array.isArray(skipDays) && skipDays.every(isDayKey)) ? [] : ['skips']),
+    ...(fewer(days, state.days) ? ['days'] : []),
+    ...(fewer(lines, state.lines) ? ['lines'] : []),
+    ...Object.entries(state.lines).flatMap(([id, line]) => (fewer(lines[id]!.cards, line.cards) ? [`cards of ${id}`] : [])),
+  ];
+}
+
 /** Every field that is missing or wrong takes its value from `fallback`. */
 function repair(saved: Fields, fallback: AppState): AppState {
   const { line } = saved;
@@ -98,28 +124,58 @@ export class Store {
     return join(this.#dir, name);
   }
 
-  /** The saved state, or the backup, or `fallback`. A damaged file is kept as state.damaged.json. */
-  async load(fallback: () => AppState): Promise<AppState> {
-    let keptDamaged = false;
-    for (const name of ['state.json', 'state.bak.json']) {
-      let text: string;
+  /** The bytes of a file, or nothing when there is no such file. One that stays unreadable is an error. */
+  async #read(name: string): Promise<Buffer | undefined> {
+    for (let tries = 0; ; tries++) {
       try {
-        text = await readFile(this.#path(name), 'utf8');
+        return await readFile(this.#path(name));
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.error(`Cannot read ${name}:`, error);
-        continue;
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+        if (tries === RETRIES) throw new Error(`Cannot read ${name}`, { cause: error });
       }
+      await setTimeout(RETRY_MS);
+    }
+  }
+
+  async #keepCopy(bytes: Buffer): Promise<void> {
+    for (const name of DAMAGED) {
       try {
-        const saved: unknown = JSON.parse(text);
-        if (isObject(saved)) return repair(saved, fallback());
+        return await writeFile(this.#path(name), bytes, { flag: 'wx', flush: true });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+        if (bytes.equals(await readFile(this.#path(name)))) return;
+      }
+    }
+    console.error(`There are already ${DAMAGED.length} damaged copies, so no more are kept`);
+  }
+
+  /**
+   * The saved state, or the backup, or `fallback`. A file that cannot be used whole is kept as a
+   * damaged copy. Rejects when a file that is needed cannot be read, so that it is never overwritten.
+   */
+  async load(fallback: () => AppState): Promise<AppState> {
+    for (const name of ['state.json', 'state.bak.json']) {
+      const bytes = await this.#read(name);
+      if (!bytes) continue;
+      let saved: unknown;
+      try {
+        saved = JSON.parse(bytes.toString('utf8'));
       } catch {
         // Treated as damaged, below.
       }
-      console.error(`${name} is damaged`);
-      if (!keptDamaged) {
-        keptDamaged = true;
-        await rename(this.#path(name), this.#path('state.damaged.json')).catch(console.error);
+      if (isPlausible(saved)) {
+        const state = repair(saved, fallback());
+        const lost = losses(saved, state);
+        if (lost.length > 0) {
+          console.error(`${name}: could not keep all of ${lost.join(', ')}`);
+          await this.#keepCopy(bytes);
+        }
+        return state;
       }
+      console.error(`${name} is damaged`);
+      await this.#keepCopy(bytes);
+      // Out of the way, so that the next save does not copy it over a good backup.
+      await rm(this.#path(name));
     }
     return fallback();
   }

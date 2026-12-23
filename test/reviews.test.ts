@@ -99,3 +99,33 @@ test('a right answer on the day of a wrong one leaves the item due tomorrow', ()
   assert.notDeepEqual(grade(wrong, false, later), wrong);
   assert.equal(grade(wrong, true, new Date(2026, 11, 24, 4)).lastCorrect, true);
 });
+
+test('a clock set back before the last review still grades, from the time it now shows', () => {
+  const day = 86_400_000;
+  // Each pair is the time of the last review and the earlier time the clock now shows.
+  const pairs = [
+    [Date.UTC(2026, 11, 23, 12), Date.UTC(2026, 11, 1, 12)],
+    [Date.UTC(2026, 11, 24, 0, 0, 10), Date.UTC(2026, 11, 23, 23, 59, 30)],
+    [Date.UTC(2031, 0, 1), Date.UTC(2026, 11, 23, 12)],
+  ];
+  for (const [last, now] of pairs as [number, number][]) {
+    for (const correct of [true, false]) {
+      const card = grade(markKnown(new Date(last)), correct, new Date(now));
+      assert.equal((card.data as { lastReviewAt: string }).lastReviewAt, new Date(now).toISOString());
+      const wait = Date.parse(card.due) - now;
+      assert.ok(wait > 0 && wait < 60 * day, `${new Date(now).toISOString()}: ${card.due}`);
+      // And it can be graded again, whatever the clock does next.
+      grade(card, correct, new Date(now - 2 * day));
+      grade(card, correct, new Date(last));
+    }
+  }
+});
+
+test('a clock set back before the last review breaks nothing that reads cards', () => {
+  const card = markKnown(new Date(2026, 11, 23, 12));
+  const earlier = new Date(2026, 11, 1, 12);
+  assert.equal(retrievability(card, earlier), 1);
+  assert.equal(strength(card, earlier), 1);
+  assert.deepEqual(dueItems({ cards: { a: card }, stop: 0, step: 0, rides: 0, placed: false }, earlier), []);
+  assert.equal(comesBack(card, earlier), '25 Dec');
+});

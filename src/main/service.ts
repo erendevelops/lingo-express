@@ -114,10 +114,21 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   // The lock
 
   wake(): void {
+    if (this.#ending) this.#carryOn();
     const now = this.#now();
     if (!isRideDue(this.#state, now)) return;
     if (this.#lockedAt && dayKey(this.#lockedAt) === dayKey(now)) return;
     this.#lock(now);
+  }
+
+  /** Waking means that Windows did not end after all. */
+  #carryOn() {
+    this.#ending = false;
+    if (!this.#lockedAt) return;
+    const ride = this.#running();
+    if (ride) this.#writeRideTime(ride);
+    else this.#writePartial(this.#state.days[dayKey(this.#lockedAt)]!.secondsLeft!);
+    void this.#save();
   }
 
   #lock(now: Date) {
@@ -162,6 +173,22 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#lockedAt = undefined;
     this.#opening = undefined;
     attempt(() => this.#host.openPc());
+  }
+
+  /** The host has let go of the lock by itself, because the screen crashed or froze. */
+  released(): void {
+    if (!this.#lockedAt && !this.#opening) return;
+    if (this.#lockedAt) {
+      this.#state = settleDay(this.#state, this.#lockedAt, { status: 'left-early' });
+      // The lock may be left from an earlier day, and today must not lock again either.
+      const now = this.#now();
+      if (isRideDue(this.#state, now)) this.#state = settleDay(this.#state, now, { status: 'left-early' });
+      this.#ride = undefined;
+      this.#lockedAt = undefined;
+    }
+    this.#opening = undefined;
+    void this.#save();
+    this.#send('changed');
   }
 
   /** Something needed for the ride is broken: open the PC and do not lock it again today. */
@@ -226,6 +253,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
 
   async startRide(): Promise<{ steps: RideStep[]; pack: Pack; secondsLeft: number }> {
     if (!this.#state.firstRunDone) throw new Error('Set the app up first');
+    // A ride now could be minimised halfway, or leave the window locked.
+    if (this.#opening) throw new Error('Open the PC first');
     this.#moveToToday();
     const ride = this.#running() ?? this.#guard(() => this.#newRide());
     return structuredClone({ steps: ride.steps.slice(ride.next), pack: ride.pack, secondsLeft: ride.secondsLeft });
@@ -255,6 +284,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
 
   tick(): void {
     const now = this.#now().getTime();
+    // The phase stays `arrived` after the PC opens by itself, until openPc or a new ride: the
+    // result is still there to be read.
     // A clock set back would put the moment of opening far in the future.
     if (this.#opening && (now - this.#opening.since >= OPEN_AFTER_MS || now < this.#opening.since)) {
       this.#open();
@@ -262,7 +293,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     }
     const ride = this.#running();
     if (!ride) return;
-    this.#guard(() => {
+    // The host calls this from a timer, so nothing is thrown back to it.
+    try {
       const { secondsLeft, held, ended } = ride.clock.tick(now);
       ride.secondsLeft = secondsLeft;
       this.#send('tick', { secondsLeft, held });
@@ -274,7 +306,12 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
         this.#writeRideTime(ride);
         void this.#save();
       }
-    });
+    } catch (error) {
+      console.error(error);
+      this.#fail();
+      // A free ride that fails would otherwise fail again every second.
+      this.#ride = undefined;
+    }
   }
 
   #finish(ride: Ride, timeUp: boolean) {

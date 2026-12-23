@@ -33,14 +33,19 @@ function restore(card: CardState): Card {
 /**
  * A right answer is due when the model says, but not before tomorrow. A wrong one is due tomorrow,
  * and getting it right later the same day does not change that.
+ *
+ * The clock may be earlier than it was at the last review. The wait is then still counted from `at`.
  */
 export function grade(card: CardState | undefined, correct: boolean, at: Date): CardState {
   if (card && correct && !card.lastCorrect && dayKey(new Date((card.data as SavedCard).lastReviewAt)) === dayKey(at)) return card;
   const before = card ? restore(card) : scheduler.newCard({ now: at });
-  const after = scheduler.review({ card: before, now: at, grade: correct ? Rating.Good : Rating.Again }).card;
+  // The scheduler throws when given a time before the last review.
+  const reviewAt = before.lastReviewAt && before.lastReviewAt > at ? before.lastReviewAt : at;
+  const after = scheduler.review({ card: before, now: reviewAt, grade: correct ? Rating.Good : Rating.Again }).card;
+  const dueAt = new Date(at.getTime() + (after.dueAt.getTime() - reviewAt.getTime()));
   const tomorrow = nextDayStart(at);
-  const due = correct && after.dueAt > tomorrow ? after.dueAt : tomorrow;
-  const data: SavedCard = { ...after, dueAt: after.dueAt.toISOString(), lastReviewAt: at.toISOString() };
+  const due = correct && dueAt > tomorrow ? dueAt : tomorrow;
+  const data: SavedCard = { ...after, dueAt: dueAt.toISOString(), lastReviewAt: at.toISOString() };
   return { due: due.toISOString(), data, lastCorrect: correct };
 }
 

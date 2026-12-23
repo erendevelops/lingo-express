@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { newState } from '../src/engine/schedule.ts';
 import { grade, markKnown } from '../src/engine/reviews.ts';
 import { Store } from '../src/main/store.ts';
 import type { AppState } from '../src/shared/types.ts';
 
 const fresh = () => newState('line-a');
+/** The parts without which a file is not taken for a saved state. A later field of the same name wins. */
+const SHELL = '"version":1,"days":{},"lines":{},"settings":{}';
 
 /** A store in a new folder whose name is not plain ASCII. */
 async function folder(t: { after(fn: () => Promise<void>): void }) {
@@ -94,17 +97,18 @@ test('when both files are damaged the state is fresh, and the newer one is kept 
   await writeFile(join(dir, 'state.bak.json'), 'older rubbish');
   assert.deepEqual(await store.load(fresh), fresh());
   assert.equal(await read('state.damaged.json'), 'newer rubbish');
+  assert.equal(await read('state.damaged-2.json'), 'older rubbish');
 });
 
 test('every field is repaired to its default', async (t) => {
   const { store, dir } = await folder(t);
   await mkdir(dir);
   const load = async (text: string) => {
-    await writeFile(join(dir, 'state.json'), text);
+    await writeFile(join(dir, 'state.json'), `{${[SHELL, text.slice(1, -1)].filter(Boolean).join()}}`);
     return store.load(fresh);
   };
   assert.deepEqual(await load('{}'), fresh());
-  assert.deepEqual(await load('{"version":"x","firstRunDone":"yes","line":7,"settings":null,"skipDays":"a","days":[],"lines":3}'), fresh());
+  assert.deepEqual(await load('{"firstRunDone":"yes","line":7,"settings":{"minutes":"x","sounds":0},"skipDays":"a"}'), fresh());
   assert.deepEqual(await load('{"line":"__proto__"}'), fresh());
   assert.equal((await load('{"line":"gone"}')).line, 'gone');
   const minutes = async (value: unknown) => (await load(JSON.stringify({ settings: { minutes: value } }))).settings.minutes;
@@ -140,4 +144,109 @@ test('every field is repaired to its default', async (t) => {
     },
   }));
   assert.deepEqual(lines.lines, { a: { cards: { good }, stop: 0, step: 0, rides: 0, placed: false } });
+});
+
+const IMPLAUSIBLE = {
+  'another version': { ...sample(), version: 2 },
+  'no version': { ...sample(), version: undefined },
+  'no lines': { ...sample(), lines: undefined },
+  'days as a list': { ...sample(), days: [] },
+  'settings of null': { ...sample(), settings: null },
+  'an empty object': {},
+};
+
+for (const [what, value] of Object.entries(IMPLAUSIBLE)) {
+  test(`a state file with ${what} is kept aside and the backup is loaded`, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const { store, dir, read } = await folder(t);
+    await store.save(sample());
+    await store.save(fresh());
+    await writeFile(join(dir, 'state.json'), JSON.stringify(value));
+    assert.deepEqual(await store.load(fresh), sample());
+    assert.equal(await read('state.damaged.json'), JSON.stringify(value));
+  });
+}
+
+for (const [what, change] of [
+  ['a card', { lines: { a: { cards: { x: { due: 'soon' } } } } }],
+  ['all the cards of a line', { lines: { a: { cards: [1] } } }],
+  ['a line', { lines: { a: 5 } }],
+  ['a day', { days: { someday: { status: 'done' } } }],
+  ['a skip', { skipDays: ['soon'] }],
+] as const) {
+  test(`when repair drops ${what}, it is logged and the original is kept`, async (t) => {
+    const errors = t.mock.method(console, 'error', () => {});
+    const { store, dir, read } = await folder(t);
+    const original = JSON.stringify({ ...sample(), ...change });
+    await mkdir(dir);
+    await writeFile(join(dir, 'state.json'), original);
+    assert.equal((await store.load(fresh)).firstRunDone, true);
+    assert.ok(errors.mock.callCount() > 0);
+    assert.equal(await read('state.damaged.json'), original);
+    // Loading it again keeps no second copy of the same thing.
+    await store.load(fresh);
+    assert.deepEqual((await readdir(dir)).sort(), ['state.damaged.json', 'state.json']);
+  });
+}
+
+test('a repair that drops nothing keeps no copy', async (t) => {
+  const { store, dir } = await folder(t);
+  await store.save({ ...sample(), skipDays: ['2026-12-21', '2026-12-21'] });
+  await store.load(fresh);
+  assert.deepEqual(await readdir(dir), ['state.json']);
+});
+
+test('damaged copies are numbered up to 5 and never overwritten', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { store, dir, read } = await folder(t);
+  await store.save(sample());
+  await store.save(sample());
+  for (let n = 1; n <= 7; n++) {
+    await writeFile(join(dir, 'state.json'), `rubbish ${n}`);
+    assert.deepEqual(await store.load(fresh), sample());
+  }
+  const names = ['state.damaged.json', 'state.damaged-2.json', 'state.damaged-3.json', 'state.damaged-4.json', 'state.damaged-5.json'];
+  assert.deepEqual(await Promise.all(names.map(read)), [1, 2, 3, 4, 5].map((n) => `rubbish ${n}`));
+  assert.deepEqual((await readdir(dir)).sort(), [...names, 'state.bak.json'].sort());
+});
+
+test('a card dated after the real clock is kept', async (t) => {
+  const { store } = await folder(t);
+  const state = sample();
+  state.lines['line-a']!.cards = { later: markKnown(new Date(2099, 0, 1)) };
+  await store.save(state);
+  assert.deepEqual(await store.load(fresh), state);
+});
+
+// A folder where the file should be cannot be read, like a file that another program holds.
+for (const [what, main] of [['state.json', undefined], ['backup, with state.json missing,', 'missing'], ['backup, with state.json damaged,', 'rubbish']] as const) {
+  test(`an unreadable ${what} makes load fail, and nothing is overwritten`, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const { store, dir, read } = await folder(t);
+    await mkdir(dir);
+    if (main === undefined) {
+      await mkdir(join(dir, 'state.json'));
+      await writeFile(join(dir, 'state.bak.json'), 'the backup');
+    } else {
+      await mkdir(join(dir, 'state.bak.json'));
+      if (main === 'rubbish') await writeFile(join(dir, 'state.json'), main);
+    }
+    const started = Date.now();
+    await assert.rejects(store.load(fresh), /Cannot read/);
+    assert.ok(Date.now() - started >= 1500, 'it tried for a while');
+    // It fails again rather than starting afresh.
+    await assert.rejects(store.load(fresh), /Cannot read/);
+    if (main === undefined) assert.equal(await read('state.bak.json'), 'the backup');
+    if (main === 'rubbish') assert.equal(await read('state.damaged.json'), main);
+  });
+}
+
+test('a file that is only held for a moment is read once it is free', async (t) => {
+  const { store, dir } = await folder(t);
+  await mkdir(join(dir, 'state.json'), { recursive: true });
+  const loading = store.load(fresh);
+  await setTimeout(300);
+  await rm(join(dir, 'state.json'), { recursive: true });
+  await writeFile(join(dir, 'state.json'), JSON.stringify(sample()));
+  assert.deepEqual(await loading, sample());
 });
