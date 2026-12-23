@@ -80,6 +80,8 @@ describe('time running out', () => {
       const s = await screen(app);
       assert.equal(s.type, what === 'an introduction' ? 'trace' : what);
       const headings = await watchHeadings(app);
+      const plate = `[document.querySelectorAll('.plate').length, document.querySelectorAll('#win[role], #win[aria-label]').length]`;
+      if (what === 'an introduction') assert.deepEqual(await app.js(plate), [1, 1], 'a plate is up');
       // Half an answer, where there is such a thing.
       if (what === 'read') await type(app, 'i');
       if (what === 'build') await app.click('.tk.kana');
@@ -92,6 +94,7 @@ describe('time running out', () => {
       assert.equal(await text(app, 'h1'), 'Done for today.');
       assert.ok((await headings()).includes('Time to stop.'), 'said before arriving');
       assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
+      assert.deepEqual(await app.js(plate), [0, 0], 'no plate, and no name for one');
       const now = await progress(data, line);
       assert.deepEqual([now.stop, now.step, now.cards], [before.stop, before.step, before.cards]);
       assert.equal((await saved(data)).days[TODAY]!.status, 'done');

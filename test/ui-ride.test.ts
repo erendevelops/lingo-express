@@ -1,7 +1,7 @@
 // The lessons and the full ride, in the real app started by tools/drive.ts.
 import { describe, test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -286,6 +286,56 @@ describe('a new word', () => {
       }
     });
   }
+
+  /** The words that the canvas paints in a few hundred milliseconds: those of the line's signs. */
+  const painted = (app: Driver) => app.js<string[]>(`new Promise((done) => {
+    const seen = new Set(), pen = CanvasRenderingContext2D.prototype, real = pen.fillText;
+    pen.fillText = function (words, ...at) {
+      seen.add(words);
+      return real.call(this, words, ...at);
+    };
+    setTimeout(() => {
+      pen.fillText = real;
+      done([...seen]);
+    }, 300);
+  })`);
+
+  for (const reducedMotion of [false, true]) {
+    test(`after a question has no other sign behind it${reducedMotion ? ', also with less motion' : ''}`, async (t) => {
+      const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning') - 1, { fresh: true }), reducedMotion });
+      await ready(app, 'intro');
+      await app.key('Enter');
+      await ready(app);
+      assert.ok((await painted(app)).includes('お'), 'the question has its station');
+      await answer(app, 'japanese');
+      await ready(app, 'right');
+      await app.key('Enter');
+      await ready(app, 'intro', introducing('あお'));
+      assert.deepEqual(await painted(app), []);
+    });
+  }
+
+  test('with a word of wide letters is set smaller until it fits, after a resize too', async (t) => {
+    const packsDir = await mkdtemp(join(tmpdir(), 'fl-packs-'));
+    t.after(() => rm(packsDir, { recursive: true, force: true }));
+    await cp(join(root, 'packs', 'spanish'), join(packsDir, 'spanish'), { recursive: true });
+    const file = join(packsDir, 'spanish', 'items.json');
+    const wide = 'mammmmmmmmmmmmmm';
+    await writeFile(file, (await readFile(file, 'utf8')).replace('"text":"sol"', `"text":"${wide}"`));
+    const { app } = await ride(t, { state: at('spanish', 'vowels', 3, { fresh: true }), size: [1440, 860], env: { FORCELANGUAGE_PACKS: packsDir } });
+    await ready(app, 'intro', introducing(wide));
+    const size = () => app.js<number>(`parseFloat(getComputedStyle(document.querySelector('#win .plate b')).fontSize)`);
+    const large = await size();
+    for (const [width, height] of [[1440, 860], [760, 760], [1920, 1080]] as const) {
+      await resize(app, width, height);
+      await app.wait(`(() => { const b = document.querySelector('#win .plate b'); return b.scrollWidth <= b.clientWidth; })()`, 3000);
+      assert.deepEqual(await spilling(app), [], `${width}x${height}`);
+      if (width === 760) assert.ok((await size()) < large, 'smaller in the narrow window');
+      // Grown again where there is room again.
+      if (width === 1920) assert.ok((await size()) >= large);
+    }
+    assert.deepEqual(app.errors, []);
+  });
 
   test('is there at once for those who ask for less motion', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }), reducedMotion: true });

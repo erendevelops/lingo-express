@@ -23,10 +23,11 @@ addEventListener('keydown', (event) => {
 
 /**
  * No word is broken on a ticket that is picked as an answer. Where the longest does not fit, all the tickets
- * of the question are set smaller together. Call it once they are on the page.
+ * of the question are set smaller together. The word on a new item's sign is fitted the same way. Call it
+ * once they are on the page.
  */
 export function fitTickets(): void {
-  for (const kind of ['.choice strong', '.coupler strong']) {
+  for (const kind of ['.choice strong', '.coupler strong', '.plate b']) {
     const texts = [...document.querySelectorAll<HTMLElement>(kind)];
     for (const each of texts) each.style.fontSize = '';
     const scale = Math.min(1, ...texts.filter((each) => each.clientWidth > 0).map((each) => each.clientWidth / each.scrollWidth));

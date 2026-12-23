@@ -3,6 +3,7 @@ import type { Pack, Verdict } from '../../shared/types.ts';
 import { courseText, h, svg } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
 import type { Scene, Station } from '../scene.ts';
+import { fitTickets } from '../ticket.ts';
 import type { LessonUi } from './lesson.ts';
 import { t } from '../text/index.ts';
 
@@ -79,6 +80,8 @@ export function newSign({ win, later }: Pick<LessonUi, 'win' | 'later'>, pack: P
   win.setAttribute('role', 'img');
   win.setAttribute('aria-label', [text, read, means].filter(Boolean).join(', '));
   win.append(h('div', { class: 'bill' }, plate));
+  // The width above is a guess: some letters are wider.
+  fitTickets();
   set(plate, { s: 0.7, o: 0 });
   spring(plate, { s: 1, o: 1 }, 260, 19);
   if (band && !calm.matches) {

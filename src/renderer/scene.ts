@@ -93,8 +93,7 @@ export class Scene {
   /** Runs on for a screen that brings a sign of its own: none of the line's is to be seen behind it. */
   runOn(speed: number): void {
     this.cruise(speed);
-    // A train that does not move for those who ask for less motion would stay beside the last one.
-    if (calm.matches) this.#stations = [];
+    this.#stations = [];
   }
 
   /** Stops the train while nobody is there. A station it is pulling in to, it still reaches. */
