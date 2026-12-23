@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { join, resolve } from 'node:path';
-import { dataDir, letGo, startSafely, watchPage, watchPower, watchSession } from '../src/main/events.ts';
+import { dataDir, failureText, letGo, startSafely, watchPage, watchPower, watchSession } from '../src/main/events.ts';
 import { SILENT } from '../src/main/lock.ts';
 
 test('the data folder is the given one, else the app\'s own, and development has its own', () => {
@@ -103,4 +103,18 @@ test('a start that fails after the service is made shows why, or quits when it i
   assert.deepEqual(calls, []);
   await startSafely(async () => { throw new Error('x'); }, { ...o, cleanup: () => { throw new Error('y'); } });
   assert.deepEqual(calls, ['show'], 'a failing cleanup does not hide the reason');
+});
+
+test('the page that says why the app cannot start words the reason in its language', () => {
+  const english = failureText('en', 'Cannot read state.json');
+  assert.deepEqual(english, { heading: 'ForceLanguage could not start', close: 'Close', reason: { lang: 'en', text: 'Cannot read state.json' } });
+  const turkish = (message: string) => failureText('tr', message);
+  assert.deepEqual([turkish('x').heading, turkish('x').close], ['ForceLanguage açılamadı', 'Kapat']);
+  assert.deepEqual(turkish('No course pack could be loaded').reason, { lang: 'tr', text: 'Hiçbir ders paketi yüklenemedi.' });
+  for (const name of ['state.json', 'state.bak.json']) {
+    assert.deepEqual(turkish(`Cannot read ${name}`).reason, { lang: 'tr', text: `Kayıt dosyası okunamadı: ${name}` });
+  }
+  for (const message of ['EPERM: not permitted', 'Cannot read properties of undefined']) {
+    assert.deepEqual(turkish(message).reason, { lang: 'tr', text: 'Beklenmeyen bir hata oluştu:', original: message });
+  }
 });

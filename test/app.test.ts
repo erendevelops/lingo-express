@@ -246,5 +246,8 @@ test('on a Turkish system the page that says why the app cannot start is in Turk
   await mkdir(join(data, 'state.json'));
   const app = await start(t, { data, env: { FORCELANGUAGE_LOCALE: 'tr' } });
   await app.wait(`/ForceLanguage açılamadı/.test(document.body.textContent)`);
-  assert.equal(await app.js(`document.documentElement.lang`), 'tr');
+  assert.deepEqual(
+    await app.js(`[document.documentElement.lang, document.querySelector('p').lang, document.querySelector('p').textContent, document.querySelector('button').textContent]`),
+    ['tr', 'tr', 'Kayıt dosyası okunamadı: state.json', 'Kapat'],
+  );
 });

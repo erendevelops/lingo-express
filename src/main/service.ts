@@ -52,10 +52,10 @@ interface Ride {
   over: boolean;
 }
 
-/** Calls into the host, which may be losing its window. Says whether the call worked. */
 /** An ended ride by ids, so that it can be told in whatever language is then chosen. */
 interface Ended { lineId: string; early: boolean; reached: string[]; tickets: [id: string, correct: boolean][]; opensPc: boolean }
 
+/** Calls into the host, which may be losing its window. Says whether the call worked. */
 function attempt(call: () => void): boolean {
   try {
     call();

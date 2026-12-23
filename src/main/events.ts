@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import type { BrowserWindow, PowerMonitor, WebContents } from 'electron';
 import { each, SILENT, type Lock } from './lock.ts';
 import type { AppService } from './service.ts';
+import type { Ui } from '../shared/types.ts';
 import { longestIdle, overnightReturn } from './triggers.ts';
 
 const IDLE_POLL_MS = 30_000;
@@ -73,6 +74,22 @@ export function watchPower(powerMonitor: PowerMonitor, lock: Pick<Lock, 'pause' 
 export function secondLaunch(argv: string[], o: { window: BrowserWindow | undefined; aside: boolean; show(window: BrowserWindow): void }): void {
   // While the lock is out of the way for Task Manager, nothing brings its window up.
   if (o.window && !o.aside && !argv.includes('--background')) o.show(o.window);
+}
+
+/** The fixed words of the page that says why the app could not start. */
+const FAILURE = {
+  en: { heading: 'ForceLanguage could not start', close: 'Close' },
+  tr: { heading: 'ForceLanguage açılamadı', close: 'Kapat' },
+};
+
+/** What that page says. `original` is the error's own English message, shown after a text that does not word it. */
+export function failureText(ui: Ui, message: string): { heading: string; close: string; reason: { lang: Ui; text: string; original?: string } } {
+  const words = FAILURE[ui];
+  if (ui === 'en') return { ...words, reason: { lang: 'en', text: message } };
+  const unread = /^Cannot read (state(?:\.bak)?\.json)$/.exec(message)?.[1];
+  if (message === 'No course pack could be loaded') return { ...words, reason: { lang: 'tr', text: 'Hiçbir ders paketi yüklenemedi.' } };
+  if (unread) return { ...words, reason: { lang: 'tr', text: `Kayıt dosyası okunamadı: ${unread}` } };
+  return { ...words, reason: { lang: 'tr', text: 'Beklenmeyen bir hata oluştu:', original: message } };
 }
 
 export interface StartFailure { background: boolean; cleanup(): void; showFailure(error: Error): void; quit(): void }

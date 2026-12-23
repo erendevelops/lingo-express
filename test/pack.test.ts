@@ -446,6 +446,43 @@ test('each kind of gap in a translation is reported', () => {
   for (const broken of [null, 'text', [], {}]) assert.ok(checkTranslation(pack, broken).length > 0, JSON.stringify(broken));
 });
 
+test('a translation brings words only: it cannot replace an id, the items or the steps', () => {
+  const base = toPack(goodPack());
+  const translation = goodTranslation();
+  const intruding = { id: 'other', items: null, steps: [], tiles: ['x'], answer: ['x'], text: 'x', kind: 'x', source: 'x', tile: 'x', slot: 9 };
+  Object.assign(translation.stops['stop-two'], intruding);
+  Object.assign(translation.items['item-a'], intruding);
+  Object.assign(translation.steps['stop-two:3'], intruding, { item: 'item-a', type: 'trace' });
+  Object.assign(translation.comingLater[0], intruding);
+  const made = translate(base, translation);
+  const stop = allStops(made)[1]!;
+  const before = allStops(base)[1]!;
+  assert.deepEqual([stop.id, stop.items, stop.name], [before.id, before.items, 'B2']);
+  assert.deepEqual(stop.steps.map(({ hint, why, otherwise, ...rest }) => rest), before.steps.map(({ hint, why, otherwise, ...rest }) => rest));
+  assert.deepEqual(stop.steps[3]!.why, [{ tile: 'ba', slot: 1, text: 'ters' }]);
+  const { id, text, kind, source } = made.items['item-a']!;
+  assert.deepEqual({ id, text, kind, source }, { id: 'item-a', text: 'a', kind: 'character', source: 'written for the test' });
+  assert.deepEqual(made.manifest.comingLater, [{ unit: 'Sonra', stops: ['x2', 'y2'] }]);
+});
+
+test('a translated field the pack has nothing for is reported', () => {
+  const extras: [field: string, where: string, add: (t: any) => void, strip?: (p: any) => void][] = [
+    ['note', 'item "item-b"', (t) => (t.items['item-b'].note = 'x')],
+    ['confuse', 'item "item-b"', (t) => (t.items['item-b'].confuse = { a: 'x' })],
+    ['hint', 'step "stop-two:3"', () => {}, (p) => delete step(p, 'order').hint],
+    ['why', 'step "stop-two:3"', () => {}, (p) => delete step(p, 'order').why],
+    ['otherwise', 'step "stop-two:3"', () => {}, (p) => delete step(p, 'order').otherwise],
+  ];
+  for (const [field, where, add, strip] of extras) {
+    const raw = goodPack();
+    strip?.(raw);
+    const translation = goodTranslation();
+    add(translation);
+    const problems = checkTranslation(toPack(raw), translation);
+    assert.deepEqual(problems, [`${where}: ${field} is translated, but the pack has none`]);
+  }
+});
+
 test('both shipped Turkish texts are complete', async () => {
   for (const name of ['japanese', 'spanish']) {
     const dir = join(import.meta.dirname, '..', 'packs', name);

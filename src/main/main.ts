@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
 import { readCoursePack, type CoursePack } from '../engine/pack.ts';
 import { uiFor } from '../engine/schedule.ts';
-import { dataDir, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
+import { dataDir, failureText, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
 import { Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
@@ -313,12 +313,6 @@ function answerCalls(window: BrowserWindow, service: AppService) {
 
 const escape = (text: string) => text.replace(/[&<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
-/** The fixed words of the page below. There is no state to ask, so the system's language is used. */
-const FAILURE = {
-  en: { heading: 'ForceLanguage could not start', close: 'Close' },
-  tr: { heading: 'ForceLanguage açılamadı', close: 'TODO Close' },
-};
-
 /**
  * A plain window with the reason and a way out. Nothing here ever locks. It is shown also when the app
  * was started in the background: unseen, the process would stay and keep its single-instance lock.
@@ -328,11 +322,13 @@ function showFailure(error: Error) {
   failure = newWindow({ webPreferences: { sandbox: true, backgroundThrottling: false } });
   failure.on('closed', () => app.quit());
   const ui = uiFor(systemLocale());
-  const words = FAILURE[ui];
+  // There is no state to ask, so the system's language is used.
+  const { heading, close, reason } = failureText(ui, error.message);
+  const original = reason.original === undefined ? '' : ` <span lang="en">${escape(reason.original)}</span>`;
   const html = `<!doctype html><html lang="${ui}"><meta charset="utf-8"><title>ForceLanguage</title>
 <body style="margin:40px;background:${PAPER};color:#1d2b26;font:18px 'Segoe UI',sans-serif">
-<h1>${words.heading}</h1><p lang="en">${escape(error.message)}</p>
-<button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">${words.close}</button>`;
+<h1>${heading}</h1><p lang="${reason.lang}">${escape(reason.text)}${original}</p>
+<button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">${close}</button>`;
   void failure.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   reveal(mode, failure);
 }

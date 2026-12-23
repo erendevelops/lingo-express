@@ -307,6 +307,13 @@ const UIS: Ui[] = ['en', 'tr'];
 const stepKey = (stop: Stop, index: number) => `${stop.id}:${index}`;
 const worded = (step: Stop['steps'][number]) => step.hint !== undefined || step.why !== undefined || step.otherwise !== undefined;
 
+/** Reports words for something that the pack does not say at all, and so would never be shown. */
+function unasked(check: Check, fields: Fields, from: object, names: string[], where: string) {
+  for (const name of names) {
+    check(fields[name] === undefined || Boolean((from as Fields)[name]), `${where}: ${name} is translated, but the pack has none`);
+  }
+}
+
 /** Human-readable problems with a translation of a good pack, or an empty list when it is complete. */
 export function checkTranslation(pack: Pack, raw: unknown): string[] {
   const problems: string[] = [];
@@ -353,6 +360,7 @@ export function checkTranslation(pack: Pack, raw: unknown): string[] {
     const fields = object(check, given, where);
     texts(check, fields, ['meaning', ...(item.note ? ['note'] : [])], where);
     check(fields.reading === undefined || isText(fields.reading), `${where}: reading must be a non-empty string`);
+    unasked(check, fields, item, ['note', 'confuse'], where);
     if (!item.confuse) return;
     const confuse = object(check, fields.confuse, `${where}: confuse`);
     for (const key of Object.keys(item.confuse)) check(isText(own(confuse, key)), `${where}: confuse "${key}" has no translation`);
@@ -364,6 +372,7 @@ export function checkTranslation(pack: Pack, raw: unknown): string[] {
     const step = asked.get(id)!;
     const fields = object(check, given, where);
     texts(check, fields, (['hint', 'otherwise'] as const).filter((name) => step[name]), where);
+    unasked(check, fields, step, ['hint', 'why', 'otherwise'], where);
     if (step.why) check(isTexts(fields.why) && fields.why.length === step.why.length, `${where}: why must be a list of ${step.why.length} strings`);
   });
   return problems;
@@ -397,13 +406,16 @@ export function translate(pack: Pack, t: Translation): Pack {
     }];
   });
   return {
-    manifest: { ...pack.manifest, lineName: t.lineName, language: t.language, comingLater: t.comingLater },
+    manifest: { ...pack.manifest, lineName: t.lineName, language: t.language, comingLater: t.comingLater.map(({ unit, stops }) => ({ unit, stops })) },
     units: pack.units.map((unit) => ({
       id: unit.id,
       name: t.units[unit.id]!,
       stops: unit.stops.map((stop) => ({
         ...stop,
-        ...t.stops[stop.id]!,
+        // Field by field: whatever else a translation carries must not reach the pack.
+        name: t.stops[stop.id]!.name,
+        title: t.stops[stop.id]!.title,
+        summary: t.stops[stop.id]!.summary,
         steps: stop.steps.map((step, index) => {
           if (!worded(step)) return step;
           const given = t.steps[stepKey(stop, index)]!;
