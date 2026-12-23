@@ -418,8 +418,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     let progress = this.#progress(ride.lineId);
     if (correct !== undefined) {
       const card = Object.hasOwn(progress.cards, step.item) ? progress.cards[step.item] : undefined;
-      progress = { ...progress, cards: { ...progress.cards, [step.item]: grade(card, correct, this.#now()) } };
-      ride.practised.set(step.item, ride.practised.get(step.item) === true || !correct);
+      const graded = grade(card, correct, this.#now());
+      progress = { ...progress, cards: { ...progress.cards, [step.item]: graded } };
+      // The card also remembers a miss from before this ride, or before a restart, on the same day.
+      ride.practised.set(step.item, ride.practised.get(step.item) === true || !correct || !graded.lastCorrect);
     }
     if (!step.review) {
       // The key of a stop's step is `stop:<id of the stop>:<place of the step>`.

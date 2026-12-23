@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setImmediate, setTimeout as sleep } from 'node:timers/promises';
 import { allStops, readCoursePack, readPack, type CoursePack } from '../src/engine/pack.ts';
-import { markKnown } from '../src/engine/reviews.ts';
+import { grade, markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
 import { RideClock } from '../src/main/clock.ts';
 import { AppService, type Host } from '../src/main/service.ts';
@@ -420,6 +420,51 @@ test('every item practised is told once, and one missed stays missed though answ
   const { kind, text, reading, meaning } = japanese.items[missed]!;
   assert.deepEqual(items.find((item) => item.id === missed), { id: missed, kind, text, reading, meaning, missed: true });
 });
+
+test('an item missed before a restart stays missed, though answered right after it', async (t) => {
+  const made = await locked(t);
+  const { steps, pack } = await made.app.startRide();
+  const first = steps.findIndex((step) => step.type === 'meaning');
+  const missed = steps[first]!.item;
+  await finishSteps(made.app, pack, steps.slice(0, first));
+  await made.app.answer(steps[first]!.key, 'no such sound');
+
+  const app = await made.create();
+  app.wake();
+  const rest = await app.startRide();
+  assert.ok(rest.steps.some((step) => step.item === missed && step.type !== 'trace'), 'asked again');
+  await finishSteps(app, rest.pack, rest.steps);
+  made.pass(420, true, app);
+  const { items } = (await app.snapshot()).result!;
+  assert.equal(items.find((item) => item.id === missed)!.missed, true);
+});
+
+/** Three characters known, あ missed at this time. */
+const missedAt = (at: Date): AppState => ready({
+  days: { [TODAY]: { status: 'done' } },
+  lines: { japanese: { cards: { 'あ': grade(undefined, false, at), 'い': markKnown(new Date(2026, 11, 1)), 'う': markKnown(new Date(2026, 11, 1)) }, stop: 1, step: 0, rides: 3, placed: false } },
+});
+
+for (const [when, at, missed] of [
+  ['earlier the same day', new Date(MORNING - 3_600_000), true],
+  ['on an earlier day', new Date(2026, 11, 1), false],
+] as const) {
+  test(`an item missed ${when} and right in an extra ride is ${missed ? 'still' : 'not'} missed`, async (t) => {
+    const { app } = await setup(t, { state: missedAt(at) });
+    const { steps, pack } = await app.startRide();
+    const asked = [...steps];
+    await finishSteps(app, pack, steps);
+    // What is not due yet may come only with a later helping.
+    for (let call = 0; call < 5 && !asked.some((step) => step.item === 'あ'); call++) {
+      const more = await app.more();
+      asked.push(...more);
+      await finishSteps(app, pack, more);
+    }
+    assert.ok(asked.some((step) => step.item === 'あ'), JSON.stringify(asked));
+    const { items } = (await app.endRide()).result!;
+    assert.equal(items.find((item) => item.id === 'あ')!.missed, missed);
+  });
+}
 
 test('a long ride tells all of its items, about forty of them', async (t) => {
   const { app, pass, saved } = await locked(t, { state: ready({ settings: { ...newState('japanese').settings, minutes: 10 } }) });

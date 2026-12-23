@@ -266,8 +266,11 @@ describe('the Line Map, further', () => {
 });
 
 const rows = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('.words .word b')].map((each) => each.textContent)`);
-const strengthTab = (app: Driver, name: string) =>
-  app.js(`[...document.querySelectorAll('.tabs button')].find((each) => each.textContent === ${JSON.stringify(name)}).click()`);
+/** Chooses a tab, and waits for its slider: until then the label is light over a tab not yet dark. */
+const strengthTab = async (app: Driver, name: string) => {
+  await app.js(`[...document.querySelectorAll('.tabs button')].find((each) => each.textContent === ${JSON.stringify(name)}).click()`);
+  await app.wait(`[...document.querySelectorAll('.tabs button.there')].some((each) => each.textContent === ${JSON.stringify(name)})`);
+};
 /** Types into the search field in place of what is there. */
 async function search(app: Driver, query: string) {
   await app.js(`(() => { const q = document.getElementById('q'); q.focus(); q.select(); })()`);

@@ -91,7 +91,8 @@ function headline(s: Snapshot): { title: (string | Node)[]; text: (string | Node
   const words = t().today;
   const result = s.phase === 'arrived' ? s.result : undefined;
   if (result) {
-    const title = result.complete && !result.extra ? words.doneToday : words.rideOver;
+    // A free ride over 04:00 ends on a day that it was not ridden on.
+    const title = result.complete && !result.extra && s.week[s.today]!.state === 'done' ? words.doneToday : words.rideOver;
     return { title: [title], text: summary(s, result, named) };
   }
   const next = nextStop(s.line)?.name;

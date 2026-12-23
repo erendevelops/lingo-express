@@ -30,10 +30,11 @@ export function lineOfStops(s: Snapshot, o: { ridden: boolean; reached: string[]
     const did = stop.state === 'did';
     const today = did && o.reached.includes(stop.id);
     const ring = h('i', { 'aria-hidden': true }, did ? (svg([TICK], { width: 4 }) as unknown as HTMLElement) : null);
-    const said = did ? words.done : here ? words.hereState(percent) : words.toCome;
-    const note = today ? h('em', {}, words.doneToday) : here ? h('em', { 'aria-hidden': true }, words.here) : null;
+    // Where the note says as much, it is what is read.
+    const said = today ? words.doneToday : did ? words.done : here ? words.hereState(percent) : words.toCome;
+    const note = today ? words.doneToday : here ? words.here : null;
     const item = h('li', { class: did ? 'did' : here ? 'here' : 'later' },
-      courseText('b', stop.name, manifest.lang), ring, h('span', { class: 'sr' }, `, ${said}`), note);
+      courseText('b', stop.name, manifest.lang), ring, h('span', { class: 'sr' }, `, ${said}`), note && h('em', { 'aria-hidden': true }, note));
     if (here) item.style.setProperty('--part', String(percent));
     return { item, ring, today, here };
   });
@@ -63,7 +64,7 @@ export function lineOfStops(s: Snapshot, o: { ridden: boolean; reached: string[]
     rail.style.setProperty('--run', `${((at - from + 0.5) * 100) / fits - left}%`);
     // The names share one height, so that the track runs through all the rings.
     rail.style.removeProperty('--head');
-    const tallest = Math.max(...items.map(({ item }) => item.querySelector('b')!.offsetHeight));
+    const tallest = Math.max(...items.slice(from, from + fits).map(({ item }) => item.querySelector('b')!.offsetHeight));
     rail.style.setProperty('--head', `${tallest}px`);
   };
 

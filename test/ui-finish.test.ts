@@ -1,13 +1,16 @@
 // The finish screen and the line of stops, after rides answered through the bridge.
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { allStops } from '../src/engine/pack.ts';
 import type { AppState } from '../src/shared/types.ts';
 import type { Driver } from '../tools/drive.ts';
 import { at, packs } from './ride-common.ts';
 import { all, assertScreen, inTurkish, resize } from './turkish-common.ts';
-import { assertSound, choose, heading, labels, learner, phase, SIZES, start, text, TODAY, withToday, type Start } from './ui-common.ts';
+import { assertSound, choose, heading, labels, learner, phase, root, SIZES, start, text, TODAY, withToday, type Start } from './ui-common.ts';
 
 const japanese = allStops(packs.japanese);
 
@@ -115,6 +118,40 @@ test('where the stops do not all fit, the current one stays in sight and the tra
   assert.equal(await text(app, '.sect span'), '17 of 18 stops done');
 });
 
+test('in the middle of the line the track runs off both sides', async (t) => {
+  const here = japanese[8]!;
+  const { app } = await start(t, { state: at('japanese', here.id, 0), size: [760, 760], reducedMotion: true });
+  await app.wait(phase('due'));
+  const shown = await inSight(app);
+  const place = shown.indexOf(here.name);
+  assert.ok(place > 0 && place < shown.length - 1, shown.join());
+  assert.ok(!shown.includes(japanese[0]!.name) && !shown.includes(japanese.at(-1)!.name), shown.join());
+  assert.deepEqual(await app.js(`(() => {
+    const rail = document.querySelector('.stoprail');
+    return [parseFloat(rail.style.getPropertyValue('--left')), parseFloat(rail.style.getPropertyValue('--right'))];
+  })()`), [0, 0]);
+});
+
+test('stops out of sight do not make room above the line', async (t) => {
+  const packs = await mkdtemp(join(tmpdir(), 'fl-packs-'));
+  t.after(() => rm(packs, { recursive: true, force: true }));
+  await cp(join(root, 'packs', 'japanese'), join(packs, 'japanese'), { recursive: true });
+  const file = join(packs, 'japanese', 'units', 'hiragana.json');
+  const unit = JSON.parse(await readFile(file, 'utf8')) as { stops: { name: string }[] };
+  for (const stop of unit.stops) stop.name = `${stop.name}という名前の長い駅`;
+  await writeFile(file, JSON.stringify(unit));
+  const { app } = await start(t, { state: at('japanese', japanese[8]!.id, 0), size: [760, 760], reducedMotion: true, env: { FORCELANGUAGE_PACKS: packs } });
+  await app.wait(phase('due'));
+  assert.ok((await inSight(app)).length < 18);
+  const [set, needed] = await app.js<number[]>(`(() => {
+    const rail = document.querySelector('.stoprail');
+    const set = parseFloat(rail.style.getPropertyValue('--head'));
+    rail.style.removeProperty('--head');
+    return [set, Math.max(...[...document.querySelectorAll('.line li:not(.sr) b')].map((b) => b.offsetHeight))];
+  })()`);
+  assert.equal(set, needed);
+});
+
 test('the five stops of a course with longer names are all there, whole', async (t) => {
   const state = at('spanish', 'enye-ll', 0);
   for (const each of [state, inTurkish(state)]) {
@@ -157,6 +194,8 @@ test('the finish screen says what was done, and what comes back', async (t) => {
   assert.ok(!words.includes('あか'), 'answered right later, and still only among what comes back');
   assert.equal(await text(app, '.sect span'), '2 of 18 stops done');
   assert.deepEqual(await all(app, '.line em'), ['done today', 'you’re here']);
+  // A stop finished today is read as that, and only once.
+  assert.deepEqual((await read(app)).slice(0, 2), ['あ, done', 'か, done today']);
   assert.match(await text(app, '.pass small'), /Ride 1$/);
   assert.ok((await labels(app)).includes('Ride Again'));
   // What was done comes before the week, so it is also first where the two are one under the other.
@@ -202,6 +241,22 @@ test('a ride ended with nothing answered keeps what comes back', async (t) => {
   const { app } = await ride(t, { state: learner({ days: withToday({ status: 'done' }) }), reducedMotion: true }, 0);
   assert.equal(await text(app, '.head p'), 'Your place is saved.');
   assert.deepEqual(await all(app, '.cols h2'), ['This Week', 'Coming Back Next']);
+});
+
+test('a free ride that runs past 04:00 into an open day is “Ride over.”', async (t) => {
+  // The day of the welcome is the 6th until four in the morning of the 7th.
+  const env = { FORCELANGUAGE_NOW: '2027-01-07T03:55:00', FORCELANGUAGE_SPEED: '20' };
+  const { app } = await start(t, { state: learner({ days: withToday({ status: 'welcome' }) }), reducedMotion: true, env });
+  await app.wait(phase('free'));
+  await choose(app, /^(Ride Again|Depart)$/);
+  await app.wait(phase('riding'));
+  for (let i = 0; i < 80 && !(await app.js(phase('arrived'))); i++) {
+    await app.key('Shift');
+    await sleep(500);
+  }
+  await app.wait(phase('arrived'), 10_000);
+  assert.equal(await app.js(`app.snapshot().then((s) => s.result.complete && !s.result.extra && s.week[s.today].state === 'today')`), true);
+  assert.equal(await text(app, 'h1'), 'Ride over.');
 });
 
 test('the last stop of the line has its own sentence, and nowhere left to be', async (t) => {
