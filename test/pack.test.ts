@@ -1,7 +1,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { allStops, checkPack, readPack, toPack, type RawPack } from '../src/engine/pack.ts';
@@ -145,6 +145,18 @@ reports('why naming no tile', (p) => { step(p, 'order').why[0].tile = 'zz'; }, '
 reports('why with a slot past the answer', (p) => { step(p, 'order').why[0].slot = 2; }, 'phrase-abab', 'slot');
 reports('why with a negative slot', (p) => { step(p, 'order').why[0].slot = -1; }, 'phrase-abab', 'slot');
 reports('why without text', (p) => { delete step(p, 'order').why[0].text; }, 'phrase-abab', 'why');
+for (const type of ['build', 'order']) {
+  for (const tiles of [[], ['ab']]) {
+    reports(`${type} with an empty answer and ${tiles.length} tiles`, (p) => {
+      Object.assign(step(p, type), { tiles, answer: [], why: undefined });
+    }, 'stop-two', `(item "${type === 'build' ? 'word-ab' : 'phrase-abab'}")`, 'answer is empty');
+  }
+}
+
+reports('a pack without units', (p) => { p.manifest.units = []; p.units = []; }, 'pack "sample"', 'at least one unit');
+reports('a unit without stops', (p) => { p.units[1].stops = []; }, 'unit "more"', 'at least one stop');
+reports('a stop without steps', (p) => { stopOne(p).steps = []; }, 'stop "stop-one"', 'at least one step');
+reports('a stop without items', (p) => { stopOne(p).items = []; }, 'stop "stop-one"', 'at least one item');
 
 reports('an item with no source', (p) => { delete p.items[1].source; }, 'item-b', 'source');
 reports('an item with an empty source', (p) => { p.items[1].source = ''; }, 'item-b', 'source');
@@ -252,6 +264,18 @@ test('readPack rejects a unit name that leaves the folder, without reading it', 
   await writeFile(join(folder, 'x.json'), JSON.stringify(raw.units[0]));
   await writeFile(join(folder, 'pack.json'), JSON.stringify({ ...raw.manifest, units: ['../x', 'more'] }));
   await assert.rejects(readPack(folder), (error: Error) => error.message.includes('../x') && error.message.includes('not loaded'));
+});
+
+test('readPack ignores a byte order mark at the start of a file', async () => {
+  const dir = await freshFolder();
+  const raw = goodPack();
+  await writePack(dir, raw);
+  for (const file of ['pack.json', 'items.json', 'strokes.json', join('units', 'basics.json')]) {
+    const path = join(dir, file);
+    await writeFile(path, `\uFEFF${await readFile(path, 'utf8')}`);
+    assert.deepEqual([...(await readFile(path)).subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+  }
+  assert.deepEqual(await readPack(dir), toPack(raw));
 });
 
 test('readPack names the file that is missing or not JSON', async () => {

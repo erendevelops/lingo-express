@@ -154,6 +154,8 @@ function checkStep(check: Check, step: Fields, where: string, course: Course) {
   const needed = type === 'build' || type === 'order';
   check((!needed && tiles === undefined) || isTexts(tiles), `${where}: tiles must be a list of strings`);
   check((!needed && answer === undefined) || isTexts(answer), `${where}: answer must be a list of strings`);
+  // With an answer that has entries, covering it also means there are tiles.
+  check(!needed || !Array.isArray(answer) || answer.length > 0, `${where}: the answer is empty`);
   if (needed && isTexts(tiles) && isTexts(answer)) {
     check(covers(tiles, answer), `${where}: the tiles do not contain the whole answer`);
     if (type === 'build' && item) {
@@ -186,19 +188,24 @@ function checkUnits(check: Check, names: unknown[], units: unknown[], course: Co
     claim(check, unitIds, unit, 'unit', where);
     texts(check, unit, ['name'], where);
 
-    list(check, unit.stops, `${where}: stops`).forEach((value, stopIndex) => {
+    const stops = list(check, unit.stops, `${where}: stops`);
+    check(!Array.isArray(unit.stops) || stops.length > 0, `${where}: needs at least one stop`);
+    stops.forEach((value, stopIndex) => {
       const stop = object(check, value, `${where}: stop ${stopIndex + 1}`);
       const at = label('stop', stop, stopIndex);
       claim(check, stopIds, stop, 'stop', at);
       texts(check, stop, ['name', 'title', 'summary'], at);
 
       check(isTexts(stop.items), `${at}: items must be a list of item ids`);
+      check(!Array.isArray(stop.items) || stop.items.length > 0, `${at}: needs at least one item`);
       for (const id of isTexts(stop.items) ? stop.items : []) {
         check(course.items.has(id), `${at}: unknown item "${id}"`);
         course.introduced.add(id);
       }
 
-      list(check, stop.steps, `${at}: steps`).forEach((entry, stepIndex) => {
+      const steps = list(check, stop.steps, `${at}: steps`);
+      check(!Array.isArray(stop.steps) || steps.length > 0, `${at}: needs at least one step`);
+      steps.forEach((entry, stepIndex) => {
         const step = object(check, entry, `${at} step ${stepIndex + 1}`);
         const about = isText(step.item) ? ` (item "${step.item}")` : '';
         checkStep(check, step, `${at} step ${stepIndex + 1}${about}`, course);
@@ -225,7 +232,10 @@ export function checkPack(raw: RawPack): string[] {
     introduced: new Set(),
   };
   const names = Array.isArray(manifest.units) ? manifest.units : [];
-  checkUnits(check, names, list(check, pack.units, 'units'), course);
+  const units = list(check, pack.units, 'units');
+  const title = isText(manifest.id) ? `pack "${manifest.id}"` : 'pack';
+  check(Math.max(names.length, units.length) > 0, `${title}: needs at least one unit`);
+  checkUnits(check, names, units, course);
   return problems;
 }
 
@@ -243,7 +253,9 @@ export function toPack(raw: RawPack): Pack {
 
 async function readJson(dir: string, ...path: string[]): Promise<unknown> {
   try {
-    return JSON.parse(await readFile(join(dir, ...path), 'utf8'));
+    const text = await readFile(join(dir, ...path), 'utf8');
+    // Windows editors may start a file with a byte order mark, which JSON.parse rejects.
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch (error) {
     throw new Error(`${path.join('/')}: ${(error as Error).message}`, { cause: error });
   }
