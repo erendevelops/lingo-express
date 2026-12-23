@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { allStops, checkPack, readPack } from '../src/engine/pack.ts';
 import type { Item, Pack, Step } from '../src/shared/types.ts';
@@ -84,6 +86,14 @@ test('japanese: other common spellings of characters are accepted', async () => 
   for (const [text, romaji] of expected) assert.ok(pack.items[text]?.accept?.includes(romaji), `${text} accepts ${romaji}`);
 });
 
+// Strokes per character: a voiced mark adds two, a half-voiced circle one.
+const STROKE_COUNTS = Object.fromEntries(
+  ('あ3 い2 う2 え2 お3 か3 き4 く1 け3 こ2 さ3 し1 す2 せ3 そ1 た4 ち2 つ1 て1 と2 な4 に3 ぬ2 ね2 の1 は3 ひ1 ふ4 へ1 ほ4 ま3 み2 む3 め2 も3 や3 ゆ2 よ2 ら2 り2 る1 れ2 ろ1 わ2 を3 ん1 ' +
+    'が5 ぎ6 ぐ3 げ5 ご4 ざ5 じ3 ず4 ぜ5 ぞ3 だ6 ぢ4 づ3 で3 ど4 ば5 び3 ぶ6 べ3 ぼ6 ぱ4 ぴ2 ぷ5 ぺ2 ぽ5')
+    .split(' ')
+    .map((entry) => [entry[0]!, Number(entry.slice(1))]),
+);
+
 test('japanese: single characters have strokes and are traced, joined sounds are only recognised', async () => {
   const pack = await load('japanese');
   for (const [text] of [...BASE, ...VOICED]) {
@@ -92,9 +102,7 @@ test('japanese: single characters have strokes and are traced, joined sounds are
   }
   for (const [text] of JOINED) assert.deepEqual(steps(pack).filter((step) => step.item === text).map((step) => step.type), ['recognise'], text);
   assert.deepEqual(steps(pack).filter((step) => step.item === 'っ'), []);
-  for (const [text, count] of [['い', 2], ['か', 3], ['あ', 3], ['き', 4], ['が', 5], ['ん', 1]] as const) {
-    assert.equal(pack.strokes[text]?.length, count, `stroke count of ${text}`);
-  }
+  assert.deepEqual(Object.fromEntries(Object.entries(pack.strokes).map(([text, paths]) => [text, paths.length])), STROKE_COUNTS);
 });
 
 test('japanese: no word uses a character that has not been taught yet', async () => {
@@ -115,16 +123,47 @@ test('japanese: every word reading matches its kana', async () => {
   for (const item of items(pack, 'word')) assert.equal(item.reading, romanise(item.text), item.text);
 });
 
-test('japanese: long vowels may be typed in full or with a macron, never shortened', async () => {
-  const pack = await load('japanese');
-  const macrons: Record<string, string> = {
-    いい: 'ī', きょう: 'kyō', りょこう: 'ryokō', ぎゅうにゅう: 'gyūnyū', びょういん: 'byōin', じゅう: 'jū', がっこう: 'gakkō',
-  };
-  const extra: Record<string, string> = { えんぴつ: 'empitsu', さんぽ: 'sampo' };
-  for (const item of items(pack, 'word')) {
-    const other = macrons[item.text] ?? extra[item.text];
-    assert.deepEqual(item.accept, other ? [other] : undefined, item.text);
+// Other common spellings of single sounds, and the long vowels written with a macron.
+const ALTERNATIVES: Record<string, string[]> = {
+  し: ['si'], ち: ['ti'], つ: ['tu'], ふ: ['hu'], じ: ['zi'], ぢ: ['di'], づ: ['du'], を: ['wo'], ん: ['nn'],
+  しゃ: ['sya'], しゅ: ['syu'], しょ: ['syo'], ちゃ: ['tya'], ちゅ: ['tyu'], ちょ: ['tyo'],
+  じゃ: ['jya', 'zya'], じゅ: ['jyu', 'zyu'], じょ: ['jyo', 'zyo'],
+};
+const LONG: Record<string, [string, string][]> = {
+  いい: [['ii', 'ī']], きょう: [['ou', 'ō']], りょこう: [['ou', 'ō']], ぎゅうにゅう: [['uu', 'ū']], びょういん: [['ou', 'ō']], じゅう: [['uu', 'ū']], がっこう: [['ou', 'ō']],
+};
+
+/** Every way to type a word, built sound by sound. A small tsu doubles the first letter of what follows it. */
+function spellings(word: string): Set<string> {
+  let out = [''];
+  let double = false;
+  for (const sound of sounds(word)) {
+    if (sound === 'っ') {
+      double = true;
+      continue;
+    }
+    const options = [ROMAJI.get(sound)!, ...(ALTERNATIVES[sound] ?? [])];
+    out = out.flatMap((start) => options.map((option) => start + (double ? option[0] : '') + option));
+    double = false;
   }
+  // Long vowels are either all written out or all with a macron, never shortened.
+  const macron = out.map((spelling) => (LONG[word] ?? []).reduce((text, [full, short]) => text.replaceAll(full, short), spelling));
+  return new Set([...out, ...macron]);
+}
+
+test('japanese: every common spelling of a word is accepted, and nothing else', async () => {
+  const pack = await load('japanese');
+  for (const item of items(pack, 'word')) {
+    const expected = spellings(item.text);
+    // Traditional Hepburn writes ん as m before p, as in empitsu.
+    if (item.text === 'えんぴつ') expected.add('empitsu').add('empitu');
+    if (item.text === 'さんぽ') expected.add('sampo');
+    expected.delete(item.reading);
+    assert.deepEqual([...(item.accept ?? [])].sort(), [...expected].sort(), item.text);
+  }
+  assert.ok(pack.items['ざっし']!.accept!.includes('zassi'));
+  assert.ok(pack.items['じゅう']!.accept!.includes('zyū'));
+  assert.ok(!pack.items['じゅう']!.accept!.includes('ju'));
 });
 
 test('japanese: each word gets a meaning step, then build or read in turn', async () => {
@@ -165,7 +204,7 @@ test('japanese: look-alike characters explain each other in both directions', as
   const expected = pairs.flatMap(([a, b]) => [`${a}>${ROMAJI.get(b!)}`, `${b}>${ROMAJI.get(a!)}`]);
   const found = items(pack).flatMap((item) => Object.keys(item.confuse ?? {}).map((key) => `${item.text}>${key}`));
   assert.deepEqual(found.sort(), expected.sort());
-  // Each sentence shows both shapes it compares.
+  // Each sentence shows the shape of the wrong answer it explains.
   for (const item of items(pack)) {
     for (const [key, sentence] of Object.entries(item.confuse ?? {})) {
       const other = BASE.find(([, reading]) => reading === key)![0];
@@ -215,4 +254,198 @@ test('spanish: order steps offer the planned wrong tiles, each explained where i
 test('spanish: the words for red say how r and j sound', async () => {
   const pack = await load('spanish');
   for (const id of ['la casa roja', 'el libro rojo']) assert.match(pack.items[id]!.note ?? '', /rolled.*strong h/);
+});
+
+// What each word and phrase must say, so that no reading or meaning can change unnoticed.
+const WORDS: [string, string, string][] = [
+  ['あお', 'ao', 'blue'],
+  ['いえ', 'ie', 'house'],
+  ['うえ', 'ue', 'up, above'],
+  ['あう', 'au', 'to meet'],
+  ['いい', 'ii', 'good'],
+  ['あか', 'aka', 'red'],
+  ['かお', 'kao', 'face'],
+  ['えき', 'eki', 'station'],
+  ['いけ', 'ike', 'pond'],
+  ['ここ', 'koko', 'here'],
+  ['かく', 'kaku', 'to write'],
+  ['すし', 'sushi', 'sushi'],
+  ['あさ', 'asa', 'morning'],
+  ['かさ', 'kasa', 'umbrella'],
+  ['いす', 'isu', 'chair'],
+  ['せき', 'seki', 'seat'],
+  ['しお', 'shio', 'salt'],
+  ['した', 'shita', 'below, under'],
+  ['くち', 'kuchi', 'mouth'],
+  ['つくえ', 'tsukue', 'desk'],
+  ['そと', 'soto', 'outside'],
+  ['たかい', 'takai', 'tall, expensive'],
+  ['とけい', 'tokei', 'clock, watch'],
+  ['ねこ', 'neko', 'cat'],
+  ['いぬ', 'inu', 'dog'],
+  ['なつ', 'natsu', 'summer'],
+  ['にく', 'niku', 'meat'],
+  ['おかね', 'okane', 'money'],
+  ['なに', 'nani', 'what'],
+  ['はな', 'hana', 'flower'],
+  ['ひと', 'hito', 'person'],
+  ['ふね', 'fune', 'boat, ship'],
+  ['はこ', 'hako', 'box'],
+  ['ほし', 'hoshi', 'star'],
+  ['まち', 'machi', 'town'],
+  ['みみ', 'mimi', 'ear'],
+  ['むし', 'mushi', 'insect'],
+  ['うみ', 'umi', 'sea'],
+  ['もの', 'mono', 'thing'],
+  ['やま', 'yama', 'mountain'],
+  ['ゆき', 'yuki', 'snow'],
+  ['よむ', 'yomu', 'to read'],
+  ['ふゆ', 'fuyu', 'winter'],
+  ['やすみ', 'yasumi', 'rest, holiday'],
+  ['そら', 'sora', 'sky'],
+  ['とり', 'tori', 'bird'],
+  ['はる', 'haru', 'spring'],
+  ['これ', 'kore', 'this'],
+  ['いろ', 'iro', 'colour'],
+  ['くるま', 'kuruma', 'car'],
+  ['あめ', 'ame', 'rain'],
+  ['わたし', 'watashi', 'I, me'],
+  ['かわ', 'kawa', 'river'],
+  ['にわ', 'niwa', 'garden'],
+  ['ほん', 'hon', 'book'],
+  ['てんき', 'tenki', 'weather'],
+  ['みかん', 'mikan', 'mandarin orange'],
+  ['かぎ', 'kagi', 'key'],
+  ['ごご', 'gogo', 'afternoon'],
+  ['げんき', 'genki', 'healthy, well'],
+  ['みぎ', 'migi', 'right (side)'],
+  ['かぜ', 'kaze', 'wind'],
+  ['みず', 'mizu', 'water'],
+  ['かぞく', 'kazoku', 'family'],
+  ['ひざ', 'hiza', 'knee'],
+  ['じかん', 'jikan', 'time'],
+  ['だれ', 'dare', 'who'],
+  ['でんわ', 'denwa', 'telephone'],
+  ['まど', 'mado', 'window'],
+  ['ともだち', 'tomodachi', 'friend'],
+  ['たべる', 'taberu', 'to eat'],
+  ['かばん', 'kaban', 'bag'],
+  ['えんぴつ', 'enpitsu', 'pencil'],
+  ['さんぽ', 'sanpo', 'a walk'],
+  ['おちゃ', 'ocha', 'tea'],
+  ['きょう', 'kyou', 'today'],
+  ['しゃしん', 'shashin', 'photo'],
+  ['りょこう', 'ryokou', 'travel'],
+  ['ひゃく', 'hyaku', 'hundred'],
+  ['ぎゅうにゅう', 'gyuunyuu', 'milk'],
+  ['びょういん', 'byouin', 'hospital'],
+  ['じゅう', 'juu', 'ten'],
+  ['きって', 'kitte', 'stamp'],
+  ['がっこう', 'gakkou', 'school'],
+  ['ざっし', 'zasshi', 'magazine'],
+];
+const SPANISH: [string, string, string][] = [
+  ['casa', 'KA-sa', 'house'],
+  ['mesa', 'ME-sa', 'table'],
+  ['libro', 'LEE-bro', 'book'],
+  ['sol', 'sol', 'sun'],
+  ['luna', 'LOO-na', 'moon'],
+  ['niño', 'NEE-nyo', 'boy'],
+  ['año', 'AH-nyo', 'year'],
+  ['calle', 'KA-yeh', 'street'],
+  ['llave', 'YA-beh', 'key'],
+  ['España', 'es-PAH-nya', 'Spain'],
+  ['hola', 'O-la', 'hello'],
+  ['adiós', 'a-DYOS', 'goodbye'],
+  ['por favor', 'por fa-VOR', 'please'],
+  ['gracias', 'GRA-syas', 'thank you'],
+  ['buenos días', 'BWE-nos DEE-as', 'good morning'],
+  ['me llamo', 'meh YA-mo', 'my name is'],
+  ['Me llamo Ana', 'meh YA-mo A-na', 'my name is Ana'],
+  ['mucho gusto', 'MOO-cho GOOS-to', 'nice to meet you'],
+  ['¿y tú?', 'ee TOO', 'and you?'],
+  ['¿cómo te llamas?', 'KO-mo teh YA-mas', 'what’s your name?'],
+  ['la casa', 'la KA-sa', 'the house'],
+  ['el libro', 'el LEE-bro', 'the book'],
+  ['el gato', 'el GA-to', 'the cat'],
+  ['la mesa', 'la ME-sa', 'the table'],
+  ['la casa roja', 'la KA-sa RO-ha', 'the red house'],
+  ['el gato negro', 'el GA-to NE-gro', 'the black cat'],
+  ['el libro rojo', 'el LEE-bro RO-ho', 'the red book'],
+  ['la mesa negra', 'la ME-sa NE-gra', 'the black table'],
+];
+
+const said = (list: Item[]) => list.map((item) => [item.text, item.reading, item.meaning]).sort();
+
+test('japanese: every item has the planned reading and meaning', async () => {
+  const pack = await load('japanese');
+  const characters = [...ROMAJI].map(([text, reading]): [string, string, string] => [
+    text, reading, text === 'を' ? 'the sound o, which marks the object of a verb' : `the sound ${reading}`,
+  ]);
+  // Before a vowel sound, を is read o.
+  characters.find(([text]) => text === 'を')![1] = 'o';
+  characters.push(['っ', 'tsu', 'a small tsu, which doubles the next sound']);
+  assert.deepEqual(said(items(pack)), [...characters, ...WORDS].sort());
+});
+
+test('japanese: characters that sound like another say so', async () => {
+  const pack = await load('japanese');
+  assert.equal(pack.items['ぢ']!.note, 'Sounds the same as じ, and is rare.');
+  assert.equal(pack.items['づ']!.note, 'Sounds the same as ず, and is rare.');
+  assert.equal(pack.items['を']!.note, 'Sounds like お, and is used only to mark the object of a verb.');
+});
+
+test('spanish: every item has the planned reading guide and meaning', async () => {
+  const pack = await load('spanish');
+  assert.deepEqual(said(items(pack)), [...SPANISH].sort());
+});
+
+test('spanish: me is explained as myself and te as yourself', async () => {
+  const pack = await load('spanish');
+  for (const id of ['Me llamo Ana', '¿cómo te llamas?']) {
+    const step = steps(pack).find((each) => each.type === 'order' && each.item === id)!;
+    const text = `${step.hint} ${step.why![0]!.text}`;
+    assert.match(text, /myself/, id);
+    assert.match(text, /yourself/, id);
+    assert.doesNotMatch(text, /is for “(I|you)”/, id);
+  }
+});
+
+test('spanish: the article stop does not claim that every noun takes el or la', async () => {
+  const pack = await load('spanish');
+  const stop = allStops(pack).find((each) => each.id === 'el-la')!;
+  assert.match(stop.summary, /^Most nouns take one of them/);
+});
+
+async function makeStrokes(svg: string, unit = 'one') {
+  const root = await mkdtemp(join(tmpdir(), 'strokes-'));
+  const pack = join(root, 'packs', 'sample');
+  await mkdir(join(pack, 'units'), { recursive: true });
+  await mkdir(join(root, 'kanji'));
+  await writeFile(join(pack, 'pack.json'), JSON.stringify({ units: [unit], features: { tracing: true } }));
+  await writeFile(join(pack, 'items.json'), JSON.stringify([{ id: 'a', text: 'a' }]));
+  await writeFile(join(pack, 'units', 'one.json'), JSON.stringify({ stops: [{ steps: [{ type: 'trace', item: 'a' }] }] }));
+  await writeFile(join(root, 'kanji', '00061.svg'), svg);
+  const tool = join(import.meta.dirname, '..', 'tools', 'make-strokes.ts');
+  const run = spawnSync(process.execPath, [tool, root, join(root, 'packs')], { encoding: 'utf8' });
+  const strokes = await json(pack, 'strokes.json').catch(() => undefined);
+  await rm(root, { recursive: true, force: true });
+  return { status: run.status, output: run.stderr, strokes };
+}
+
+test('make-strokes: takes every path in order', async () => {
+  const result = await makeStrokes('<svg><path id="1" d="M1,2c3,4"/>\n<path id="2" d="M5,6"/></svg>');
+  assert.equal(result.status, 0, result.output);
+  assert.deepEqual(result.strokes, { a: ['M1,2c3,4', 'M5,6'] });
+});
+
+test('make-strokes: fails when a path cannot be read, or a unit name is unsafe', async () => {
+  const lost = await makeStrokes('<svg><path d="M1,2"/><path id="no-data"/></svg>');
+  assert.notEqual(lost.status, 0);
+  assert.match(lost.output, /2 path elements/);
+  assert.equal(lost.strokes, undefined);
+  const unsafe = await makeStrokes('<svg><path d="M1,2"/></svg>', '../units/one');
+  assert.notEqual(unsafe.status, 0);
+  assert.match(unsafe.output, /unit name/);
+  assert.equal(unsafe.strokes, undefined);
 });

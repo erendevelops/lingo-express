@@ -71,21 +71,21 @@
         {"type":"read","item":"me llamo","ask":"text"},
         {"type":"meaning","item":"Me llamo Ana"},
         {"type":"read","item":"Me llamo Ana","ask":"text"},
-        {"type":"order","item":"Me llamo Ana","tiles":["llamo","Ana","Te","Me"],"answer":["Me","llamo","Ana"],"hint":"“Me” is for “I”, and it comes before “llamo”.","why":[{"tile":"Te","slot":0,"text":"“Te” is for “you”. To give your own name, use “me”."}],"otherwise":"The order is “me”, then “llamo”, then the name."},
+        {"type":"order","item":"Me llamo Ana","tiles":["llamo","Ana","Te","Me"],"answer":["Me","llamo","Ana"],"hint":"“Me” means “myself”: “me llamo” is literally “I call myself”.","why":[{"tile":"Te","slot":0,"text":"“Te” means “yourself”. To give your own name, use “me”, “myself”."}],"otherwise":"The order is “me”, then “llamo”, then the name."},
         {"type":"meaning","item":"mucho gusto"},
         {"type":"read","item":"mucho gusto","ask":"text"},
         {"type":"meaning","item":"¿y tú?"},
         {"type":"read","item":"¿y tú?","ask":"text"},
         {"type":"meaning","item":"¿cómo te llamas?"},
         {"type":"read","item":"¿cómo te llamas?","ask":"text"},
-        {"type":"order","item":"¿cómo te llamas?","tiles":["llamas?","me","¿Cómo","te"],"answer":["¿Cómo","te","llamas?"],"hint":"“Te” is for “you”, and it comes before “llamas”.","why":[{"tile":"me","slot":1,"text":"“Me” is for “I”. Asking someone else takes “te”."}],"otherwise":"The order is “cómo”, then “te”, then “llamas”."}
+        {"type":"order","item":"¿cómo te llamas?","tiles":["llamas?","me","¿Cómo","te"],"answer":["¿Cómo","te","llamas?"],"hint":"“Te” means “yourself”: “te llamas” is literally “you call yourself”.","why":[{"tile":"me","slot":1,"text":"“Me” means “myself”. To ask someone else, use “te”, “yourself”."}],"otherwise":"The order is “cómo”, then “te”, then “llamas”."}
       ]
     },
     {
       "id": "el-la",
       "name": "el · la",
       "title": "The two words for “the”",
-      "summary": "Every noun takes one, and its colours match.",
+      "summary": "Most nouns take one of them, and colours match it.",
       "items": ["la casa","el libro","el gato","la mesa","la casa roja","el gato negro","el libro rojo","la mesa negra"],
       "steps": [
         {"type":"meaning","item":"la casa"},
