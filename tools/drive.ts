@@ -168,9 +168,21 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
       errors,
       exited,
       async click(sel) {
-        const at = await js<[number, number]>(`(() => {
-          const box = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();
-          return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+        // What is still springing into place could slip from under the pointer between press and release.
+        const at = await js<[number, number]>(`(async () => {
+          const el = document.querySelector(${JSON.stringify(sel)});
+          const middle = () => {
+            const box = el.getBoundingClientRect();
+            return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+          };
+          let place = middle();
+          for (let still = 0, tries = 0; still < 3 && tries < 50; tries++) {
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            const next = middle();
+            still = next[0] === place[0] && next[1] === place[1] ? still + 1 : 0;
+            place = next;
+          }
+          return place;
         })()`);
         await mouse('mousePressed', at);
         await mouse('mouseReleased', at, false);
