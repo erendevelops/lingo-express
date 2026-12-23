@@ -1,7 +1,7 @@
 // Decides whether an answer is right and, if not, what to tell the learner.
-import type { Pack, RideStep } from '../shared/types.ts';
+import type { Pack, RideStep, Verdict } from '../shared/types.ts';
 
-export interface Verdict { correct: boolean; wrongAt?: number; reason?: string }
+export type { Verdict };
 
 const tidy = (text: string) => text.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
 /** For readings, how the letters are grouped does not matter. */

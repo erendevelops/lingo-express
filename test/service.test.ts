@@ -1,0 +1,588 @@
+import { test, type TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { allStops, readPack } from '../src/engine/pack.ts';
+import { newState } from '../src/engine/schedule.ts';
+import { AppService, type Host } from '../src/main/service.ts';
+import { Store } from '../src/main/store.ts';
+import type { AppState, Pack, RideStep } from '../src/shared/types.ts';
+
+const load = (name: string) => readPack(join(import.meta.dirname, '..', 'packs', name));
+const japanese = await load('japanese');
+const spanish = await load('spanish');
+const BOOT = 1_000_000;
+/** Wednesday 23 December 2026, 08:00. */
+const MORNING = new Date(2026, 11, 23, 8).getTime();
+const TODAY = '2026-12-23';
+
+const ready = (more: Partial<AppState> = {}): AppState => ({ ...newState('japanese'), firstRunDone: true, ...more });
+
+/** A service in its own folder, with a host that notes what it is asked and a clock the test moves. */
+async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; dir?: string } = {}) {
+  const dir = o.dir ?? (await mkdtemp(join(tmpdir(), 'fl-app-')));
+  const store = new Store(dir);
+  // Some saves are not waited for by the service, so the test keeps hold of them all.
+  const writes: Promise<void>[] = [];
+  const write = store.save.bind(store);
+  store.save = (state) => {
+    const writing = write(state);
+    writes.push(writing);
+    return writing;
+  };
+  if (!o.dir) {
+    t.after(async () => {
+      await Promise.allSettled(writes);
+      await rm(dir, { recursive: true, force: true });
+    });
+  }
+  if (o.state) await store.save(o.state);
+
+  const calls: string[] = [];
+  const host: Host = {
+    showLocked: () => void calls.push('lock'),
+    openPc: () => void calls.push('open'),
+    setStartup: (on) => void calls.push(`startup ${on}`),
+    send: (event) => void (event !== 'tick' && calls.push(event)),
+  };
+  const time = { ms: MORNING };
+  const boot = { ms: BOOT };
+  const create = () => AppService.create({ store, packs: o.packs ?? [japanese, spanish], host, now: () => new Date(time.ms), bootTime: boot.ms });
+  const app = await create();
+
+  const made = {
+    app, dir, store, host, calls, time, boot, create,
+    async saved() {
+      await Promise.allSettled(writes);
+      return JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')) as AppState;
+    },
+    opened: () => calls.filter((call) => call === 'open').length,
+    /** Lets time pass, ticking once a second. */
+    pass(seconds: number, active = true, on: AppService = app) {
+      for (let second = 0; second < seconds; second++) {
+        time.ms += 1000;
+        if (active) on.activity();
+        on.tick();
+      }
+    },
+  };
+  return made;
+}
+
+const rightAnswer = (pack: Pack, step: RideStep): string | string[] => {
+  const item = pack.items[step.item]!;
+  if (step.type === 'recognise') return item.reading;
+  if (step.type === 'meaning') return item.meaning;
+  if (step.type === 'build' || step.type === 'order') return step.answer!;
+  return step.ask === 'reading' ? item.reading : item.text;
+};
+
+async function finishSteps(app: AppService, pack: Pack, steps: RideStep[]) {
+  for (const step of steps) {
+    if (step.type === 'trace') await app.traced(step.key, true);
+    else await app.answer(step.key, rightAnswer(pack, step));
+  }
+}
+
+const locked = async (t: TestContext, o: Parameters<typeof setup>[1] = {}) => {
+  const made = await setup(t, { state: ready(), ...o });
+  made.app.wake();
+  return made;
+};
+
+test('with no usable pack the app cannot be made, and nothing is locked', async (t) => {
+  await assert.rejects(setup(t, { packs: [] }), /pack/i);
+  await assert.rejects(setup(t, { packs: [{ ...spanish, units: [] }, {} as Pack] }), /pack/i);
+});
+
+test('a pack that does not check is left out', async (t) => {
+  const { app } = await setup(t, { packs: [{ ...japanese, items: {} }, spanish] });
+  const snapshot = await app.snapshot();
+  assert.deepEqual(snapshot.lines.map((line) => line.id), ['spanish']);
+  assert.equal(snapshot.line.manifest.id, 'spanish');
+});
+
+test('before the first run, waking never locks', async (t) => {
+  const { app, calls } = await setup(t);
+  app.wake();
+  assert.deepEqual(calls, []);
+  const { phase, locked } = await app.snapshot();
+  assert.deepEqual([phase, locked], ['welcome', false]);
+  await assert.rejects(app.startRide());
+});
+
+test('finishing the welcome offers a ride unlocked, and locks from the next day', async (t) => {
+  const { app, calls, time, saved } = await setup(t);
+  const snapshot = await app.finishWelcome({ minutes: 30, startWithWindows: true, place: false });
+  assert.deepEqual([snapshot.phase, snapshot.locked, snapshot.settings.minutes, snapshot.settings.startWithWindows], ['free', false, 10, true]);
+  assert.deepEqual(calls, ['startup true']);
+  assert.deepEqual((await saved()).days, { [TODAY]: { status: 'welcome' } });
+  assert.equal(snapshot.week[2]!.state, 'today');
+
+  app.wake();
+  assert.deepEqual(calls, ['startup true']);
+  await assert.rejects(app.finishWelcome({ minutes: 5, startWithWindows: false, place: false }));
+  await assert.rejects(app.skip());
+
+  time.ms += 86_400_000;
+  app.wake();
+  assert.equal((await app.snapshot()).phase, 'due');
+  assert.equal((await app.snapshot()).week[2]!.state, 'later', 'the day of the welcome was not missed');
+});
+
+test('the placement result is kept only when asked for', async (t) => {
+  for (const place of [true, false]) {
+    const { app, saved } = await setup(t);
+    let { step, pack } = await app.placementStart('spanish');
+    let known = 0;
+    // Everything in the first stop is known, then the first answer of the second is missed.
+    for (let asked = 0; step; asked++) {
+      const next = await app.placementAnswer(asked < 2 ? (rightAnswer(pack, step) as string) : null);
+      step = next.step;
+      known = next.knownStops;
+    }
+    assert.equal(known, 1);
+    assert.deepEqual(await app.placementAnswer(null), { step: null, knownStops: 1 });
+    const snapshot = await app.finishWelcome({ minutes: 7, startWithWindows: false, place });
+    const progress = (await saved()).lines.spanish;
+    if (place) {
+      assert.equal(snapshot.line.manifest.id, 'spanish');
+      assert.deepEqual([progress!.stop, progress!.placed, Object.keys(progress!.cards).length], [1, true, 5]);
+    } else {
+      assert.equal(snapshot.line.manifest.id, 'japanese');
+      assert.equal(progress, undefined);
+    }
+  }
+});
+
+test('placement asks for a known line, and nothing is answered before it starts', async (t) => {
+  const { app } = await setup(t);
+  await assert.rejects(app.placementStart('constructor'));
+  await assert.rejects(app.placementAnswer('a'));
+});
+
+test('waking on a day with a ride due locks the PC, once', async (t) => {
+  const { app, calls, saved } = await locked(t);
+  app.wake();
+  assert.deepEqual(calls, ['lock', 'changed']);
+  const snapshot = await app.snapshot();
+  assert.deepEqual([snapshot.phase, snapshot.locked], ['due', true]);
+  await app.systemEnding();
+  assert.deepEqual((await saved()).days[TODAY], { status: 'partial', secondsLeft: 420, bootTime: BOOT, endedBySystem: true });
+});
+
+test('a lock left overnight moves to the new day', async (t) => {
+  const { app, time, saved } = await locked(t);
+  time.ms += 86_400_000;
+  app.wake();
+  await app.skip();
+  const { days, skipDays } = await saved();
+  assert.deepEqual([days[TODAY]!.status, days['2026-12-24']!.status, skipDays], ['partial', 'skipped', ['2026-12-24']]);
+});
+
+test('closing the app by force ends the day, without locking again', async (t) => {
+  const first = await locked(t);
+  await first.app.systemEnding();
+  // The record as it is when the app had no chance to say goodbye.
+  const state = await first.saved();
+  delete state.days[TODAY]!.endedBySystem;
+  await first.store.save(state);
+  first.boot.ms += 59_000;
+  const again = await first.create();
+  first.calls.length = 0;
+  again.wake();
+  assert.deepEqual(first.calls, []);
+  assert.equal((await again.snapshot()).phase, 'free');
+  assert.equal((await first.saved()).days[TODAY]!.status, 'left-early');
+});
+
+for (const [what, newBoot] of [['a restart', BOOT + 3_600_000], ['signing out', BOOT]] as const) {
+  test(`the minutes left are waiting after ${what}`, async (t) => {
+    const first = await locked(t);
+    await first.app.startRide();
+    first.pass(100);
+    await first.app.systemEnding();
+    first.pass(3, true);
+    first.boot.ms = newBoot;
+    const again = await first.create();
+    again.wake();
+    assert.equal((await again.snapshot()).phase, 'due');
+    const { secondsLeft } = await again.startRide();
+    assert.ok(secondsLeft >= 317 && secondsLeft <= 320, String(secondsLeft));
+  });
+}
+
+test('while locked, settings, the line and Close wait', async (t) => {
+  const { app, calls, saved } = await locked(t);
+  const before = await app.snapshot();
+  for (const during of ['due', 'riding']) {
+    await assert.rejects(app.setSettings({ minutes: 5 }), during);
+    await assert.rejects(app.setLine('spanish'), during);
+    await assert.rejects(app.openPc(), during);
+    await assert.rejects(app.endRide(), during);
+    if (during === 'due') await app.startRide();
+  }
+  await assert.rejects(app.skip(), 'a ride that has started is not skipped');
+  assert.deepEqual((await app.snapshot()).settings, before.settings);
+  assert.equal((await saved()).line, 'japanese');
+  assert.deepEqual(calls, ['lock', 'changed']);
+});
+
+test('a 7-minute ride with constant activity ends at 420 seconds and opens the PC 20 seconds later', async (t) => {
+  const { app, calls, pass, saved, opened } = await locked(t);
+  assert.equal((await app.startRide()).secondsLeft, 420);
+  pass(419);
+  assert.equal((await app.snapshot()).locked, true);
+  pass(1);
+  assert.deepEqual(calls, ['lock', 'changed', 'time-up']);
+  const snapshot = await app.snapshot();
+  assert.deepEqual([snapshot.phase, snapshot.locked], ['arrived', false]);
+  assert.deepEqual(snapshot.result, { early: true, reached: [], tickets: [], opensPc: true });
+  assert.equal((await saved()).days[TODAY]!.status, 'done');
+  assert.equal(snapshot.line.rides, 1);
+
+  pass(19, false);
+  assert.equal(opened(), 0);
+  pass(1, false);
+  assert.equal(opened(), 1);
+  pass(60, false);
+  await app.openPc();
+  await app.openPc();
+  assert.equal(opened(), 1);
+  assert.equal((await app.snapshot()).phase, 'free');
+});
+
+test('Open My PC opens it once, and the fallback then does nothing', async (t) => {
+  const { app, pass, opened } = await locked(t);
+  await app.startRide();
+  pass(420);
+  await app.openPc();
+  await app.openPc();
+  pass(30);
+  assert.equal(opened(), 1);
+  assert.equal((await app.snapshot()).phase, 'free');
+});
+
+test('a clock set back after time-up still opens the PC', async (t) => {
+  const { app, time, pass, opened } = await locked(t);
+  await app.startRide();
+  pass(420);
+  time.ms -= 3_600_000;
+  app.tick();
+  assert.equal(opened(), 1);
+});
+
+test('without input the clock holds', async (t) => {
+  const { app, host, pass } = await locked(t);
+  const ticks: unknown[] = [];
+  host.send = (event, data) => void (event === 'tick' && ticks.push(data));
+  await app.startRide();
+  pass(100, false);
+  assert.deepEqual(ticks.at(-1), { secondsLeft: 375, held: true });
+  assert.equal((await app.startRide()).secondsLeft, 375);
+});
+
+test('answers are graded and saved, and a stop is reached with its last step', async (t) => {
+  const { app, saved } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  const stop = allStops(japanese)[0]!;
+  assert.equal(steps.length, stop.steps.length);
+
+  await finishSteps(app, pack, steps.slice(0, 5));
+  assert.equal(steps[5]!.type, 'recognise');
+  const wrong = await app.answer(steps[5]!.key, 'no such sound');
+  assert.equal(wrong.correct, false);
+  let progress = (await saved()).lines.japanese!;
+  assert.deepEqual([progress.stop, progress.step, progress.cards['あ']!.lastCorrect], [0, 6, false]);
+
+  await finishSteps(app, pack, steps.slice(6, -1));
+  assert.equal((await saved()).lines.japanese!.stop, 0);
+  assert.equal((await app.snapshot()).line.stops[0]!.state, 'next');
+  await finishSteps(app, pack, steps.slice(-1));
+  progress = (await saved()).lines.japanese!;
+  assert.deepEqual([progress.stop, progress.step, progress.rides], [1, 0, 0]);
+  assert.deepEqual((await app.snapshot()).line.stops.slice(0, 3).map((each) => each.state), ['did', 'next', 'later']);
+
+  // Every step is answered, but there is time for more.
+  await assert.rejects(app.endRide());
+  const more = await app.more();
+  assert.equal(more[0]!.key, `stop:${allStops(japanese)[1]!.id}:0`);
+  assert.deepEqual(await app.more(), more, 'asking again does not add the same steps twice');
+});
+
+test('steps are answered in order, once', async (t) => {
+  const { app, saved } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps.slice(0, 5));
+  const before = await saved();
+  await assert.rejects(app.answer('stop:nowhere:9', 'a'));
+  await assert.rejects(app.answer('constructor', 'a'));
+  await assert.rejects(app.answer(steps[6]!.key, rightAnswer(pack, steps[6]!)));
+  await assert.rejects(app.traced('nothing', true));
+  await assert.rejects(app.traced(steps[5]!.key, true), 'only a trace can be traced');
+  assert.deepEqual(await saved(), before);
+
+  const first = await app.answer(steps[5]!.key, 'no such sound');
+  const after = await saved();
+  assert.deepEqual(await app.answer(steps[5]!.key, rightAnswer(pack, steps[5]!)), first);
+  await app.traced(steps[0]!.key, false);
+  assert.deepEqual(await saved(), after);
+  assert.deepEqual((await app.startRide()).steps.map((step) => step.key), steps.slice(6).map((step) => step.key), 'a reloaded screen gets what is left');
+});
+
+test('a trace is graded only when it was done', async (t) => {
+  const { app, saved } = await locked(t);
+  const { steps } = await app.startRide();
+  await app.traced(steps[0]!.key, true);
+  await app.traced(steps[1]!.key, false);
+  assert.deepEqual(await app.answer(steps[2]!.key, ''), { correct: true });
+  const progress = (await saved()).lines.japanese!;
+  assert.deepEqual([Object.keys(progress.cards), progress.step], [[steps[0]!.item], 3]);
+});
+
+test('review steps grade the card and leave the stop where it is', async (t) => {
+  const state = ready({ lines: { japanese: { cards: {}, stop: 1, step: 0, rides: 3, placed: false } } });
+  for (const id of ['あ', 'い']) state.lines.japanese!.cards[id] = { due: '2026-12-01T00:00:00.000Z', lastCorrect: true, data: { stability: 2, difficulty: 5, dueAt: '2026-12-01T00:00:00.000Z', lastReviewAt: '2026-11-29T00:00:00.000Z', state: 2, scheduleStatus: 'review' } };
+  const { app, saved } = await locked(t, { state });
+  const { steps, pack } = await app.startRide();
+  assert.equal(steps[0]!.review, true);
+  await finishSteps(app, pack, steps.slice(0, 2));
+  const progress = (await saved()).lines.japanese!;
+  assert.deepEqual([progress.stop, progress.step], [1, 0]);
+  assert.ok(progress.cards['あ']!.due > '2026-12-23');
+});
+
+test('when under 90 seconds are left there is no more, and the ride can be ended', async (t) => {
+  const { app, pass, saved, opened, calls } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  pass(330);
+  assert.ok((await app.more()).length > 0);
+  const more = await app.more();
+  await finishSteps(app, pack, more);
+  pass(1);
+  assert.deepEqual(await app.more(), []);
+  const snapshot = await app.endRide();
+  assert.deepEqual([snapshot.phase, snapshot.locked], ['arrived', false]);
+  assert.equal(snapshot.result!.early, false);
+  assert.equal(snapshot.result!.opensPc, true);
+  assert.deepEqual(snapshot.result!.reached, allStops(japanese).slice(0, 2).map((stop) => stop.name));
+  assert.equal(snapshot.result!.tickets.length, 8);
+  assert.equal(snapshot.line.rides, 1);
+  assert.equal((await saved()).days[TODAY]!.status, 'done');
+  assert.ok(!calls.includes('time-up'));
+  assert.deepEqual((await app.endRide()).result, snapshot.result);
+  assert.equal((await app.snapshot()).line.rides, 1);
+  pass(20, false);
+  assert.equal(opened(), 1);
+});
+
+test('tickets show each item once with its latest result, the wrong ones among them', async (t) => {
+  const { app, pass } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  // Ten characters and words, the last of them missed; the first item is missed and then got right.
+  await app.traced(steps[0]!.key, true);
+  for (const step of steps.slice(1, 5)) await app.traced(step.key, true);
+  await app.answer(steps[5]!.key, 'no such sound');
+  await finishSteps(app, pack, steps.slice(6, 14));
+  await app.answer(steps[14]!.key, 'no such meaning');
+  pass(420);
+  const { tickets } = (await app.snapshot()).result!;
+  assert.equal(tickets.length, 8);
+  assert.equal(new Set(tickets.map((ticket) => ticket.text)).size, 8);
+  assert.deepEqual(tickets.filter((ticket) => !ticket.correct).map((ticket) => ticket.text), ['あ', 'いい']);
+  assert.deepEqual(tickets[0], { text: 'あ', meaning: japanese.items['あ']!.meaning, correct: false });
+});
+
+test('a ride taken while free changes no day and opens nothing', async (t) => {
+  const { app, pass, calls, saved, time } = await setup(t, { state: ready({ days: { [TODAY]: { status: 'done' } } }) });
+  app.wake();
+  const { secondsLeft, steps, pack } = await app.startRide();
+  assert.deepEqual([secondsLeft, (await app.snapshot()).locked], [420, false]);
+  await app.setSettings({ sounds: false });
+  await finishSteps(app, pack, steps.slice(0, 2));
+  const snapshot = await app.endRide();
+  assert.deepEqual([snapshot.phase, snapshot.result!.opensPc, snapshot.result!.early], ['arrived', false, false]);
+  await app.openPc();
+  assert.equal((await app.snapshot()).phase, 'free');
+
+  await app.startRide();
+  pass(420);
+  assert.equal((await app.snapshot()).phase, 'arrived');
+  pass(30);
+  assert.deepEqual(calls, ['time-up']);
+  assert.deepEqual((await saved()).days, { [TODAY]: { status: 'done' } });
+
+  // Left running into the next morning, it makes way for the lock.
+  await app.startRide();
+  time.ms += 86_400_000;
+  app.wake();
+  assert.equal((await app.snapshot()).phase, 'due');
+});
+
+test('a skip opens the PC at once, two a week', async (t) => {
+  const { app, calls, time, saved } = await locked(t);
+  const snapshot = await app.skip();
+  assert.deepEqual([snapshot.phase, snapshot.locked, snapshot.skipsLeft, snapshot.week[2]!.state], ['free', false, 1, 'skipped']);
+  assert.deepEqual(calls, ['lock', 'changed', 'open']);
+  await assert.rejects(app.skip());
+  time.ms += 86_400_000;
+  app.wake();
+  await app.skip();
+  time.ms += 86_400_000;
+  app.wake();
+  await assert.rejects(app.skip(), /skips/);
+  assert.equal((await app.snapshot()).locked, true);
+  assert.equal((await saved()).skipDays.length, 2);
+});
+
+test('settings are clamped, and the startup entry is touched only when it changes', async (t) => {
+  const { app, calls, saved } = await setup(t, { state: ready() });
+  assert.equal((await app.setSettings({ minutes: 2 })).settings.minutes, 5);
+  assert.equal((await app.setSettings({ minutes: Number.NaN, startWithWindows: false })).settings.minutes, 5);
+  assert.deepEqual(calls, []);
+  await app.setSettings({ startWithWindows: true });
+  await app.setSettings({ startWithWindows: true, sounds: false });
+  assert.deepEqual(calls, ['startup true']);
+  assert.deepEqual((await saved()).settings, { minutes: 5, startWithWindows: true, sounds: false });
+});
+
+test('the line can be changed, and progress on a line whose pack is gone is kept', async (t) => {
+  const progress = { cards: {}, stop: 2, step: 0, rides: 5, placed: false };
+  const state = ready({ line: 'gone', lines: { gone: progress } });
+  const { app, saved } = await setup(t, { state });
+  assert.equal((await app.snapshot()).line.manifest.id, 'japanese');
+  await app.setSettings({ sounds: false });
+  assert.deepEqual([(await saved()).line, (await saved()).lines.gone], ['gone', progress]);
+  await assert.rejects(app.setLine('gone'));
+  assert.equal((await app.setLine('spanish')).line.manifest.id, 'spanish');
+  assert.equal((await saved()).line, 'spanish');
+});
+
+test('a snapshot shows the week, the lines, the stops, the strip and the words met', async (t) => {
+  const days: AppState['days'] = { '2026-12-21': { status: 'done' } };
+  const { app, pass } = await locked(t, { state: ready({ days }) });
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  pass(420);
+  const snapshot = await app.snapshot();
+  assert.deepEqual(snapshot.week.map((day) => day.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  assert.deepEqual(snapshot.week.map((day) => day.state), ['done', 'missed', 'done', 'later', 'later', 'later', 'later']);
+  assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30 });
+  assert.equal(snapshot.line.stops.length, allStops(japanese).length);
+  assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did' });
+  assert.equal(snapshot.line.strip.length, 10);
+  // The stop after the one just finished is in the middle, with a little of each neighbour.
+  assert.deepEqual(snapshot.line.strip.map((each) => each.text), [...'えおかきくけこさしす']);
+  assert.deepEqual(snapshot.line.strip.map((each) => each.state), ['did', 'did', ...Array(5).fill('next'), 'later', 'later', 'later']);
+  assert.equal(snapshot.line.words.length, allStops(japanese)[0]!.items.length);
+  assert.deepEqual(snapshot.line.words[0], { id: 'あ', text: 'あ', reading: 'a', meaning: japanese.items['あ']!.meaning, kind: 'character', strength: 1, comesBack: 'Friday', reviewed: false });
+});
+
+test('what callers are given is a copy', async (t) => {
+  const { app } = await locked(t);
+  const first = await app.snapshot();
+  first.settings.minutes = 99;
+  first.line.manifest.theme.colour = 'red';
+  const ride = await app.startRide();
+  const key = ride.steps[0]!.key;
+  ride.steps[0]!.key = 'other';
+  ride.steps.length = 0;
+  ride.pack.items = {};
+  await app.traced(key, true);
+  const second = await app.snapshot();
+  assert.equal(second.settings.minutes, 7);
+  assert.equal(second.line.manifest.theme.colour, japanese.manifest.theme.colour);
+});
+
+test('a failed save throws nothing into the ride, and the next save catches up', async (t) => {
+  const errors = t.mock.method(console, 'error', () => {});
+  const { app, store, pass, saved, opened } = await locked(t);
+  const save = store.save.bind(store);
+  store.save = () => Promise.reject(new Error('disk full'));
+  const { steps } = await app.startRide();
+  await app.traced(steps[0]!.key, true);
+  pass(420);
+  assert.equal((await app.snapshot()).locked, false);
+  pass(20, false);
+  assert.equal(opened(), 1);
+  assert.ok(errors.mock.callCount() > 0);
+  store.save = save;
+  await app.setSettings({ sounds: false });
+  assert.equal((await saved()).days[TODAY]!.status, 'done');
+  assert.equal((await saved()).lines.japanese!.step, 1);
+});
+
+test('a skip and a ride unlock even when the disk never answers', async (t) => {
+  const { app, store, opened } = await locked(t);
+  store.save = () => new Promise(() => {});
+  void app.skip();
+  assert.equal(opened(), 1);
+});
+
+for (const [what, breakIt] of [
+  ['the ride cannot be built', async (app: AppService, pack: Pack) => { pack.units = null as never; await assert.rejects(app.startRide()); }],
+  ['the screen cannot be given its data', async (app: AppService, pack: Pack) => { pack.units = null as never; await assert.rejects(app.snapshot()); }],
+  ['an answer cannot be judged', async (app: AppService, pack: Pack) => {
+    const { steps } = await app.startRide();
+    for (const step of steps.slice(0, 5)) await app.traced(step.key, true);
+    pack.items = {};
+    await assert.rejects(app.answer(steps[5]!.key, 'a'));
+  }],
+] as const) {
+  test(`the PC opens when ${what}`, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const pack = structuredClone(japanese);
+    const { app, opened, saved, calls } = await locked(t, { packs: [pack] });
+    await breakIt(app, pack);
+    assert.equal(opened(), 1);
+    calls.length = 0;
+    app.wake();
+    assert.deepEqual(calls, [], 'the broken day is not locked again');
+    assert.equal((await saved()).days[TODAY]!.status, 'left-early');
+  });
+}
+
+test('a window that cannot be locked leaves the PC open', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, host, opened } = await setup(t, { state: ready() });
+  host.showLocked = () => { throw new Error('no window'); };
+  app.wake();
+  assert.equal(opened(), 1);
+  await app.openPc();
+});
+
+test('a host that fails does not stop the app', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, host, pass } = await locked(t);
+  host.send = () => { throw new Error('gone'); };
+  host.openPc = () => { throw new Error('gone'); };
+  host.setStartup = () => { throw new Error('gone'); };
+  await app.startRide();
+  pass(440);
+  assert.equal((await app.snapshot()).locked, false);
+  await app.setSettings({ startWithWindows: true });
+});
+
+test('a damaged state file never locks without a way out', async (t) => {
+  const { dir } = await setup(t);
+  await writeFile(join(dir, 'state.json'), '{"broken');
+  const { app, calls } = await setup(t, { dir });
+  app.wake();
+  assert.deepEqual([calls, (await app.snapshot()).phase], [[], 'welcome']);
+});
+
+test('a ride that runs past 04:00 stays the ride of the day it began', async (t) => {
+  const { app, time, pass, saved } = await setup(t, { state: ready() });
+  time.ms = new Date(2026, 11, 23, 3, 58).getTime();
+  app.wake();
+  const { steps } = await app.startRide();
+  pass(150);
+  await assert.rejects(app.skip());
+  assert.equal((await app.startRide()).secondsLeft, 270);
+  await app.traced(steps[0]!.key, true);
+  pass(270);
+  const { days, skipDays } = await saved();
+  assert.deepEqual([days['2026-12-22']!.status, days[TODAY], skipDays], ['done', undefined, []]);
+});

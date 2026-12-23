@@ -1,4 +1,5 @@
-export type DayStatus = 'partial' | 'done' | 'skipped' | 'left-early';
+/** `welcome` is the day the app was set up: nothing is due, and nothing was ridden or missed. */
+export type DayStatus = 'partial' | 'done' | 'skipped' | 'left-early' | 'welcome';
 export interface DayRecord { status: DayStatus; secondsLeft?: number; bootTime?: number; endedBySystem?: boolean }
 export interface Settings { minutes: number; startWithWindows: boolean; sounds: boolean }
 export interface CardState { due: string; data: unknown; lastCorrect: boolean }
@@ -15,3 +16,32 @@ export interface PackManifest { id: string; lineName: string; language: string; 
 export interface Pack { manifest: PackManifest; units: Unit[]; items: Record<string, Item>; strokes: Record<string, string[]> }
 /** `introduce` lists the items to show and explain before the step is asked. */
 export interface RideStep extends Step { key: string; group: string; review: boolean; introduce: string[]; options?: string[] }
+
+export interface Verdict { correct: boolean; wrongAt?: number; reason?: string }
+
+export interface WordRow { id: string; text: string; reading: string; meaning: string; kind: ItemKind; strength: 1 | 2 | 3; comesBack: string; reviewed: boolean }
+export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later' }[]; strip: { text: string; state: 'did' | 'next' | 'later' }[]; words: WordRow[]; rides: number }
+export type Phase = 'welcome' | 'due' | 'riding' | 'arrived' | 'free';
+export interface RideResult { early: boolean; reached: string[]; tickets: { text: string; meaning: string; correct: boolean }[]; opensPc: boolean }
+export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number }[]; result?: RideResult }
+
+/** What the screens can ask of the app. */
+export interface AppBridge {
+  snapshot(): Promise<Snapshot>;
+  startRide(): Promise<{ steps: RideStep[]; pack: Pack; secondsLeft: number }>;
+  answer(key: string, answer: string | string[]): Promise<Verdict>;
+  traced(key: string, done: boolean): Promise<void>;
+  /** An empty list means: arrive now. */
+  more(): Promise<RideStep[]>;
+  endRide(): Promise<Snapshot>;
+  skip(): Promise<Snapshot>;
+  openPc(): Promise<void>;
+  setSettings(s: Partial<Settings>): Promise<Snapshot>;
+  setLine(id: string): Promise<Snapshot>;
+  placementStart(line: string): Promise<{ step: RideStep | null; pack: Pack }>;
+  placementAnswer(answer: string | null): Promise<{ step: RideStep | null; knownStops: number }>;
+  finishWelcome(s: { minutes: number; startWithWindows: boolean; place: boolean }): Promise<Snapshot>;
+  activity(): void;
+  alive(): void;
+  on(event: 'tick' | 'time-up' | 'changed', fn: (data: { secondsLeft: number; held: boolean }) => void): void;
+}
