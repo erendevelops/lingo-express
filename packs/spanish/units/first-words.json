@@ -50,13 +50,13 @@
         {"type":"meaning","item":"hola"},
         {"type":"meaning","item":"adiós"},
         {"type":"meaning","item":"por favor"},
-        {"type":"meaning","item":"gracias"},
         {"type":"meaning","item":"buenos días"},
+        {"type":"meaning","item":"gracias"},
+        {"type":"read","item":"buenos días","ask":"text"},
         {"type":"read","item":"hola","ask":"text"},
         {"type":"read","item":"adiós","ask":"text"},
         {"type":"read","item":"por favor","ask":"text"},
         {"type":"read","item":"gracias","ask":"text"},
-        {"type":"read","item":"buenos días","ask":"text"},
         {"type":"order","item":"buenos días","tiles":["días","buenas","buenos"],"answer":["buenos","días"],"hint":"Día is a masculine word, even though it ends in a.","why":[{"tile":"buenas","slot":0,"text":"Día is a masculine word, so it takes “buenos”, not “buenas”."}],"otherwise":"The order is “good”, then “day”."}
       ]
     },

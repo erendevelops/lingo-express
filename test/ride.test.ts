@@ -196,6 +196,23 @@ test('after four days away with nothing learnt, the stop is still taught', () =>
   assert.equal(steps.length, allStops(japanese)[0]!.steps.length);
 });
 
+test('with a single known item a long absence still teaches the stop', () => {
+  const stop = allStops(japanese)[0]!;
+  for (const cards of [freshFor(['あ']), cardsFor(['あ'])]) {
+    const c = context(japanese, { cards }, { daysAway: 9 });
+    for (const steps of [firstSteps(c), moreSteps(c, 'あ')]) {
+      assert.equal(steps.filter((step) => !step.review).length, stop.steps.length);
+      assert.ok(steps.every((step, index) => index === 0 || step.item !== steps[index - 1]!.item));
+    }
+  }
+});
+
+test('with two known items a long absence means reviews only', () => {
+  const c = context(japanese, { cards: freshFor(['あ', 'い']) }, { daysAway: 9 });
+  assert.ok(firstSteps(c).every((step) => step.review));
+  assert.ok(moreSteps(c).every((step) => step.review));
+});
+
 test('moreSteps teaches the stop that progress now points at', () => {
   const cards = freshFor(stopItems(japanese, 0, 1));
   const steps = moreSteps(context(japanese, { cards, stop: 1 }), 'いい');
@@ -280,7 +297,7 @@ for (const [name, pack] of Object.entries(PACKS)) {
           assert.ok(taught.has(step.item), `${about}: asked before it was introduced`);
           assert.notEqual(step.item, 'っ');
           assert.equal(step.review, step.group === 'Review', about);
-          if (step.review) assert.notEqual(step.item, last, `${about}: twice running`);
+          assert.notEqual(step.item, last, `${about}: twice running`);
           if (step.type === 'recognise' || step.type === 'meaning') {
             // Four, unless the course has not reached that many of this kind yet.
             const stopIndex = stops.findIndex((stop) => stop.items.includes(step.item));

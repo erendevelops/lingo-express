@@ -134,3 +134,8 @@ test('daylight saving does not shift days', () => {
     assert.equal(daysAway(s, at('2027-03-29T12:00')), 2);
   });
 });
+
+test('a done day later than today does not hide the real last ride', () => {
+  const s = withDay(withDay(ready(), '2026-12-15T12:00', 'done'), '2026-12-30T12:00', 'done');
+  assert.equal(daysAway(s, at('2026-12-23T12:00')), 8);
+});

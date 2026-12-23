@@ -89,3 +89,13 @@ test('a card behaves the same after being saved as JSON', () => {
     assert.deepEqual(saved, card);
   }
 });
+
+test('a right answer on the day of a wrong one leaves the item due tomorrow', () => {
+  const wrong = grade(undefined, false, new Date(2026, 11, 23, 12));
+  const later = new Date(2026, 11, 24, 3, 59);
+  assert.deepEqual(grade(wrong, true, later), wrong);
+  assert.deepEqual(grade(grade(wrong, true, later), true, later), wrong);
+  // A wrong answer always counts, and so does a right one on a later day.
+  assert.notDeepEqual(grade(wrong, false, later), wrong);
+  assert.equal(grade(wrong, true, new Date(2026, 11, 24, 4)).lastCorrect, true);
+});

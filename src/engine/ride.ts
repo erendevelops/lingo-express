@@ -166,10 +166,15 @@ function practice(c: RideContext, course: Course, last?: string): RideStep[] {
   return complete(c, course, reviewDrafts(c, course, ids, (id) => `practice:${c.at.getTime()}:${id}`));
 }
 
+/** A long absence means reviews only, unless so little is known that one item would repeat. */
+function reviewsOnly(c: RideContext, course: Course): boolean {
+  return c.daysAway >= LONG_ABSENCE_DAYS && weakest(c, course, 2).length === 2;
+}
+
 /** Due reviews, then the current stop from its saved step. After a long absence, reviews only. */
 export function firstSteps(c: RideContext): RideStep[] {
   const course = courseOf(c.pack);
-  const away = c.daysAway >= LONG_ABSENCE_DAYS;
+  const away = reviewsOnly(c, course);
   let ids = dueItems(c.progress, c.at)
     .filter((id) => Object.hasOwn(c.pack.items, id) && course.askable(id))
     .slice(0, reviewCap(c.minutes) * (away ? 2 : 1));
@@ -188,7 +193,6 @@ export function firstSteps(c: RideContext): RideStep[] {
 /** The stop that progress now points at, or practice when there is none or after a long absence. */
 export function moreSteps(c: RideContext, last?: string): RideStep[] {
   const course = courseOf(c.pack);
-  const reviewsOnly = c.daysAway >= LONG_ABSENCE_DAYS && weakest(c, course, 1).length > 0;
-  const drafts = reviewsOnly ? [] : stopDrafts(c, course);
+  const drafts = reviewsOnly(c, course) ? [] : stopDrafts(c, course);
   return drafts.length > 0 ? complete(c, course, drafts) : practice(c, course, last);
 }

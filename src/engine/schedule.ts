@@ -71,7 +71,9 @@ export function settleDay(s: AppState, at: Date, rec: DayRecord): AppState {
 }
 
 export function daysAway(s: AppState, at: Date): number {
-  const done = Object.keys(s.days).filter((key) => s.days[key]?.status === 'done').sort();
+  // A day later than today comes from a clock that was wrong, and says nothing about the last ride.
+  const today = dayKey(at);
+  const done = Object.keys(s.days).filter((key) => key <= today && s.days[key]?.status === 'done').sort();
   const last = done.at(-1);
   return last === undefined ? 0 : Math.max(0, daysBetween(last, dayKey(at)));
 }

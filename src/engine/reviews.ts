@@ -30,8 +30,12 @@ function restore(card: CardState): Card {
   return { ...saved, dueAt: new Date(saved.dueAt), lastReviewAt: new Date(saved.lastReviewAt) };
 }
 
-/** A right answer is due when the model says, but not before tomorrow. A wrong one is due tomorrow. */
+/**
+ * A right answer is due when the model says, but not before tomorrow. A wrong one is due tomorrow,
+ * and getting it right later the same day does not change that.
+ */
 export function grade(card: CardState | undefined, correct: boolean, at: Date): CardState {
+  if (card && correct && !card.lastCorrect && dayKey(new Date((card.data as SavedCard).lastReviewAt)) === dayKey(at)) return card;
   const before = card ? restore(card) : scheduler.newCard({ now: at });
   const after = scheduler.review({ card: before, now: at, grade: correct ? Rating.Good : Rating.Again }).card;
   const tomorrow = nextDayStart(at);
