@@ -82,6 +82,10 @@ function settings(value: unknown, fallback: Settings): Settings {
 const isPlausible = (value: unknown): value is Fields =>
   isObject(value) && value.version === 1 && isObject(value.days) && isObject(value.lines) && isObject(value.settings);
 
+/** Whether a place in a line was saved as something that repair has to set back to 0. */
+const lostPlace = (line: Fields) =>
+  ['stop', 'step', 'rides'].some((key) => line[key] !== undefined && line[key] !== count(line[key]));
+
 /** Names the parts of the file that repair could not keep whole. */
 function losses(saved: Fields, state: AppState): string[] {
   const fewer = (before: unknown, after: object) =>
@@ -91,7 +95,10 @@ function losses(saved: Fields, state: AppState): string[] {
     ...(skipDays === undefined || (Array.isArray(skipDays) && skipDays.every(isDayKey)) ? [] : ['skips']),
     ...(fewer(days, state.days) ? ['days'] : []),
     ...(fewer(lines, state.lines) ? ['lines'] : []),
-    ...Object.entries(state.lines).flatMap(([id, line]) => (fewer(lines[id]!.cards, line.cards) ? [`cards of ${id}`] : [])),
+    ...Object.entries(state.lines).flatMap(([id, line]) => [
+      ...(fewer(lines[id]!.cards, line.cards) ? [`cards of ${id}`] : []),
+      ...(lostPlace(lines[id]!) ? [`place in ${id}`] : []),
+    ]),
   ];
 }
 

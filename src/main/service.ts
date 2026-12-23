@@ -308,9 +308,12 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       }
     } catch (error) {
       console.error(error);
+      // A locked ride that fails is reported by #fail. A free one is only dropped, so the screen is told here.
+      const free = !this.#lockedAt;
       this.#fail();
       // A free ride that fails would otherwise fail again every second.
       this.#ride = undefined;
+      if (free) this.#send('changed');
     }
   }
 

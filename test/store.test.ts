@@ -173,6 +173,9 @@ for (const [what, change] of [
   ['a line', { lines: { a: 5 } }],
   ['a day', { days: { someday: { status: 'done' } } }],
   ['a skip', { skipDays: ['soon'] }],
+  ['a stop', { lines: { a: { stop: -1, cards: {} } } }],
+  ['a step', { lines: { a: { step: 'two', cards: {} } } }],
+  ['a ride count', { lines: { a: { rides: 2.5, cards: {} } } }],
 ] as const) {
   test(`when repair drops ${what}, it is logged and the original is kept`, async (t) => {
     const errors = t.mock.method(console, 'error', () => {});
@@ -188,6 +191,13 @@ for (const [what, change] of [
     assert.deepEqual((await readdir(dir)).sort(), ['state.damaged.json', 'state.json']);
   });
 }
+
+test('a line at its start, with nothing ridden, is no loss', async (t) => {
+  const { store, dir } = await folder(t);
+  await store.save({ ...sample(), lines: { a: { cards: {}, stop: 0, step: 0, rides: 0, placed: false } } });
+  await store.load(fresh);
+  assert.deepEqual(await readdir(dir), ['state.json']);
+});
 
 test('a repair that drops nothing keeps no copy', async (t) => {
   const { store, dir } = await folder(t);

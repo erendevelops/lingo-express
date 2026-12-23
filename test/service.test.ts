@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { allStops, readPack } from '../src/engine/pack.ts';
 import { markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
+import { RideClock } from '../src/main/clock.ts';
 import { AppService, type Host } from '../src/main/service.ts';
 import { Store } from '../src/main/store.ts';
 import type { AppState, Pack, RideStep } from '../src/shared/types.ts';
@@ -560,6 +561,17 @@ test('a window that cannot be locked leaves the PC open', async (t) => {
   app.wake();
   assert.equal(opened(), 1);
   await app.openPc();
+});
+
+test('a free ride that fails is dropped, and the screen is told', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, calls, pass, opened } = await setup(t, { state: ready() });
+  await app.startRide();
+  t.mock.method(RideClock.prototype, 'tick', () => { throw new Error('broken clock'); });
+  pass(3);
+  assert.deepEqual(calls, ['changed']);
+  assert.equal((await app.snapshot()).phase, 'free');
+  assert.equal(opened(), 0);
 });
 
 test('a host that fails does not stop the app', async (t) => {
