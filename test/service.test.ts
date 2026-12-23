@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { setImmediate, setTimeout as sleep } from 'node:timers/promises';
 import { allStops, readPack } from '../src/engine/pack.ts';
 import { markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
@@ -510,12 +510,13 @@ test('a skip still opens the PC when a wake comes in between', async (t) => {
 });
 
 test('Close or Open My PC after a skip opens the PC once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   for (const call of ['close', 'openPc'] as const) {
     const { app, opened } = await locked(t);
     await app.skip();
     await app[call]();
     assert.equal(opened(), 1, call);
-    await sleep(1000);
+    t.mock.timers.tick(1000);
     assert.equal(opened(), 1, call);
   }
 });
@@ -795,10 +796,9 @@ test('a host that lets go after a finished ride leaves the day done, and is not 
 });
 
 test('a host that lets go after a skip is not told to open later', async (t) => {
-  const { app, opened } = await locked(t);
-  await app.skip();
+  const { app, opened } = await skipping(t);
   app.released();
-  await sleep(1200);
+  t.mock.timers.tick(900);
   assert.equal(opened(), 0);
 });
 
@@ -810,22 +810,92 @@ test('settings that cannot be saved are refused and left as they were', async (t
   await assert.rejects(app.setSettings({ minutes: 9, startWithWindows: true }), /could not be saved/);
   const { settings } = await app.snapshot();
   assert.deepEqual([settings.minutes, settings.startWithWindows], [7, false]);
-  // Windows was told, and then told otherwise.
-  assert.deepEqual(calls, ['startup true', 'startup false']);
+  // Windows is told only of what was kept.
+  assert.deepEqual(calls, []);
   store.save = save;
   await app.setSettings({ sounds: false });
   assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: false });
 });
 
-test('a write that another program gets in the way of for a moment still lands', async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'fl-app-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  // A folder where the save wants to write its file, gone again shortly.
-  await mkdir(join(dir, 'state.tmp.json'));
-  const gone = sleep(150).then(() => rm(join(dir, 'state.tmp.json'), { recursive: true }));
-  await new Store(dir).save(ready({ line: 'spanish' }));
-  await gone;
-  assert.equal((JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')) as AppState).line, 'spanish');
+/** Holds every save until the test says how it went: written, or refused. */
+function gated(store: Store) {
+  const write = store.save.bind(store);
+  const waiting: ((ok: boolean) => Promise<void>)[] = [];
+  store.save = (state) => {
+    const copy = structuredClone(state);
+    return new Promise<void>((resolve, reject) => {
+      waiting.push(async (ok) => (ok ? write(copy).then(resolve, reject) : reject(new Error('the disk is full'))));
+    });
+  };
+  return {
+    held: () => waiting.length,
+    async answer(ok: boolean) {
+      while (waiting.length === 0) await setImmediate();
+      await waiting.shift()!(ok);
+    },
+  };
+}
+
+/** What each of these calls came to. */
+const outcomes = async (calls: Promise<unknown>[]) => (await Promise.allSettled(calls)).map((each) => each.status === 'fulfilled');
+
+test('overlapping changes that all fail leave what was saved', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, store, calls, saved } = await setup(t, { state: ready() });
+  const disk = gated(store);
+  const asked = [
+    app.setSettings({ minutes: 8 }), app.setSettings({ minutes: 9 }),
+    app.setSettings({ startWithWindows: true }), app.setSettings({ startWithWindows: false }),
+  ];
+  const done = outcomes(asked);
+  // Switching off what never went on is no change, so it has nothing to fail at but its own save.
+  for (let each = 0; each < asked.length; each++) await disk.answer(false);
+  assert.deepEqual(await done, [false, false, false, false]);
+  const { settings } = await app.snapshot();
+  assert.deepEqual([settings.minutes, settings.startWithWindows, calls], [7, false, []]);
+  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: true });
+});
+
+test('overlapping changes start from what the one before left saved', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, store, saved } = await setup(t, { state: ready() });
+  const disk = gated(store);
+  const done = outcomes([app.setSettings({ sounds: false }), app.setSettings({ minutes: 9 })]);
+  await setImmediate();
+  assert.equal(disk.held(), 1, 'one at a time');
+  await disk.answer(false);
+  await disk.answer(true);
+  assert.deepEqual(await done, [false, true]);
+  assert.deepEqual((await saved()).settings, { minutes: 9, startWithWindows: false, sounds: true });
+});
+
+test('the startup entry is set only once the choice is saved', async (t) => {
+  const { app, store, calls } = await setup(t, { state: ready() });
+  const disk = gated(store);
+  const on = app.setSettings({ startWithWindows: true });
+  await setImmediate();
+  assert.deepEqual(calls, []);
+  await disk.answer(true);
+  await on;
+  assert.deepEqual(calls, ['startup true']);
+});
+
+test('a lock that arrives while a change waits its turn refuses it, and waits for nothing', async (t) => {
+  const { app, store, calls, time } = await setup(t, { state: ready() });
+  const disk = gated(store);
+  const first = app.setSettings({ minutes: 8 });
+  const second = app.setSettings({ minutes: 9 });
+  const refused = assert.rejects(second, /waits until the ride/);
+  await setImmediate();
+  time.ms += 86_400_000;
+  app.wake();
+  assert.deepEqual(calls, ['lock', 'changed']);
+  // Both the lock's save and the first change's.
+  await disk.answer(true);
+  await disk.answer(true);
+  await first;
+  await refused;
+  assert.equal((await app.snapshot()).settings.minutes, 8);
 });
 
 test('a release when nothing is locked changes nothing', async (t) => {

@@ -7,6 +7,8 @@ const LOWEST = 5;
 const HIGHEST = 10;
 /** Where the lever turns, from its left edge. The control is no wider than what is drawn. */
 const CENTRE = 120;
+/** How long after the last key press the lever counts as come to rest. */
+const REST_MS = 500;
 const clampMinutes = (n: number) => Math.max(LOWEST, Math.min(HIGHEST, n));
 /** The angle of the lever at so many minutes. */
 const angle = (n: number) => -55 + (n - LOWEST) * 22;
@@ -14,9 +16,20 @@ const angle = (n: number) => -55 + (n - LOWEST) * 22;
 /** A control that can also be told what to show, without saying that it changed. */
 export type Control<T> = HTMLElement & { show(value: T): void };
 
-/** The ride length, clicking into each minute. */
-export function lever(minutes: number, onchange: (minutes: number) => void): Control<number> {
+/**
+ * The ride length, clicking into each minute. `onchange` hears every notch; `onrest` hears where the lever
+ * was left: when it is let go, shortly after the last key press, or when it loses the focus.
+ */
+export function lever(minutes: number, onchange: (minutes: number) => void, onrest?: (minutes: number) => void): Control<number> {
   let value = clampMinutes(minutes);
+  let rested = value;
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+  const rest = () => {
+    clearTimeout(waiting);
+    if (value === rested) return;
+    rested = value;
+    onrest?.(value);
+  };
   const space = 'http://www.w3.org/2000/svg';
   const arc = svg([], { box: '30 0 240 156', name: 'arc' });
   for (const [d, stroke, width] of [['M62 72A112 112 0 0 1 238 72', '#b5c2bb', '10'], ['M96 142h108', '#0d1a16', '12']] as const) {
@@ -70,15 +83,22 @@ export function lever(minutes: number, onchange: (minutes: number) => void): Con
   el.onpointermove = (event) => {
     if (holding) at(event);
   };
-  el.onpointerup = el.onpointercancel = () => void (holding = false);
+  el.onpointerup = el.onpointercancel = () => {
+    holding = false;
+    rest();
+  };
+  el.onblur = rest;
   el.onkeydown = (event) => {
     const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
     if (!step && event.key !== 'Home' && event.key !== 'End') return;
     event.preventDefault();
     aim(step ? clampMinutes(value + step) : event.key === 'Home' ? LOWEST : HIGHEST);
+    clearTimeout(waiting);
+    waiting = setTimeout(rest, REST_MS);
   };
   const show = (n: number) => {
-    value = clampMinutes(n);
+    clearTimeout(waiting);
+    value = rested = clampMinutes(n);
     paint(false);
   };
   return Object.assign(el, { show });

@@ -85,6 +85,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   /** Set while the opening that a skip promised has still to come. Only opening ends it. */
   #skipTimer: ReturnType<typeof setTimeout> | undefined;
   #placement: { lineId: string; pack: Pack; state: PlacementState } | undefined;
+  /** The settings changes in the order asked, each begun only when the one before is over. */
+  #choices: Promise<unknown> = Promise.resolve();
+  /** How many times a lock has gone on. */
+  #locks = 0;
   #ending = false;
 
   private constructor(o: { store: Store; packs: Map<string, Pack>; host: Host; now: () => Date; bootTime: number }, state: AppState) {
@@ -150,6 +154,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       // The new lock takes the place of an opening that was still to come.
       this.#opening = undefined;
       this.#lockedAt = now;
+      this.#locks++;
       this.#writePartial(left);
       if (!attempt(() => this.#host.showLocked())) return this.#fail();
     }
@@ -467,27 +472,34 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#state = { ...this.#state, settings };
   }
 
-  /** A choice that cannot be kept is refused, so that the screen never shows what will be forgotten. */
+  /**
+   * A choice that cannot be kept is refused, so that the screen never shows what will be forgotten.
+   * Changes are made one at a time, so that each starts from what is really saved. Only they wait in
+   * that line: a lock, a skip, an opening and the end of Windows never do.
+   */
   async setSettings(s: Partial<Settings>): Promise<Snapshot> {
     this.#requireUnlocked();
+    const locks = this.#locks;
+    const turn = this.#choices.then(() => {
+      // A lock that came meanwhile refuses the change, even if it has gone again.
+      if (locks !== this.#locks) throw new Error('This waits until the ride is over');
+      return this.#keepSettings(s);
+    });
+    this.#choices = turn.catch(() => {});
+    return turn;
+  }
+
+  async #keepSettings(s: Partial<Settings>): Promise<Snapshot> {
     const before = this.#state.settings;
     this.#applySettings(s);
     const after = this.#state.settings;
-    const startup = after.startWithWindows !== before.startWithWindows;
-    if (startup) attempt(() => this.#host.setStartup(after.startWithWindows));
     if (!(await this.#save())) {
-      this.#undoSettings(before, after);
-      if (startup) attempt(() => this.#host.setStartup(before.startWithWindows));
+      this.#state = { ...this.#state, settings: before };
       throw new Error('The setting could not be saved');
     }
+    // Windows is told only of what was kept.
+    if (after.startWithWindows !== before.startWithWindows) attempt(() => this.#host.setStartup(after.startWithWindows));
     return this.snapshot();
-  }
-
-  /** Puts back what was changed, unless it has been changed again since. */
-  #undoSettings(before: Settings, after: Settings) {
-    const now = this.#state.settings;
-    const back = <K extends keyof Settings>(key: K): Settings[K] => (now[key] === after[key] ? before[key] : now[key]);
-    this.#state = { ...this.#state, settings: { minutes: back('minutes'), startWithWindows: back('startWithWindows'), sounds: back('sounds') } };
   }
 
   async setLine(id: string): Promise<Snapshot> {

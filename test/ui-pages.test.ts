@@ -1,15 +1,16 @@
 // The Line Map, Words and Settings, in the real app started by tools/drive.ts.
 import { describe, test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { markKnown } from '../src/engine/reviews.ts';
 import type { AppState, CardState } from '../src/shared/types.ts';
 import type { Driver } from '../tools/drive.ts';
+import { readPack } from '../src/engine/pack.ts';
 import { packCredits } from '../tools/credits.ts';
-import { assertSound, focused, heading, learner, log, phase, saved, SIZES, start, TODAY, withToday } from './ui-common.ts';
+import { assertSound, focused, heading, learner, log, phase, root, saved, SIZES, start, TODAY, withToday } from './ui-common.ts';
 
 const LINES = ['japanese', 'spanish'];
 const UNCHECKED = /This course hasn’t been checked by a fluent speaker yet\./;
@@ -116,7 +117,8 @@ describe('the Line Map', () => {
     await visit(app, 'map');
     await heading(app, 'Japanese Line');
     assert.match(await read(app, '.page'), UNCHECKED);
-    assert.match(await read(app, '.page'), /About 90 rides, end to end\. Pick a stop to see what it teaches\./);
+    // Only what is built is promised.
+    assert.equal(await read(app, '.head p'), '18 stops ready, more to come. Pick a stop to see what it teaches.');
 
     // The current stop is picked first.
     const picked = () => app.js<string>(`document.querySelector('.mstop[aria-pressed=true]').dataset.stop`);
@@ -162,6 +164,92 @@ describe('the Line Map', () => {
   });
 });
 
+/** Whether this element is on the page and clear of the sign that stands over the foot of it. */
+const inView = (selector: string) => `(() => {
+  const stop = document.querySelector('${selector}').getBoundingClientRect(), info = document.querySelector('.info').getBoundingClientRect();
+  const page = document.querySelector('.page').getBoundingClientRect();
+  return stop.top >= page.top - 1 && stop.bottom <= info.top + 1;
+})()`;
+
+/** A Spanish Line like the real one but for its names, which are as long as a pack might make them. */
+async function longNames(t: TestContext) {
+  const packs = await mkdtemp(join(tmpdir(), 'fl-packs-'));
+  t.after(() => rm(packs, { recursive: true, force: true }));
+  const real = join(root, 'packs', 'spanish');
+  const made = join(packs, 'spanish');
+  await mkdir(join(made, 'units'), { recursive: true });
+  const json = async (name: string) => JSON.parse(await readFile(join(real, name), 'utf8'));
+  const manifest = await json('pack.json');
+  manifest.comingLater = [];
+  const unit = await json('units/first-words.json');
+  unit.name = 'The very first words that anybody arriving in an unfamiliar town would want to have ready';
+  unit.stops.forEach((stop: { name: string; title: string }, i: number) => {
+    stop.name = i % 2 ? `Greetings and farewells at the railway station ${i}` : `Extraordinarilyunbrokenlylongstopname${i}`;
+    stop.title = 'Everything there is to say to the person behind the ticket window';
+  });
+  await writeFile(join(made, 'pack.json'), JSON.stringify(manifest));
+  await writeFile(join(made, 'units', 'first-words.json'), JSON.stringify(unit));
+  await writeFile(join(made, 'items.json'), await readFile(join(real, 'items.json')));
+  return packs;
+}
+
+describe('the Line Map, further', () => {
+  /** A learner at the last stop that is built, far down the line. */
+  const late = () => {
+    const state = learner();
+    state.lines.japanese!.stop = 17;
+    return state;
+  };
+
+  // At 760 high the last built stop is still above the sign, so a lower window is tried as well.
+  for (const height of [760, 600]) {
+    test(`opens with the current stop in view, far down the line, at 760x${height}`, async (t) => {
+      const { app } = await start(t, { state: late(), size: [760, height], reducedMotion: true });
+      await app.wait(phase('due'));
+      await visit(app, 'map');
+      assert.equal(await app.js(`document.querySelector('.mstop.next').dataset.stop`), '17');
+      await app.wait(inView('.mstop.next'));
+    });
+  }
+
+  test('a stop that Tab reaches behind the sign is brought clear of it', async (t) => {
+    const { app } = await start(t, { state: late(), size: [760, 600], reducedMotion: true });
+    await app.wait(phase('due'));
+    await visit(app, 'map');
+    // Scrolled until the current stop, which nothing has picked, stands behind the sign.
+    await app.js(`(() => {
+      const page = document.querySelector('.page'), stop = document.querySelector('.mstop.next');
+      stop.style.scrollMarginBottom = '';
+      page.scrollTop += stop.getBoundingClientRect().top - document.querySelector('.info').getBoundingClientRect().top - 10;
+      document.querySelector('[data-page=settings]').focus();
+    })()`);
+    assert.equal(await app.js(inView('.mstop.next')), false, 'it starts behind the sign');
+    for (let presses = 0; presses < 10 && !(await app.js(`document.activeElement.classList.contains('mstop')`)); presses++) await app.key('Tab');
+    await app.wait(inView('.mstop.next'));
+  });
+
+  for (const size of SIZES) {
+    test(`holds long names at ${size.join('x')}`, async (t) => {
+      const packs = await longNames(t);
+      const { app } = await start(t, { state: free('spanish'), size, reducedMotion: true, env: { FORCELANGUAGE_PACKS: packs } });
+      await open(app, 'map');
+      assert.match(await read(app, '.map h2'), /unfamiliar town/);
+      assert.equal(await read(app, '.head p'), '5 stops ready. Pick a stop to see what it teaches.');
+      assert.deepEqual(await app.js(CLASHES), []);
+      assert.deepEqual(await app.js(`(() => {
+        const page = document.querySelector('.page').getBoundingClientRect();
+        return [...document.querySelectorAll('.map h2, .mstop .label, .info .nm, .info strong')]
+          .filter((el) => { const b = el.getBoundingClientRect(); return b.left < page.left - 1 || b.right > page.right + 1 || el.scrollWidth > el.clientWidth + 1; })
+          .map((el) => el.textContent);
+      })()`), []);
+      // The sign's words keep the greater part of it, whatever the stop is called.
+      assert.ok(await app.js<number>(`document.querySelector('.info > div').offsetWidth / document.querySelector('.info').offsetWidth`) > 0.45);
+      await app.wait(inView('.mstop.next'));
+      await assertSound(app);
+    });
+  }
+});
+
 const rows = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('.words .word b')].map((each) => each.textContent)`);
 const strengthTab = (app: Driver, name: string) =>
   app.js(`[...document.querySelectorAll('.tabs button')].find((each) => each.textContent === ${JSON.stringify(name)}).click()`);
@@ -173,12 +261,46 @@ async function search(app: Driver, query: string) {
 }
 
 describe('Words', () => {
-  test('a new learner is told where the words will come from', async (t) => {
+  test('a new learner is told where the words will come from, and shown the way there', async (t) => {
     const { app } = await start(t, { state: learner({ lines: {} }) });
     await open(app, 'words');
-    assert.match(await read(app, '.page'), /Your words will appear here after your first ride\./);
+    assert.equal(await read(app, '.none p'), 'Your words will appear here after your first ride.');
+    assert.equal(await count(app, '.none .blank[aria-hidden]'), 1);
     assert.equal(await count(app, '#q, .tabs, .words'), 0);
     await assertSound(app);
+    await app.js(`document.querySelector('.none button').focus()`);
+    assert.equal(await focused(app), 'Go to Today');
+    await app.key('Enter');
+    await app.wait(`document.querySelector('[data-page=today]').getAttribute('aria-current') === 'page'`);
+    assert.notEqual(await focused(app), 'BODY');
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('the dark tab is filled only once the slider has got there', async (t) => {
+    const { app } = await start(t, { state: free() });
+    await open(app, 'words');
+    const fill = `getComputedStyle(document.querySelector('.tabs button[aria-pressed=true]')).backgroundColor`;
+    assert.equal(await app.js(`(() => { document.querySelectorAll('.tabs button')[3].click(); return ${fill}; })()`), 'rgba(0, 0, 0, 0)');
+    await app.wait(`${fill} !== 'rgba(0, 0, 0, 0)'`);
+    assert.equal(await count(app, '.tabs button.there'), 1);
+    await assertSound(app);
+  });
+
+  test('rows come in one after another only for the first twelve', async (t) => {
+    const state = free();
+    const items = Object.keys((await readPack(join(root, 'packs', 'japanese'))).items).slice(0, 30);
+    state.lines.japanese!.cards = Object.fromEntries(items.map((id) => [id, card(2)]));
+    const { app } = await start(t, { state });
+    await open(app, 'words');
+    const delays = await app.js<number[]>(`(() => {
+      const delays = [], later = window.setTimeout.bind(window);
+      window.setTimeout = (fn, ms) => (delays.push(ms), later(fn, ms));
+      document.querySelector('.tabs button').click();
+      window.setTimeout = later;
+      return delays;
+    })()`);
+    assert.ok(delays.length >= 30, String(delays.length));
+    assert.equal(Math.max(...delays), 12 * 28);
   });
 
   test('tabs and search filter the words, and markup is only text', async (t) => {
@@ -200,6 +322,7 @@ describe('Words', () => {
     await search(app, '<b>x');
     assert.deepEqual(await rows(app), []);
     assert.match(await read(app, '.none'), /No words match “<b>x”\./);
+    assert.equal(await count(app, '.none .blank'), 1);
     assert.equal(await count(app, '.none b'), 0);
     assert.ok((await count(app, '.page *')) <= before, 'nothing was added');
     await assertSound(app);
@@ -325,6 +448,86 @@ describe('Settings', () => {
     await open(again, 'settings');
     assert.deepEqual([await attribute(again, SOUNDS, 'aria-checked'), await attribute(again, STARTUP, 'aria-checked')], ['false', 'true']);
     assert.equal(await read(again, SOUNDS), 'Off');
+  });
+
+  /** Keeps the page's waits of half a second, so that the test says when the lever has come to rest. */
+  const HOLD_RESTS = `(() => {
+    const later = window.setTimeout.bind(window);
+    window.rests = [];
+    window.setTimeout = (fn, ms) => ms === 500 ? -window.rests.push(fn) : later(fn, ms);
+  })(); true`;
+  const onDisk = async (data: string) => (await saved(data)).settings.minutes;
+
+  test('the lever is saved when it is let go, and not at every notch', async (t) => {
+    const { app, data } = await start(t, { state: free() });
+    await open(app, 'settings');
+    await app.js(`(() => {
+      const lever = document.querySelector('.lever');
+      lever.scrollIntoView({ block: 'center' });
+      window.pointer = (type, n) => {
+        const b = lever.querySelector('b[data-n="' + n + '"]').getBoundingClientRect();
+        lever.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 }));
+      };
+      pointer('pointerdown', 8);
+      pointer('pointermove', 9);
+    })()`);
+    assert.equal(await minutes(app), '9');
+    await sleep(400);
+    assert.equal(await onDisk(data), 7, 'still held');
+    await app.js(`pointer('pointerup', 9)`);
+    await savedWhen(data, (state) => state.settings.minutes === 9);
+  });
+
+  test('the lever moved by key is saved shortly after the last press, or on leaving it', async (t) => {
+    const { app, data } = await start(t, { state: free() });
+    await open(app, 'settings');
+    await app.js(HOLD_RESTS);
+    await app.js(`document.querySelector('.lever').focus()`);
+    await app.key('ArrowRight');
+    await app.key('ArrowRight');
+    await sleep(400);
+    assert.equal(await onDisk(data), 7, 'the wait is not over');
+    await app.js(`window.rests.at(-1)(); true`);
+    await savedWhen(data, (state) => state.settings.minutes === 9);
+    await app.key('ArrowLeft');
+    await app.key('Tab');
+    await savedWhen(data, (state) => state.settings.minutes === 8);
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('a change that is saved after the page was left is shown when it is come back to', async (t) => {
+    const { app, data } = await start(t, { state: free() });
+    await open(app, 'settings');
+    // All in one turn of the page, so that the answer cannot come in between.
+    await app.js(`(() => {
+      document.querySelector('${SOUNDS}').click();
+      document.querySelector('[data-page=today]').click();
+      document.querySelector('[data-page=settings]').click();
+      document.querySelector('[data-page=settings]').focus();
+    })()`);
+    await savedWhen(data, (state) => !state.settings.sounds);
+    await app.wait(`document.querySelector('${SOUNDS}').getAttribute('aria-checked') === 'false'`);
+    assert.equal(await focused(app), 'Settings', 'the focus stays where it was');
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('each On and Off stands level with its switch', async (t) => {
+    const { app } = await start(t, { state: free(), reducedMotion: true });
+    await open(app, 'settings');
+    const apart = await app.js<number[]>(`[...document.querySelectorAll('.sw')].map((sw) => {
+      const middle = (el) => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+      return Math.abs(middle(sw.querySelector('.tx')) - middle(sw.querySelector('.kn')));
+    })`);
+    assert.equal(apart.length, 2);
+    assert.ok(apart.every((each) => each <= 2), String(apart));
+  });
+
+  test('a change refused because the PC locked says that, not that saving failed', async () => {
+    Object.assign(globalThis, { window: {} });
+    const { notKept } = await import('../src/renderer/bridge.ts');
+    const locked = new Error("Error invoking remote method 'setSettings': Error: This waits until the ride is over");
+    assert.equal(notKept(locked), 'Your PC has locked, so that stays as it was. Settings open again after your ride.');
+    assert.match(notKept(new Error("Error invoking remote method 'setSettings': Error: The setting could not be saved")), /couldn’t be saved/);
   });
 
   test('when saving fails the control goes back, and the page says so', async (t) => {

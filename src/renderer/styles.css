@@ -202,7 +202,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 16; }
 .map .track { stroke: #cbd6cf; }
 .map .gone { stroke: var(--line); }
-.page .map h2 { position: absolute; margin: 0; font-size: clamp(1rem, 1.6vw, 1.375rem); white-space: nowrap; }
+.page .map h2 { position: absolute; margin: 0; font-size: clamp(1rem, 1.6vw, 1.375rem); line-height: 1.3; overflow-wrap: anywhere; }
 .mstop { position: absolute; width: 46px; height: 46px; margin: -23px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; scroll-margin-top: 80px; }
 .mstop::before { content: ""; position: absolute; box-sizing: border-box; inset: 11px; border: 4px solid #7b8a83; border-radius: 50%; background: #fff; transition: scale .22s cubic-bezier(.3, 1.7, .5, 1); }
 .mstop.coming::before { border-color: #a7b5ae; }
@@ -210,7 +210,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .mstop.next::before { inset: 4px; border-color: var(--ink); background: var(--line); }
 .mstop:hover::before { scale: 1.3; }
 .mstop[aria-pressed="true"]::before { scale: 1.3; border-color: var(--ink); box-shadow: 0 0 0 5px var(--line); }
-.mstop .label { position: absolute; left: 50%; bottom: 43px; translate: -50% 0; white-space: nowrap; font-size: clamp(.8125rem, 1.35vw, 1.125rem); font-weight: 600; }
+.mstop .label { position: absolute; left: 50%; bottom: 43px; translate: -50% 0; width: max-content; line-height: 1.25; overflow-wrap: anywhere; font-size: clamp(.8125rem, 1.35vw, 1.125rem); font-weight: 600; }
 .mstop .label.glyphs { font-size: clamp(1rem, 1.7vw, 1.375rem); }
 .mstop.next .label, .mstop[aria-pressed="true"] .label { bottom: 52px; }
 .mstop.coming .label { color: #56635d; font-weight: 500; }
@@ -220,9 +220,9 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page > .info { position: sticky; z-index: 1; bottom: 0; display: flex; align-items: center; gap: 26px; min-height: 104px; margin-top: 4px; padding: 14px 0 20px; background: var(--page); }
 /* What runs under the sign fades out, and is not cut off. */
 .page > .info::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(rgba(237, 242, 238, 0), var(--page)); pointer-events: none; }
-.info .nm { flex: none; min-width: 170px; padding: 13px 22px 21px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; text-align: center; font-size: 1.875rem; line-height: 1.3; font-weight: 600; }
+.info .nm { flex: 0 1 auto; min-width: 170px; max-width: 40%; overflow-wrap: anywhere; padding: 13px 22px 21px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; text-align: center; font-size: 1.875rem; line-height: 1.3; font-weight: 600; }
 .info .nm.glyphs { font-weight: 700; }
-.info > div { min-width: 0; }
+.info > div { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .info strong { display: block; font-size: 1.25rem; }
 
 /* ---------- Words ---------- */
@@ -230,11 +230,11 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .tabs { position: relative; display: flex; }
 .tabs::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ink); }
 .tabs button { position: relative; z-index: 1; min-height: 46px; padding: 0 22px; border: 0; background: none; font-weight: 600; cursor: pointer; transition: color .15s; }
-.tabs button[aria-pressed="true"] { color: #fff; }
+.tabs button.near { color: #fff; }
 .tabs button:focus-visible { outline-offset: 2px; }
 .slider { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 9px 9px 0 0; }
-/* The dark is the slider's, but the chosen tab has to be legible without it. */
-.tabs button[aria-pressed="true"] { background: rgba(13, 26, 22, .6); border-radius: 9px 9px 0 0; }
+/* The dark is the slider's, but once it has arrived the chosen tab has to be legible without it. */
+.tabs button.there { background: rgba(13, 26, 22, .6); border-radius: 9px 9px 0 0; }
 .find { display: flex; align-items: center; gap: 12px; width: 290px; max-width: 100%; min-height: 48px; border-bottom: 4px solid var(--ink); cursor: text; }
 .find:focus-within { border-color: var(--line); box-shadow: 0 3px 0 var(--ink); }
 .find svg { width: 24px; flex: none; }
@@ -252,6 +252,14 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .sig.s1 i::before, .sig.s2 i::before, .sig.s2 i u, .sig.s3 i::before, .sig.s3 i u, .sig.s3 i::after { background: var(--line); }
 .none { padding: 40px 0; font-size: 1.25rem; }
 .page .none p { margin-bottom: 14px; }
+/* A station sign with nothing on it yet, on its stretch of line. */
+.blank { position: relative; width: 240px; height: 116px; margin-bottom: 22px; }
+.blank i { position: absolute; }
+.blank .board { left: 34px; top: 0; width: 172px; height: 70px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; }
+.blank .board::before, .blank .board::after { content: ""; position: absolute; top: 100%; width: 7px; height: 38px; background: var(--ink); }
+.blank .board::before { left: 22px; }
+.blank .board::after { right: 22px; }
+.blank .rail { left: 0; right: 0; bottom: 0; height: 8px; background: var(--line); }
 
 /* ---------- Settings ---------- */
 .options { margin-top: -4px; }
@@ -323,7 +331,8 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .sw .tr::after { content: ""; position: absolute; left: 6px; right: 6px; top: 19px; height: 20px; background: radial-gradient(circle at 10px 10px, #fff 5px, var(--ink) 5.5px 9.5px, transparent 10px), radial-gradient(circle at calc(100% - 10px) 10px, #fff 5px, var(--ink) 5.5px 9.5px, transparent 10px); }
 .sw .kn { position: absolute; z-index: 1; left: 0; top: 12px; width: 42px; height: 28px; border-radius: 5px 13px 5px 5px; background: var(--ink); }
 .sw .kn::before { content: ""; position: absolute; left: 6px; top: 7px; width: 25px; height: 9px; background: repeating-linear-gradient(90deg, #ffe9a3 0 7px, transparent 7px 9px); }
-.sw .tx { min-width: 2rem; text-align: left; }
+/* Level with the train, which runs low in its box. */
+.sw .tx { position: relative; top: 6px; min-width: 2rem; text-align: left; }
 
 /* ---------- Narrow windows: the line runs across the top ---------- */
 @media (max-width: 860px) {

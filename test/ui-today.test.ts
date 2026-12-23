@@ -416,12 +416,23 @@ describe('the page and main', () => {
   test('a page that broke again within the minute loads itself once the minute is over', async (t) => {
     const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
     await app.wait(phase('free'));
-    // As if it had loaded itself again 57 seconds ago.
-    await app.js(`sessionStorage.setItem('reloaded', String(Date.now() - 57_000)); window.before = true;
-      setTimeout(() => { throw new Error('broken on purpose') }); true`);
-    await app.wait(`document.documentElement.dataset.broken === 'true'`);
+    // The page's clock stands still, 57 seconds after it last loaded itself again, and its long waits are
+    // kept for the test to run.
+    await app.js(`(() => {
+      const now = Date.now(), later = window.setTimeout.bind(window);
+      Date.now = () => now;
+      sessionStorage.setItem('reloaded', String(now - 57_000));
+      window.waits = [];
+      window.setTimeout = (fn, ms) => ms > 1000 ? window.waits.push({ fn, ms }) : later(fn, ms);
+      window.before = true;
+      later(() => { throw new Error('broken on purpose') });
+    })(); true`);
+    await app.wait(`window.waits.length > 0`);
+    assert.deepEqual(await app.js(`window.waits.map((each) => each.ms)`), [3000]);
     assert.equal(await app.js(`window.before`), true, 'not before the minute is over');
-    await app.wait(`!window.before && ${phase('free')}`, 15_000);
+    // The minute is over.
+    await app.js(`(() => { const at = Date.now() + 3000; Date.now = () => at; window.waits[0].fn(); })(); true`);
+    await app.wait(`!window.before && ${phase('free')}`);
   });
 
   test('a page that cannot be drawn loads itself again while unlocked', async (t) => {

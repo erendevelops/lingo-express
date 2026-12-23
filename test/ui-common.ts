@@ -36,7 +36,7 @@ export function learner(change: Partial<AppState> = {}, line = 'japanese'): AppS
 
 export const withToday = (record: AppState['days'][string]) => ({ ...learner().days, [TODAY]: record });
 
-export interface Start { data?: string; state?: AppState; size?: [number, number]; reducedMotion?: boolean; args?: string[] }
+export interface Start { data?: string; state?: AppState; size?: [number, number]; reducedMotion?: boolean; args?: string[]; env?: Record<string, string> }
 
 export async function start(t: TestContext, o: Start = {}) {
   const data = o.data ?? (await mkdtemp(join(tmpdir(), 'fl-ui-')));
@@ -46,7 +46,7 @@ export async function start(t: TestContext, o: Start = {}) {
     await app?.close();
     if (!o.data) await rm(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
-  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { FORCELANGUAGE_NOW: NOW } });
+  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { FORCELANGUAGE_NOW: NOW, ...o.env } });
   return { app, data };
 }
 

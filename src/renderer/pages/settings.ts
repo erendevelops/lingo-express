@@ -1,7 +1,7 @@
 // Settings, and where each course came from. It stays shut while the PC is locked.
 import type { Credit } from '../../../tools/credits.ts';
 import type { Settings, Snapshot } from '../../shared/types.ts';
-import { app } from '../bridge.ts';
+import { app, notKept } from '../bridge.ts';
 import { lever, toggle, type Control } from '../controls.ts';
 import { announce, h } from '../dom.ts';
 import type { Page, ShellContext } from '../shell.ts';
@@ -9,8 +9,6 @@ import { setMuted, snd } from '../sound.ts';
 
 /** Put in by the build. */
 declare const PACK_CREDITS: Credit[];
-
-const NOT_SAVED = 'That couldn’t be saved, so it is as it was before. Try again in a moment.';
 
 /** A line of Markdown as plain text. An address is shown, and is never something to open. */
 const plainText = (line: string) => line
@@ -68,29 +66,45 @@ export function settingsPage(s: Snapshot, context: ShellContext): Page {
     key: K, name: string, does: string, make: (value: Settings[K], change: (value: Settings[K]) => void) => Control<Settings[K]>,
   ) => {
     const trouble = h('p', { class: 'trouble' });
+    /** How many changes this control has asked for. Only the last has a say in what it shows. */
+    let asked = 0;
     const change = async (value: Settings[K]) => {
+      const turn = ++asked;
       if (key === 'sounds') setMuted(!value);
+      let now: Snapshot;
+      let why: string | undefined;
       try {
-        context.keep(await app.setSettings({ [key]: value }));
+        now = await app.setSettings({ [key]: value });
+      } catch (error) {
+        why = notKept(error);
+        now = await app.snapshot();
+      }
+      context.keep(now);
+      // The page was left meanwhile: what is there now was drawn from before the answer.
+      if (!control.isConnected) context.redraw();
+      if (!why) {
         // Saving works again, so nothing said about it before still holds.
         for (const each of document.querySelectorAll('.opt .trouble')) each.textContent = '';
-      } catch (error) {
-        console.warn(error);
-        const now = await app.snapshot();
-        context.keep(now);
-        control.show(now.settings[key]);
-        trouble.textContent = NOT_SAVED;
-        announce(NOT_SAVED);
+        return;
       }
+      if (turn !== asked) return;
+      control.show(now.settings[key]);
+      // A lock takes Settings away, and then the page that is there says why.
+      const place = document.querySelector(`.opt[data-key="${key}"] .trouble`) ?? (now.locked ? document.querySelector('.head p') : null);
+      if (place) place.textContent = why;
+      announce(why);
     };
     const control = make(s.settings[key], (value) => void change(value));
-    return row(name, does, control, trouble);
+    const made = row(name, does, control, trouble);
+    made.dataset.key = key;
+    return made;
   };
 
   const { skipsLeft } = s;
   const head = h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: -1 }, 'Settings'), h('p', {}, 'These are closed while your PC is locked.')));
   const options = h('div', { class: 'options' },
-    saving('minutes', 'Ride length', 'The train always arrives on time, even mid-lesson.', lever),
+    saving('minutes', 'Ride length', 'The train always arrives on time, even mid-lesson.',
+      (value, change) => lever(value, () => {}, change)),
     saving('startWithWindows', 'Start with Windows',
       'Starts ForceLanguage when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
       (value, change) => toggle('Start with Windows', value, change)),

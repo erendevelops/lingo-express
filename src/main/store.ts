@@ -1,7 +1,7 @@
 // Keeps the state on disk. A damaged or half-written file must never stop the app, so writing
 // goes through a temporary file, a backup is kept, and everything read back is checked.
 import { copyFileSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
-import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { grade, retrievability } from '../engine/reviews.ts';
@@ -125,9 +125,17 @@ function repair(saved: Fields, fallback: AppState): AppState {
 export class Store {
   #dir: string;
   #saving: Promise<void> = Promise.resolve();
+  /** What the last save asked for came to. */
+  #newest: Promise<void> = Promise.resolve();
+  /** How many saves have been asked for, and how many of them could not wait. */
+  #asked = 0;
+  #forced = 0;
+  #wait: (ms: number) => Promise<unknown>;
 
-  constructor(dir: string) {
+  /** `wait` is how the time between two tries passes. */
+  constructor(dir: string, wait: (ms: number) => Promise<unknown> = (ms) => setTimeout(ms)) {
     this.#dir = dir;
+    this.#wait = wait;
   }
 
   #path(name: string) {
@@ -191,33 +199,52 @@ export class Store {
   }
 
   /**
-   * Saves before it returns, for when Windows is about to end the process. The steps are those of `save`,
-   * with a temporary file of its own. The state is then queued too, so that a save that was already
-   * under way cannot leave an older one on top.
+   * Puts a written temporary file in the place of the state. Nothing else of this program runs between
+   * these steps, so whoever looked first at what has been asked for is still right.
    */
-  saveNow(s: AppState): void {
-    const text = JSON.stringify(s);
-    mkdirSync(this.#dir, { recursive: true });
-    writeFileSync(this.#path('state.end.tmp.json'), text, { flush: true });
+  #replace(temporary: string): void {
     try {
       copyFileSync(this.#path('state.json'), this.#path('state.bak.json'));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
-    renameSync(this.#path('state.end.tmp.json'), this.#path('state.json'));
-    this.save(s).catch((error) => console.error('Could not save:', error));
+    renameSync(this.#path(temporary), this.#path('state.json'));
   }
 
-  /** Saves one at a time, in the order asked. */
+  /**
+   * Saves before it returns, for when Windows is about to end the process. The steps are those of `save`,
+   * with a temporary file of its own. A save that was already under way gives way, and the state is
+   * queued too, so that whatever that save had come to, this one ends on top.
+   */
+  saveNow(s: AppState): void {
+    this.#forced++;
+    try {
+      const text = JSON.stringify(s);
+      mkdirSync(this.#dir, { recursive: true });
+      writeFileSync(this.#path('state.end.tmp.json'), text, { flush: true });
+      this.#replace('state.end.tmp.json');
+    } finally {
+      // Also when it failed: the saves that gave way then depend on this one.
+      this.save(s).catch((error) => console.error('Could not save:', error));
+    }
+  }
+
+  /**
+   * Saves one at a time, in the order asked. A save that fails and has a newer one behind it gives way
+   * to that one, and then comes to whatever the newer one comes to.
+   */
   save(s: AppState): Promise<void> {
     const text = JSON.stringify(s);
+    const asked = ++this.#asked;
+    const forced = this.#forced;
+    /** Says whether this state was written, and not left to a newer one. */
     const write = async () => {
       await mkdir(this.#dir, { recursive: true });
       await writeFile(this.#path('state.tmp.json'), text, { flush: true });
-      await copyFile(this.#path('state.json'), this.#path('state.bak.json')).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-      await rename(this.#path('state.tmp.json'), this.#path('state.json'));
+      // A newer state may be on disk already, and this one must not land on it.
+      if (forced !== this.#forced) return false;
+      this.#replace('state.tmp.json');
+      return true;
     };
     // A virus scanner or a sync program may hold one of the files for a moment.
     const patiently = async () => {
@@ -225,12 +252,16 @@ export class Store {
         try {
           return await write();
         } catch (error) {
+          if (asked !== this.#asked) return false;
           if (tries === WRITE_RETRIES) throw error;
         }
-        await setTimeout(RETRY_MS);
+        await this.#wait(RETRY_MS);
+        if (asked !== this.#asked) return false;
       }
     };
-    this.#saving = this.#saving.catch(() => {}).then(patiently);
-    return this.#saving;
+    const turn = this.#saving.then(patiently);
+    this.#saving = turn.then(() => {}, () => {});
+    this.#newest = turn.then((written) => (written ? undefined : this.#newest));
+    return this.#newest;
   }
 }

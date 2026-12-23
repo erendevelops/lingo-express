@@ -1,10 +1,10 @@
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout } from 'node:timers/promises';
+import { setImmediate, setTimeout } from 'node:timers/promises';
 import { newState } from '../src/engine/schedule.ts';
 import { grade, markKnown } from '../src/engine/reviews.ts';
 import { Store } from '../src/main/store.ts';
@@ -96,6 +96,79 @@ test('a save without waiting works before the folder exists', async (t) => {
   const { store, read } = await folder(t);
   store.saveNow(sample());
   assert.deepEqual(JSON.parse(await read('state.json')), sample());
+});
+
+/** A store whose first wait between tries is held until the test lets it go. Every later one is over at once. */
+async function held(t: { after(fn: () => Promise<void>): void }) {
+  const made = await folder(t);
+  const waits: (() => void)[] = [];
+  let first = true;
+  const store = new Store(made.dir, () => {
+    if (!first) return Promise.resolve();
+    first = false;
+    return new Promise<void>((resolve) => void waits.push(resolve));
+  });
+  await store.save(fresh());
+  // A folder where a save wants to write its file: it fails until this is gone.
+  const blocker = join(made.dir, 'state.tmp.json');
+  await mkdir(blocker);
+  return {
+    ...made, store,
+    free: () => rm(blocker, { recursive: true }),
+    async waiting() {
+      while (waits.length === 0) await setImmediate();
+      return waits[0]!;
+    },
+  };
+}
+
+const older = (): AppState => ({ ...sample(), skipDays: ['2026-12-01'] });
+
+test('a write that another program gets in the way of for a moment still lands', async (t) => {
+  const { store, read, free, waiting } = await held(t);
+  const saving = store.save(sample());
+  const go = await waiting();
+  await free();
+  go();
+  await saving;
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
+});
+
+test('a save waiting to try again gives way to saveNow, and never lands on top of it', async (t) => {
+  const { store, dir, read, free, waiting } = await held(t);
+  const saving = store.save(older());
+  const go = await waiting();
+  // Written beside the folder that is in the way, so it lands at once.
+  store.saveNow(sample());
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), sample());
+  await free();
+  const landed: string[] = [];
+  go();
+  await saving;
+  landed.push(await read('state.json'), await read('state.bak.json'));
+  for (const each of landed) assert.deepEqual(JSON.parse(each).skipDays, sample().skipDays);
+});
+
+test('a save that gave way to a newer one counts as saved when that one lands', async (t) => {
+  const { store, read, free, waiting } = await held(t);
+  const first = store.save(older());
+  const go = await waiting();
+  const second = store.save(sample());
+  await free();
+  go();
+  await Promise.all([first, second]);
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
+});
+
+test('a save that gave way to a newer one fails when that one does', async (t) => {
+  const { store, read, waiting } = await held(t);
+  const first = store.save(older());
+  const go = await waiting();
+  const second = store.save(sample());
+  const done = Promise.allSettled([first, second]);
+  go();
+  assert.deepEqual((await done).map((each) => each.status), ['rejected', 'rejected']);
+  assert.deepEqual(JSON.parse(await read('state.json')), fresh());
 });
 
 test('two saves at once leave valid JSON, with the last one on top', async (t) => {
@@ -305,7 +378,8 @@ test('a file that is only held for a moment is read once it is free', async (t) 
   await mkdir(join(dir, 'state.json'), { recursive: true });
   const loading = store.load(fresh);
   await setTimeout(300);
-  await rm(join(dir, 'state.json'), { recursive: true });
-  await writeFile(join(dir, 'state.json'), JSON.stringify(sample()));
+  // Without a moment between the two, in which there would be no file at all.
+  rmSync(join(dir, 'state.json'), { recursive: true });
+  writeFileSync(join(dir, 'state.json'), JSON.stringify(sample()));
   assert.deepEqual(await loading, sample());
 });

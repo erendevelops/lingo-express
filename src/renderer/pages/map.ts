@@ -12,13 +12,11 @@ interface MapUnit { name: string; stops: MapStop[] }
 const PER_ROW = 8;
 /** The room between two stops, beyond the widest name. */
 const BETWEEN = 16;
-/** From one row's track to the next, within a unit and where a unit's name has to fit between them. */
+/** The least room from one row's track to the next, and above a track that a unit is named over. */
 const ROW = 100;
-const UNIT_ROW = 156;
-/** The first row's track, with room above it for the unit's name. */
-const TOP = 100;
-/** How far above its track a unit is named. */
 const NAMED = 100;
+/** What a unit's name keeps between itself and the track of the unit before. */
+const UNIT_GAP = 56;
 const SAID = { did: ', passed', next: ', you are here', later: '', coming: ', not built yet' };
 
 /** The units in the order of the course: those that are built, then what is to come. */
@@ -67,7 +65,7 @@ function sentence(text: string, lang: string): (string | HTMLElement)[] {
 
 export function mapPage(s: Snapshot): Page {
   const { manifest, unreviewed } = s.line;
-  const { lang, lineName, plannedRides } = manifest;
+  const { lang, lineName, comingLater } = manifest;
   const course = units(s.line);
   const stops = course.flatMap((unit) => unit.stops);
   // The stop the train is at, or the last one that is built.
@@ -84,6 +82,10 @@ export function mapPage(s: Snapshot): Page {
       snd.tap();
       pick(i);
     };
+    // Reached by key, it may be behind the sign. A click must not move what is being clicked.
+    button.onfocus = () => {
+      if (button.matches(':focus-visible')) reveal(button);
+    };
     return button;
   });
 
@@ -96,6 +98,12 @@ export function mapPage(s: Snapshot): Page {
     return sign;
   };
 
+  /** The sign stands over the foot of the page, so a stop has to clear it. */
+  const reveal = (button: HTMLElement) => {
+    button.style.scrollMarginBottom = `${info.offsetHeight + 8}px`;
+    button.scrollIntoView({ block: 'nearest' });
+  };
+
   const pick = (i: number) => {
     buttons[picked]!.setAttribute('aria-pressed', 'false');
     buttons[picked]!.tabIndex = -1;
@@ -106,10 +114,8 @@ export function mapPage(s: Snapshot): Page {
     const sign = describe();
     set(sign, { r: -5, s: 0.92 });
     spring(sign, { r: 0, s: 1 }, 320, 13);
-    // The sign stands over the foot of the page, so the stop has to clear it.
-    button.style.scrollMarginBottom = `${info.offsetHeight + 8}px`;
     button.focus({ preventScroll: true });
-    button.scrollIntoView({ block: 'nearest' });
+    reveal(button);
   };
 
   const names = course.map((unit) => h('h2', {}, unit.name));
@@ -138,18 +144,33 @@ export function mapPage(s: Snapshot): Page {
   let width = 0;
   const layout = () => {
     width = map.clientWidth;
-    const widest = Math.max(24, ...buttons.map((button) => button.querySelector<HTMLElement>('.label')!.offsetWidth));
+    const labels = buttons.map((button) => button.querySelector<HTMLElement>('.label')!);
+    for (const label of labels) label.style.maxWidth = '';
+    // A wider name is broken into lines: beside a curve, the first and last stops of a row have only this
+    // much before the track. The curve is about half a row high.
+    const curve = Math.min(ROW / 2, 0.115 * width - 8);
+    const longest = 2 * (0.025 * width + 0.87 * curve - 16);
+    const widest = Math.min(longest, Math.max(24, ...labels.map((label) => label.offsetWidth)));
     const most = Math.max(2, Math.min(PER_ROW, Math.floor((0.72 * width) / (widest + BETWEEN)) + 1));
+    const room = Math.floor(Math.min((0.72 * width) / (most - 1) - 8, longest));
+    for (const label of labels) label.style.maxWidth = `${room}px`;
+    const tallest = Math.max(...labels.map((label) => label.offsetHeight));
     const rows: Row[] = [];
     const places: Place[] = [];
     course.forEach((unit, u) => {
       inRows(unit.stops.length, most).forEach((count, r) => {
-        const row = { y: rows.length ? rows.at(-1)!.y + (r ? ROW : UNIT_ROW) : TOP, backwards: rows.length % 2 === 1 };
+        const backwards = rows.length % 2 === 1;
+        const before = rows.at(-1)?.y;
+        let y = before === undefined ? 0 : before + Math.max(ROW, tallest + 73);
         if (r === 0) {
+          const name = names[u]!;
           // Beside a curve on the left, a name starts further in.
-          names[u]!.style.left = `${rows.length && !row.backwards ? 13 : 3}%`;
-          names[u]!.style.top = `${row.y - NAMED}px`;
-        }
+          name.style.left = `${rows.length && !backwards ? 13 : 3}%`;
+          const above = Math.max(NAMED, tallest + name.offsetHeight + 36);
+          y = before === undefined ? above : before + above + UNIT_GAP;
+          name.style.top = `${y - above}px`;
+        } else if (before === undefined) y = NAMED;
+        const row = { y, backwards };
         rows.push(row);
         for (let i = 0; i < count; i++) {
           const across = count === 1 ? 0.5 : 0.14 + (i * 0.72) / (count - 1);
@@ -165,8 +186,11 @@ export function mapPage(s: Snapshot): Page {
     gone.setAttribute('d', train ? track(rows, width, train.row, train.x) : '');
   };
 
+  // Only what is built is promised.
+  const built = s.line.stops.length;
+  const ready = `${built} ${built === 1 ? 'stop' : 'stops'} ready${comingLater.length ? ', more to come' : ''}. Pick a stop to see what it teaches.`;
   const note = unreviewed ? h('p', { class: 'note' }, 'This course hasn’t been checked by a fluent speaker yet.') : null;
-  const words = h('div', {}, h('h1', { tabindex: -1 }, lineName), h('p', {}, `About ${plannedRides} rides, end to end. Pick a stop to see what it teaches.`), note);
+  const words = h('div', {}, h('h1', { tabindex: -1 }, lineName), h('p', {}, ready), note);
   return {
     content: [h('div', { class: 'head' }, words), map, info],
     mounted() {
@@ -174,11 +198,13 @@ export function mapPage(s: Snapshot): Page {
       buttons[picked]!.setAttribute('aria-pressed', 'true');
       buttons[picked]!.tabIndex = 0;
       describe();
+      reveal(buttons[picked]!);
       // A page that grows a scrollbar, or a window that changes size, is placed again.
       const watch = new ResizeObserver(() => {
         if (!map.isConnected) return watch.disconnect();
         if (map.clientWidth === width) return;
         layout();
+        reveal(buttons[picked]!);
       });
       watch.observe(map);
     },

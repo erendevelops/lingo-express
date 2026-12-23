@@ -16,3 +16,11 @@ export function plain(error: unknown): string {
   const message = String((error as Error)?.message ?? error);
   return SENTENCES.find(([pattern]) => pattern.test(message))?.[1] ?? OTHERWISE;
 }
+
+/** Why a setting stayed as it was. */
+export function notKept(error: unknown): string {
+  console.warn(error);
+  return /waits until the ride/.test(String((error as Error)?.message ?? error))
+    ? 'Your PC has locked, so that stays as it was. Settings open again after your ride.'
+    : 'That couldn’t be saved, so it is as it was before. Try again in a moment.';
+}

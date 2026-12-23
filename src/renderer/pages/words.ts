@@ -1,14 +1,19 @@
 // Words: everything met on the line, how well it is remembered and when it comes back.
 import type { Snapshot, WordRow } from '../../shared/types.ts';
 import { announce, courseText, h, svg } from '../dom.ts';
-import { calm, set, spring } from '../motion.ts';
-import type { Page } from '../shell.ts';
+import { calm, onFrame, set, spring } from '../motion.ts';
+import type { Page, ShellContext } from '../shell.ts';
 import { snd } from '../sound.ts';
 
 const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
 const COLUMNS = ['Word', 'Sounds like', 'Means', 'Memory', 'Comes back'];
 /** How long the typing has to stop before the number found is said. */
 const SAY_AFTER_MS = 600;
+/** Rows come in one after another, up to this many; the rest come with the last of them. */
+const STAGGERED = 12;
+
+/** A station sign with nothing on it yet, beside its stretch of line. */
+const blankSign = () => h('div', { class: 'blank', 'aria-hidden': true }, h('i', { class: 'board' }), h('i', { class: 'rail' }));
 
 /** For searching: lower case, and without the accents of Latin letters. Marks of other scripts stay. */
 const bare = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
@@ -26,11 +31,14 @@ function table(words: WordRow[], lang: string): HTMLElement[] {
   return [head, ...rows];
 }
 
-export function wordsPage(s: Snapshot): Page {
+export function wordsPage(s: Snapshot, context: ShellContext): Page {
   const { words, manifest } = s.line;
   const head = h('div', { class: 'head' },
     h('div', {}, h('h1', { tabindex: -1 }, 'Words'), h('p', {}, 'Everything you’ve met on this line, and when it comes back.')));
-  if (words.length === 0) return { content: [head, h('p', { class: 'none' }, 'Your words will appear here after your first ride.')] };
+  if (words.length === 0) {
+    const on = h('button', { type: 'button', class: 'textbtn', onclick: () => context.go('today') }, 'Go to Today');
+    return { content: [head, h('div', { class: 'none' }, blankSign(), h('p', {}, 'Your words will appear here after your first ride.'), on)] };
+  }
 
   let strength = 0;
   let due: ReturnType<typeof setTimeout> | undefined;
@@ -58,7 +66,7 @@ export function wordsPage(s: Snapshot): Page {
         input.focus();
       } else tabs[0]!.click();
     };
-    none.replaceChildren(h('p', {}, text), back);
+    none.replaceChildren(blankSign(), h('p', {}, text), back);
     return text;
   };
 
@@ -76,16 +84,32 @@ export function wordsPage(s: Snapshot): Page {
       if (lost) tab.focus();
       list.querySelectorAll<HTMLElement>('.word').forEach((row, j) => {
         set(row, { x: 26, o: 0 });
-        setTimeout(() => spring(row, { x: 0, o: 1 }, 320, 26), calm.matches ? 0 : j * 28);
+        setTimeout(() => spring(row, { x: 0, o: 1 }, 320, 26), calm.matches ? 0 : Math.min(j, STAGGERED) * 28);
       });
     };
     return tab;
   });
-  /** The dark tab slides to the one chosen. */
+  let watching: (() => void) | undefined;
+  /**
+   * The dark tab slides to the one chosen. The label turns light once it is mostly covered, and the tab
+   * takes the dark for its own only when the slider has got there.
+   */
   const slide = (tab: HTMLElement, first = false) => {
     slider.style.width = `${tab.offsetWidth}px`;
-    if (first) set(slider, { x: tab.offsetLeft });
-    else spring(slider, { x: tab.offsetLeft }, 330, 24);
+    if (first) {
+      set(slider, { x: tab.offsetLeft });
+      return tab.classList.add('near', 'there');
+    }
+    watching?.();
+    for (const each of tabs) each.classList.remove('near', 'there');
+    spring(slider, { x: tab.offsetLeft }, 330, 24);
+    watching = onFrame(() => {
+      const apart = Math.abs(slider.getBoundingClientRect().left - tab.getBoundingClientRect().left);
+      tab.classList.toggle('near', apart < tab.offsetWidth / 3);
+      if (apart > 3 && tab.isConnected) return;
+      tab.classList.add('near', 'there');
+      watching!();
+    });
   };
 
   input.oninput = () => {

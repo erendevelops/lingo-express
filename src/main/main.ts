@@ -202,7 +202,8 @@ const host: Host = {
 };
 
 async function loadPacks(): Promise<Pack[]> {
-  const dir = join(import.meta.dirname, '..', 'packs');
+  // In development, a test can bring packs of its own.
+  const dir = (mode.dev && process.env.FORCELANGUAGE_PACKS) || join(import.meta.dirname, '..', 'packs');
   const packs: Pack[] = [];
   for (const name of await readdir(dir).catch(() => [])) {
     try {

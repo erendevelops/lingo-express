@@ -21,6 +21,10 @@ export interface ShellContext {
   keep(next: Snapshot): void;
   depart(): void;
   endRide(): void;
+  /** Goes to another page of the dashboard. */
+  go(page: PageId): void;
+  /** Draws the page on screen again, if what it shows may have changed. */
+  redraw(): void;
 }
 /** A page's content, and what it has to do once that is on screen. */
 export interface Page { content: HTMLElement[]; mounted?(): void }
@@ -149,7 +153,7 @@ async function chooseLine(id: string) {
 // The pages
 
 /** Puts a page beside the sidebar, its parts arriving one after another. `from` is the page left. */
-function turn(s: Snapshot, page: PageId, from?: PageId) {
+function turn(s: Snapshot, page: PageId, from?: PageId, still = false) {
   const order = PAGES.map(([id]) => id);
   const at = order.indexOf(page);
   current = page;
@@ -164,11 +168,30 @@ function turn(s: Snapshot, page: PageId, from?: PageId) {
   main.replaceChildren(...content);
   main.scrollTop = 0;
   mounted?.();
+  if (still) return;
   const start = from === undefined ? 14 : at > order.indexOf(from) ? 46 : -46;
   content.forEach((el, i) => {
     set(el, { y: start, o: 0 });
     setTimeout(() => spring(el, { y: 0, o: 1 }, 260, 25), calm.matches ? 0 : i * 38);
   });
+}
+
+export function openPage(page: PageId): void {
+  snd.clack(0.9);
+  turn(latest, page, current);
+  focusPage();
+}
+
+/** Today and Settings show the settings. Either is drawn again in place, the focus and scroll kept. */
+export function redrawPage(): void {
+  if (part('#dash').classList.contains('ride') || (current !== 'today' && current !== 'settings')) return;
+  const main = part('.page');
+  const focusable = () => [...main.querySelectorAll<HTMLElement>('h1, button, [tabindex]')];
+  const at = focusable().indexOf(document.activeElement as HTMLElement);
+  const top = main.scrollTop;
+  turn(latest, current, undefined, true);
+  main.scrollTop = top;
+  if (at >= 0) focusable()[at]?.focus({ preventScroll: true });
 }
 
 /** Moves focus to what the page is for. */

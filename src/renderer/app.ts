@@ -7,7 +7,7 @@ import { arrive, enterRide, tickRide } from './pages/ride.ts';
 import { startCountdown, stopCountdown } from './pages/today.ts';
 import { showWelcome } from './pages/welcome.ts';
 import { Scene } from './scene.ts';
-import { initShell, keepSnapshot, showPages, type ShellContext } from './shell.ts';
+import { initShell, keepSnapshot, openPage, redrawPage, showPages, type ShellContext } from './shell.ts';
 import { setMuted, snd } from './sound.ts';
 
 const root = document.documentElement;
@@ -63,7 +63,7 @@ for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventL
 
 installPress();
 const scene = new Scene(document.getElementById('scene') as HTMLCanvasElement);
-const context: ShellContext = { scene, refresh, keep, depart: () => void depart(), endRide: () => void endRide() };
+const context: ShellContext = { scene, refresh, keep, depart: () => void depart(), endRide: () => void endRide(), go: openPage, redraw: redrawPage };
 initShell(context);
 
 let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' = 'none';
