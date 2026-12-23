@@ -51,6 +51,13 @@ function judgeOrder(step: RideStep, placed: string[]): Verdict {
   return { correct: false, wrongAt, reason: why?.text ?? step.otherwise ?? `The order is “${shown}”.` };
 }
 
+/** Whether this is that spelling with some letters left out, and nothing else changed. */
+function isCutShort(typed: string, spelling: string): boolean {
+  let at = 0;
+  for (const letter of spelling) if (letter === typed[at]) at++;
+  return typed.length > 0 && at === typed.length;
+}
+
 export function judge(step: RideStep, pack: Pack, answer: string | string[]): Verdict {
   if (step.type === 'order' || step.type === 'build') return judgeOrder(step, [answer].flat());
   // The strokes are checked on screen, and only a finished trace is graded here.
@@ -70,7 +77,10 @@ export function judge(step: RideStep, pack: Pack, answer: string | string[]): Ve
     const spellings = [item.reading, ...(item.accept ?? [])].map(asReading);
     if (spellings.includes(typed)) return { correct: true };
     const wrongAt = Math.max(...spellings.map((spelling) => firstDifference(typed, spelling)));
-    return { correct: false, wrongAt, reason: `The full spelling is “${item.reading}”.` };
+    // The headline gives the right reading already. It is worth saying again when letters were only left out.
+    return spellings.some((spelling) => isCutShort(typed, spelling))
+      ? { correct: false, wrongAt, reason: `The full spelling is “${item.reading}”.` }
+      : { correct: false, wrongAt };
   }
 
   const typed = asText(given);

@@ -31,7 +31,7 @@ export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack,
       for (const each of tickets) if (each !== ticket && each !== right) spring(each, { y: 10, o: 0.45 }, 200, 22);
       if (correct) punch(ticket);
       else {
-        dropTicket(ticket);
+        dropTicket(ticket, ui.later);
         if (right) ui.later(() => kick(right, 'y', -300, 300, 13), HOP_MS);
       }
       const start = correct ? (field === 'reading' ? 'Correct. This is ' : 'Correct. ') : 'Not this stop. ';
@@ -41,7 +41,7 @@ export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack,
     });
   });
   for (const ticket of tickets) if (ticket.textContent!.length > LONG_OPTION) ticket.classList.add('long');
-  deal(ui.tiles, ...tickets);
+  deal(ui, ...tickets);
   tickets[0]?.focus({ preventScroll: true });
   return { destroy() {} };
 }

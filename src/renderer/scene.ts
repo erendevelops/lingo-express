@@ -126,6 +126,12 @@ export class Scene {
     this.#stations = [{ ...s, x: this.#distance, shown: this.#now - 1 }];
   }
 
+  /** Whether the tunnel is behind the window from this far inside its left edge. */
+  darkFrom(left: number): boolean {
+    const tunnel = this.#tunnel;
+    return !!tunnel && this.#distance >= tunnel.from + this.#window().w / 2 - left && this.#distance < tunnel.to;
+  }
+
   arriveAt(s: Station): Promise<void> {
     let distance = ARRIVAL_DISTANCE;
     // Any tunnel must be behind the train by the time it stops.

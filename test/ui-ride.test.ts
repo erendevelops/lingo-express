@@ -1,7 +1,7 @@
 // The lessons and the full ride, in the real app started by tools/drive.ts.
 import { describe, test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -214,7 +214,7 @@ describe('a wrong answer shows its reason, the right answer and that it comes ba
     ['recognise', 'japanese', 'hiragana-a', 'recognise', [/Not this stop\. あ is “a”\./]],
     ['meaning', 'japanese', 'hiragana-a', 'meaning', [/Not this stop\. あお is “blue”\./]],
     ['build', 'japanese', 'hiragana-a', 'build', [/Not quite\. “blue” is あお\./, /You set おあ\./, /The order is “あお”\./]],
-    ['read', 'japanese', 'hiragana-a', 'read', [/Not quite\. いえ is “ie”, house\./, /You typed “zzz”\./, /The full spelling is “ie”\./]],
+    ['read', 'japanese', 'hiragana-a', 'read', [/Not quite\. いえ is “ie”, house\./, /You typed “zzz”\./]],
     ['written read', 'spanish', 'vowels', 'read', [/Not quite\. It’s “casa”\./, /You typed “zzz”\./, /It’s written “casa”\./]],
     ['order', 'spanish', 'hola', 'order', [/It won’t latch\. It’s “buenos días”\./]],
   ];
@@ -240,6 +240,22 @@ describe('a wrong answer shows its reason, the right answer and that it comes ba
     });
   }
 
+  test('a reading cut short is told the full spelling, and other mistakes are not', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'read')) });
+    await ready(app);
+    await type(app, 'i');
+    await app.key('Enter');
+    await ready(app, 'wrong');
+    assert.match(await text(app, '#msg'), /You typed “i”\. The full spelling is “ie”\. It’s back tomorrow\./);
+    const { key } = await screen(app);
+    await app.key('Enter');
+    await after(app, key);
+    await type(app, 'xx');
+    await app.key('Enter');
+    await ready(app, 'wrong');
+    assert.doesNotMatch(await text(app, '#msg'), /full spelling/);
+  });
+
   test('only the first wrong letter is marked, counted in what was typed', async (t) => {
     const { app } = await ride(t, { state: at('spanish', 'hola', stepAt('spanish', 'hola', 'read')) });
     await ready(app);
@@ -247,6 +263,117 @@ describe('a wrong answer shows its reason, the right answer and that it comes ba
     await app.key('Enter');
     await ready(app, 'wrong');
     assert.deepEqual(await app.js(`[...document.querySelectorAll('.cells i')].flatMap((each, i) => (each.classList.contains('wrong') ? [i] : []))`), [9]);
+  });
+});
+
+describe('a right answer is announced as right', () => {
+  const cases: [Line, string, Step['type']][] = [
+    ['japanese', 'hiragana-a', 'build'],
+    ['japanese', 'hiragana-a', 'read'],
+    ['spanish', 'vowels', 'read'],
+    ['spanish', 'hola', 'order'],
+  ];
+  for (const [line, stopId, kind] of cases) {
+    test(`${line} ${kind}`, async (t) => {
+      const { app } = await ride(t, { state: at(line, stopId, stepAt(line, stopId, kind)) });
+      await ready(app);
+      await answer(app, line);
+      await ready(app, 'right');
+      await app.wait(`/^Correct\\. /.test(document.getElementById('say').textContent)`);
+      // Said, and not shown: the lamp and the colours show it.
+      assert.equal(await app.js(`document.querySelector('#msg h1 .sr').textContent`), 'Correct. ');
+    });
+  }
+});
+
+describe('the word in the tunnel', () => {
+  test('is never lit before the dark is behind it', async (t) => {
+    const state = at('japanese', 'hiragana-ka', stepAt('japanese', 'hiragana-ka', 'read'), { fresh: true });
+    const { app } = await ride(t, { state });
+    // The introduction leaves the train standing at its sign.
+    await ready(app, 'intro');
+    await sleep(5000);
+    // Looks at the canvas under the word's left edge in every frame in which the word can be seen.
+    await app.js(`(() => {
+      window.lit = { seen: 0, bright: 0 };
+      const look = () => {
+        const word = document.querySelector('.dark span');
+        if (word && Number(getComputedStyle(word.parentElement).opacity) > 0.05) {
+          const canvas = document.getElementById('scene');
+          const box = word.getBoundingClientRect(), on = canvas.getBoundingClientRect();
+          const scale = canvas.width / on.width;
+          const [r, g, b] = canvas.getContext('2d').getImageData((box.left - on.left) * scale, (box.top + box.height / 2 - on.top) * scale, 1, 1).data;
+          window.lit.seen++;
+          if (r + g + b > 180) window.lit.bright++;
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    })()`);
+    await app.key('Enter');
+    await app.wait(`window.lit.seen > 30`, 10_000);
+    assert.equal(await app.js(`window.lit.bright`), 0);
+  });
+});
+
+describe('a ride that main cannot go on with', () => {
+  /** Has the page's next call of this name refused, once, by stopping it where the runner makes it. */
+  async function refuse(app: Driver, call: 'more' | 'endRide') {
+    const bundle = (await readFile(join(root, 'dist', 'renderer', 'app.js'), 'utf8')).split('\n');
+    const lineNumber = bundle.findIndex((each) => each.includes('return await call();'));
+    assert.ok(lineNumber > 0);
+    await app.protocol('Debugger.enable');
+    const { breakpointId } = await app.protocol('Debugger.setBreakpointByUrl', { urlRegex: 'renderer/app\\.js$', lineNumber });
+    const paused = app.event('Debugger.paused');
+    return async () => {
+      const { callFrames } = await paused;
+      const expression = `{ const real = app; app = { ...real, ${call}: () => { app = real; return Promise.reject(new Error('refused on purpose')); } }; }`;
+      await app.protocol('Debugger.evaluateOnCallFrame', { callFrameId: callFrames[0].callFrameId, expression });
+      await app.protocol('Debugger.removeBreakpoint', { breakpointId });
+      await app.protocol('Debugger.resume');
+    };
+  }
+
+  for (const call of ['more', 'endRide'] as const) {
+    test(`a refused ${call} can be tried again, and the ride goes on`, async (t) => {
+      // The last step of the stop, with too little time left for the ride to take on more.
+      const state = at('japanese', 'hiragana-a', allStops(packs.japanese)[0]!.steps.length - 1, { change: { days: withToday({ status: 'partial', secondsLeft: 80 }) } });
+      const { app, data } = await ride(t, { state });
+      await ready(app);
+      const refused = await refuse(app, call);
+      await answer(app, 'japanese');
+      await ready(app, 'right');
+      // The key is not done with until the page runs on.
+      const pressed = app.key('Enter');
+      await refused();
+      await pressed;
+      await ready(app, 'failed');
+      assert.match(await text(app, '#msg'), /The ride didn’t go on\./);
+      assert.equal(await focused(app), 'Try Again');
+      assert.equal(await app.js(phase('riding')), true);
+      await app.key('Enter');
+      await app.wait(phase('arrived'), 15_000);
+      assert.equal((await saved(data)).days[TODAY]!.status, 'done');
+    });
+  }
+});
+
+describe('a held key', () => {
+  test('passes one screen and no more', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }) });
+    await ready(app, 'intro');
+    const enter = { key: 'Enter', windowsVirtualKeyCode: 13 };
+    const down = (autoRepeat: boolean) => app.protocol('Input.dispatchKeyEvent', { type: 'keyDown', ...enter, text: '\r', autoRepeat });
+    await down(false);
+    await ready(app, 'intro', `/きって/.test(document.getElementById('msg').textContent)`);
+    for (let i = 0; i < 10; i++) {
+      await down(true);
+      await sleep(60);
+    }
+    await app.protocol('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
+    await sleep(500);
+    assert.equal((await screen(app)).state, 'intro');
+    assert.match(await text(app, '#msg'), /きって/);
   });
 });
 
@@ -364,6 +491,49 @@ describe('typed answers', () => {
 });
 
 describe('time running out', () => {
+  test('with an answer on its way drops it without a word', async (t) => {
+    const state = at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise'), { change: { days: withToday({ status: 'partial', secondsLeft: 16 }) } });
+    const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
+    await ready(app);
+    const before = await progress(data);
+    await app.js(`(() => {
+      window.shown = [];
+      new MutationObserver(() => window.shown.push(document.getElementById('ui').dataset.state + ' ' + document.getElementById('msg').textContent))
+        .observe(document.getElementById('ui'), { subtree: true, childList: true, attributes: true, characterData: true });
+      // The page is kept busy until main's time is up, so that the answer leaves a ride that has ended.
+      const end = Date.now() + 6000;
+      while (Date.now() < end);
+      document.querySelector('.choice').click();
+    })()`);
+    await app.wait(phase('arrived'), 15_000);
+    assert.equal(await text(app, 'h1'), 'Right on time.');
+    assert.deepEqual(await app.js(`window.shown.filter((each) => /^(right|wrong|failed)|get through/.test(each))`), []);
+    const now = await progress(data);
+    assert.deepEqual([now.step, now.cards], [before.step, before.cards]);
+  });
+
+  test('with a verdict on show arrives, and the answer stands', async (t) => {
+    const place = stepAt('japanese', 'hiragana-a', 'recognise');
+    const state = at('japanese', 'hiragana-a', place, { change: { days: withToday({ status: 'partial', secondsLeft: 24 }) } });
+    const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
+    await ready(app);
+    const { item } = await screen(app);
+    await answer(app, 'japanese', false);
+    await ready(app, 'wrong');
+    for (let i = 0; i < 60 && !(await app.js(phase('arrived'))); i++) {
+      await app.key('Shift');
+      await sleep(300);
+    }
+    await app.wait(phase('arrived'), 15_000);
+    assert.equal(await text(app, 'h1'), 'Right on time.');
+    assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
+    const now = await progress(data);
+    assert.equal(now.step, place + 1);
+    assert.equal(now.cards[item]!.lastCorrect, false);
+    assert.deepEqual(app.errors, []);
+  });
+
+
   const cases: [string, Line, string, number][] = [
     ['an introduction', 'japanese', 'hiragana-ka', 0],
     ['recognise', 'japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise')],
@@ -408,10 +578,16 @@ describe('interruptions', () => {
     return m! * 60 + s!;
   };
 
+  /** A day with this much of its ride left, far enough from a whole one that the two cannot be confused. */
+  const LEFT = 200;
+
   async function relaunch(t: TestContext, boot: string) {
     const data = await mkdtemp(join(tmpdir(), 'fl-ui-'));
-    const first = await ride(t, { data, state: state(), env: { FORCELANGUAGE_BOOT: '1000000' } });
+    const partly = { ...state(), days: withToday({ status: 'partial', secondsLeft: LEFT }) };
+    const first = await ride(t, { data, state: partly, env: { FORCELANGUAGE_BOOT: '1000000' } });
     await ready(first.app);
+    // Some of the time is spent before the answer, which writes down what is left.
+    await first.app.wait(`document.querySelector('[role=timer] b').textContent <= '3:16'`, 10_000);
     const { key } = await screen(first.app);
     await answer(first.app, 'japanese');
     await ready(first.app, 'right');
@@ -429,7 +605,9 @@ describe('interruptions', () => {
     const { app, next, left } = await relaunch(t, '90000000');
     await depart(app);
     assert.equal((await screen(app)).key, next.key);
-    assert.ok((await seconds(app)) <= left + 6);
+    const now = await seconds(app);
+    // What was written down is at most a few seconds behind what was last seen, and never a fresh clock.
+    assert.ok(now <= LEFT - 4 && now <= left + 6 && now >= left - 10, `${now} seconds left, after ${left}`);
   });
 
   test('ended from Task Manager, the day is over and the PC stays open', async (t) => {

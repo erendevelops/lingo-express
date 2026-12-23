@@ -37,6 +37,10 @@ export interface Driver {
   type(s: string): Promise<void>;
   drag(points: [number, number][]): Promise<void>;
   shot(file: string): Promise<void>;
+  /** A DevTools protocol call, for what has no method here. */
+  protocol(method: string, params?: object): Promise<any>;
+  /** The next DevTools protocol event of this name. Ask before causing it. */
+  event(method: string): Promise<any>;
   wait(code: string, ms?: number): Promise<void>;
   /** Crashes the page's process. */
   crash(): void;
@@ -94,6 +98,7 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
     const socket = new WebSocket(await findPage(port, child));
     const waiting = new Map<number, { resolve(result: any): void; reject(error: Error): void }>();
     const errors: string[] = [];
+    const listeners = new Map<string, ((params: any) => void)[]>();
     let last = 0;
     const lost = () => {
       for (const call of waiting.values()) call.reject(new Error('The page is gone'));
@@ -113,6 +118,7 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
       if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map((arg: any) => arg.value ?? arg.description).join(' '));
       if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(params.entry.text);
       if (method === 'Inspector.targetCrashed') lost();
+      if (method) for (const settle of listeners.get(method)?.splice(0) ?? []) settle(params);
     });
     await once(socket, 'open');
 
@@ -188,6 +194,8 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
         const { data } = await send('Page.captureScreenshot', { format: 'png' });
         await writeFile(file, Buffer.from(data, 'base64'));
       },
+      protocol: send,
+      event: (method) => within(new Promise((resolve) => void listeners.set(method, [...(listeners.get(method) ?? []), resolve])), method),
       crash() {
         // The page is gone before it can answer.
         void send('Page.crash').catch(() => {});

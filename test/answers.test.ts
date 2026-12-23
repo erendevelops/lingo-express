@@ -28,8 +28,14 @@ test('a typed reading ignores case, spaces, hyphens and apostrophes', () => {
 
 test('a wrong reading names the full spelling and where it went wrong', () => {
   assert.deepEqual(reading('きょう', 'kyo'), { correct: false, wrongAt: 3, reason: 'The full spelling is “kyou”.' });
-  assert.deepEqual(reading('きょう', ''), { correct: false, wrongAt: 0, reason: 'The full spelling is “kyou”.' });
+  assert.deepEqual(reading('きょう', ''), { correct: false, wrongAt: 0 });
   assert.equal(reading('きょう', 'kyuu').wrongAt, 2);
+});
+
+test('the full spelling is given only for a reading with letters left out', () => {
+  assert.equal(reading('いい', 'i').reason, 'The full spelling is “ii”.');
+  assert.deepEqual(reading('かお', 'kae'), { correct: false, wrongAt: 2 });
+  assert.deepEqual(reading('きょう', 'kyuu'), { correct: false, wrongAt: 2 });
 });
 
 test('other accepted spellings are right', () => {

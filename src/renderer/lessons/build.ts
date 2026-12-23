@@ -4,7 +4,7 @@ import { calm, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { punch } from '../ticket.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, capital, deal, phrase, sentences } from './parts.ts';
+import { BACK_TOMORROW, capital, deal, phrase, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 700;
 /** Time to see the last flap settle before the board is judged. */
@@ -105,7 +105,7 @@ export const build: Lesson = (step, pack, ui, answer) => {
       }
       const spelled = courseText('span', right.join(''), lang);
       const title = correct
-        ? phrase(spelled, `. ${capital(item.meaning)}.`)
+        ? phrase(saidRight(), spelled, `. ${capital(item.meaning)}.`)
         : phrase(`Not quite. “${item.meaning}” is `, spelled, '.');
       const text = correct ? (item.note ?? 'Every flap is in its place.') : sentences(`You set ${set.join('')}.`, reason, BACK_TOMORROW);
       void ui.verdict(correct, title, text);
@@ -154,12 +154,13 @@ export const build: Lesson = (step, pack, ui, answer) => {
   });
   fit.observe(ui.win);
 
-  deal(ui.tiles, ...tickets);
+  deal(ui, ...tickets);
   tickets[0]?.focus({ preventScroll: true });
   return {
     destroy() {
       clearTimeout(checking);
       fit.disconnect();
+      for (const turning of board.getAnimations({ subtree: true })) turning.cancel();
     },
   };
 };

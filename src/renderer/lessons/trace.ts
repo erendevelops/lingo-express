@@ -83,14 +83,24 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     glass.dot = strokes[n]![0]!;
     hint(`Stroke ${n + 1} of ${strokes.length}. Start at the dot and drag.`);
   };
+  /** How many times the writing has been shown, so that a showing asked for meanwhile is not started again. */
+  let shown = 0;
   const watch = () => {
     if (over || n >= strokes.length) return;
+    shown++;
     busy = true;
     pointer = undefined;
     glass.dot = glass.live = null;
     hint('Watch how it’s written.');
     demo = { stroke: n, part: 0, wait: 0.15 };
   };
+
+  function watchIn(ms: number) {
+    const before = shown;
+    ui.later(() => {
+      if (shown === before) watch();
+    }, ms);
+  }
 
   const again = button('Show Me Again', { onclick: () => void (!demo && !drying && watch()) });
   const skip = button('Skip Tracing', {
@@ -130,7 +140,7 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     if (misses < 2) return;
     misses = 0;
     busy = true;
-    ui.later(watch, AGAIN_AFTER_MS);
+    watchIn(AGAIN_AFTER_MS);
   }
 
   function lift() {
@@ -236,9 +246,9 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     }
   });
 
-  deal(ui.tiles, again, skip);
+  deal(ui, again, skip);
   again.focus({ preventScroll: true });
-  ui.later(watch, calm.matches ? 100 : DEMO_AFTER_MS);
+  watchIn(calm.matches ? 100 : DEMO_AFTER_MS);
 
   return {
     destroy() {

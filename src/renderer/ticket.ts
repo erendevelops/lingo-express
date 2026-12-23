@@ -45,9 +45,9 @@ export function punch(ticket: HTMLElement): void {
 }
 
 /** A wrong ticket wobbles and falls off the ledge. */
-export function dropTicket(ticket: HTMLElement): void {
+export function dropTicket(ticket: HTMLElement, later: (fn: () => void, ms: number) => void = setTimeout): void {
   kick(ticket, 'x', 340, 200, 9);
   ticket.style.zIndex = '3';
   ticket.style.pointerEvents = 'none';
-  setTimeout(() => spring(ticket, { y: innerHeight, r: 34 }, 16, 3), calm.matches ? 0 : 330);
+  later(() => spring(ticket, { y: innerHeight, r: 34 }, 16, 3), calm.matches ? 0 : 330);
 }

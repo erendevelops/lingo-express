@@ -3,12 +3,16 @@ import type { Pack } from '../../shared/types.ts';
 import { courseText, h, svg } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
 import type { Scene, Station } from '../scene.ts';
+import type { LessonUi } from './lesson.ts';
 
 export const part = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 
 export const BACK_TOMORROW = 'It’s back tomorrow.';
 export const sentences = (...each: (string | undefined)[]) => each.filter(Boolean).join(' ');
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+/** Said to a screen reader where the lamp and the colours say it to the eye. */
+export const saidRight = () => h('span', { class: 'sr' }, 'Correct. ');
 
 /** Words of the course inside an English sentence are marked as such where their letters give them away. */
 function marked(text: string, lang: string): (string | HTMLElement)[] {
@@ -56,11 +60,11 @@ export function pullIn(win: HTMLElement, scene: Scene, pack: Pack, id: string): 
 }
 
 /** Tickets and buttons land on the ledge one after another. */
-export function deal(ledge: HTMLElement, ...items: HTMLElement[]): void {
+export function deal({ tiles: ledge, later }: Pick<LessonUi, 'tiles' | 'later'>, ...items: HTMLElement[]): void {
   ledge.replaceChildren(...items);
   items.forEach((item, i) => {
     if (calm.matches) return;
     set(item, { y: 46, o: 0, r: (i % 3) * 3 - 3 });
-    setTimeout(() => spring(item, { y: 0, o: 1, r: 0 }, 260, 19), 50 + i * 45);
+    later(() => spring(item, { y: 0, o: 1, r: 0 }, 260, 19), 50 + i * 45);
   });
 }

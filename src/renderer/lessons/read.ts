@@ -2,13 +2,15 @@
 // that typing, pasting and input methods work as anywhere else, and the boxes only show what it holds.
 import { typedIndex } from '../../engine/answers.ts';
 import { button, courseText, h } from '../dom.ts';
-import { calm, kick, set, spring } from '../motion.ts';
+import { calm, kick, onFrame, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, deal, phrase, sentences } from './parts.ts';
+import { BACK_TOMORROW, deal, phrase, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 900;
 const LIT_AFTER_MS = 850;
+/** How far the light of the word reaches beside it. */
+const GLOW = 34;
 const FEWEST_BOXES = 6;
 const SPARE_BOXES = 2;
 
@@ -29,7 +31,14 @@ export const read: Lesson = (step, pack, ui, answer) => {
   dark.style.setProperty('--chars', String([...(written ? item.meaning : item.text)].length));
   ui.win.append(dark);
   set(dark, { o: 0, s: 0.94 });
-  ui.later(() => spring(dark, { o: 1, s: 1 }, 90, 16), calm.matches ? 0 : LIT_AFTER_MS);
+  // Lit once the tunnel is behind all of it: a pale word cannot be read against the sky.
+  let waited = 0;
+  const light = onFrame((dt) => {
+    waited += dt * 1000;
+    if ((waited < LIT_AFTER_MS && !calm.matches) || !ui.scene.darkFrom(word.offsetLeft - GLOW)) return;
+    light();
+    spring(dark, { o: 1, s: 1 }, 90, 16);
+  });
 
   const label = written ? `“${item.meaning}” in ${language}` : `How ${item.text} sounds, in English letters`;
   const input = h('input', {
@@ -90,8 +99,8 @@ export const read: Lesson = (step, pack, ui, answer) => {
       const shown = courseText('span', item.text, lang);
       const meant = written ? item.meaning : item.reading;
       let title;
-      if (written) title = correct ? phrase('“', shown, `”. It means “${meant}”.`) : phrase('Not quite. It’s “', shown, '”.');
-      else title = correct ? phrase(`“${meant}”. It means ${item.meaning}.`) : phrase('Not quite. ', shown, ` is “${meant}”, ${item.meaning}.`);
+      if (written) title = correct ? phrase(saidRight(), '“', shown, `”. It means “${meant}”.`) : phrase('Not quite. It’s “', shown, '”.');
+      else title = correct ? phrase(saidRight(), `“${meant}”. It means ${item.meaning}.`) : phrase('Not quite. ', shown, ` is “${meant}”, ${item.meaning}.`);
       const text = correct ? sentences(reason, item.note) : sentences(`You typed “${typed}”.`, reason ?? item.note, BACK_TOMORROW);
       void ui.verdict(correct, title, text);
     });
@@ -99,21 +108,23 @@ export const read: Lesson = (step, pack, ui, answer) => {
   const check = button('Check', { main: true, glyph: 'check', onclick: submit });
   input.onkeydown = (event) => {
     if (event.key !== 'Enter') return;
-    event.preventDefault();
     // While an input method composes, Enter is its own.
-    if (!event.isComposing && event.keyCode !== 229) submit();
+    if (event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    submit();
   };
   input.oninput = input.onfocus = input.onblur = draw;
   input.addEventListener('selectionchange', draw);
   input.addEventListener('compositionend', draw);
 
-  deal(ui.tiles, slip, check);
+  deal(ui, slip, check);
   input.focus({ preventScroll: true });
   draw();
   return {
     destroy() {
       input.removeEventListener('selectionchange', draw);
       input.removeEventListener('compositionend', draw);
+      light();
       input.onkeydown = input.oninput = input.onfocus = input.onblur = null;
       ui.scene.tunnel(false);
     },
