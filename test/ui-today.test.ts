@@ -302,6 +302,28 @@ describe('Today', () => {
     assert.deepEqual(app.errors, []);
   });
 
+  test('after a skip the screen is redrawn from main as it now is, not as it was', async (t) => {
+    const { app } = await start(t, { state: learner() });
+    await app.wait(phase('due'));
+    await choose(app, /^Skip Today$/);
+    await app.wait(`document.querySelector('.ask') !== null`);
+    await choose(app, /^Skip Today$/);
+    await app.wait(`document.querySelector('.holes i.gone') !== null`);
+    // Changed before the redraw that follows the skip.
+    await app.js(`app.setSettings({ sounds: false }).then(() => true)`);
+    await app.wait(phase('free'), 8000);
+    await choose(app, /^Depart$/);
+    await app.wait(phase('riding'));
+    await app.wait(`document.querySelector('.icon[aria-pressed]') !== null`);
+    assert.equal(await app.js(`document.querySelector('.icon[aria-pressed]').getAttribute('aria-pressed')`), 'true', 'still muted');
+  });
+
+  test('a free day counts the rides without saying how many there will be', async (t) => {
+    const { app } = await start(t, { state: learner({ days: withToday({ status: 'left-early' }) }) });
+    await app.wait(phase('free'));
+    assert.equal(await text(app, '.head p'), 'Ride 9. You last stopped at あ.');
+  });
+
   test('with nothing due the line can be changed, Settings opens and the app can be closed', async (t) => {
     const { app, data } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
     await app.wait(phase('free'));
@@ -505,6 +527,17 @@ describe('the page and main', () => {
     await app.wait(`document.documentElement.dataset.broken === 'true'`);
     await sleep(1000);
     assert.equal(await app.js(`window.before`), true);
+  });
+
+  test('a page that broke again within the minute loads itself once the minute is over', async (t) => {
+    const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
+    await app.wait(phase('free'));
+    // As if it had loaded itself again 57 seconds ago.
+    await app.js(`sessionStorage.setItem('reloaded', String(Date.now() - 57_000)); window.before = true;
+      setTimeout(() => { throw new Error('broken on purpose') }); true`);
+    await app.wait(`document.documentElement.dataset.broken === 'true'`);
+    assert.equal(await app.js(`window.before`), true, 'not before the minute is over');
+    await app.wait(`!window.before && ${phase('free')}`, 15_000);
   });
 
   test('a page that cannot be drawn loads itself again while unlocked', async (t) => {

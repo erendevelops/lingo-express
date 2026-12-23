@@ -90,7 +90,7 @@ const rideNumber = (s: Snapshot) => {
 };
 
 function headline(s: Snapshot): { title: (string | HTMLElement)[]; text: (string | HTMLElement)[] } {
-  const { lang, plannedRides } = s.line.manifest;
+  const { lang } = s.line.manifest;
   const named = (name: string) => courseText('span', name, lang);
   const next = nextStop(s.line)?.name;
   const result = s.phase === 'arrived' ? s.result : undefined;
@@ -102,7 +102,7 @@ function headline(s: Snapshot): { title: (string | HTMLElement)[]; text: (string
   if (today === 'done' && next !== undefined) return { title, text: ['Tomorrow: ', named(next), '. Extra rides don’t use up tomorrow’s.'] };
   const last = s.line.stops.findLast((stop) => stop.state === 'did')?.name;
   const where = last === undefined ? [] : [' You last stopped at ', named(last), '.'];
-  return { title, text: [`Ride ${rideNumber(s)} of about ${plannedRides}.`, ...where] };
+  return { title, text: [`Ride ${rideNumber(s)}.`, ...where] };
 }
 
 function arrivalHeadline(result: RideResult, next: HTMLElement | undefined, named: (name: string) => HTMLElement) {
@@ -194,7 +194,7 @@ function askSkip(context: ShellContext, row: HTMLElement, open: HTMLElement, lef
     snd.punch();
     kick(card, 's', -1.2, 500, 15);
     // Just after main has opened the PC, so that the punched hole stays in sight until then.
-    setTimeout(() => void context.refresh(next), 1000);
+    setTimeout(() => void context.refresh(), 1000);
   };
   const yes = button('Skip Today', { onclick: () => void take() });
   const stay = button('Keep My Ride', { onclick: keep });

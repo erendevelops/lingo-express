@@ -794,6 +794,14 @@ test('a host that lets go after a finished ride leaves the day done, and is not 
   assert.equal((await app.snapshot()).line.rides, 1);
 });
 
+test('a host that lets go after a skip is not told to open later', async (t) => {
+  const { app, opened } = await locked(t);
+  await app.skip();
+  app.released();
+  await sleep(1200);
+  assert.equal(opened(), 0);
+});
+
 test('a release when nothing is locked changes nothing', async (t) => {
   const { app, calls, saved } = await setup(t, { state: ready() });
   app.released();

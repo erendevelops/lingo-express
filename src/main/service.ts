@@ -194,6 +194,9 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       this.#ride = undefined;
       this.#lockedAt = undefined;
     }
+    // A skip's opening has nothing left to open.
+    clearTimeout(this.#skipTimer);
+    this.#skipTimer = undefined;
     this.#opening = undefined;
     void this.#save();
     this.#send('changed');

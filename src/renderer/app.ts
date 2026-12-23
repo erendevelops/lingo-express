@@ -30,7 +30,16 @@ function broke() {
   broken = true;
   root.dataset.broken = 'true';
   clearInterval(beats);
-  if (latest?.locked !== false || Date.now() - Number(sessionStorage.getItem('reloaded')) < RELOAD_EVERY_MS) return;
+  if (latest?.locked === false) void reload();
+}
+
+/** Loads the page again, at most once a minute and never while locked: before that time, it waits for it. */
+async function reload() {
+  const wait = RELOAD_EVERY_MS - (Date.now() - Number(sessionStorage.getItem('reloaded')));
+  if (wait > 0) return void setTimeout(() => void reload(), wait);
+  // A lock may have come on since. Without an answer, the page cannot know and stays.
+  const now = await app.snapshot().catch(() => undefined);
+  if (now?.locked !== false) return void setTimeout(() => void reload(), RELOAD_EVERY_MS);
   sessionStorage.setItem('reloaded', String(Date.now()));
   location.reload();
 }
