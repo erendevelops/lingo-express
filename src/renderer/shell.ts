@@ -10,7 +10,7 @@ import { todayPage } from './pages/today.ts';
 import { wordsPage } from './pages/words.ts';
 import type { Scene } from './scene.ts';
 import { isMuted, setMuted, snd } from './sound.ts';
-import { locale, t } from './text/index.ts';
+import { clockLocale, t } from './text/index.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
 export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
@@ -347,7 +347,7 @@ export function showRide(destination: string, locked: boolean): RideSidebar {
     time(secondsLeft, held) {
       const seconds = Math.max(0, Math.ceil(secondsLeft));
       time.textContent = clockTime(seconds);
-      const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+      const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString(clockLocale(), { hour: 'numeric', minute: '2-digit' });
       eta.textContent = held ? t().shell.waiting : t().shell[locked ? 'pcOpens' : 'arrives'](arrival);
     },
     arriving: () => void (eta.textContent = t().shell.arriving),

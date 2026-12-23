@@ -5,6 +5,7 @@
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
+const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
 const skipsLeft = (left: number) => `${left} ${left === 1 ? 'skip' : 'skips'} left`;
 
 export const en = {
@@ -144,15 +145,15 @@ export const en = {
     goToday: 'Go to Today',
     columns: ['Word', 'Sounds like', 'Means', 'Memory', 'Comes back'],
     /** The tabs, and the word beside the lamps: all, then weakest to strongest. */
-    strengths: ['All', 'Fading', 'Holding', 'Strong'],
+    strengths: STRENGTHS,
     memory: 'Memory strength',
     find: 'Find a word',
     found: (n: number): string => (n === 1 ? '1 word' : `${n} words`),
     /** `strength` is a place in `strengths`; 0 is All. */
     noMatch: (asked: string, strength: number): string =>
-      `No words match “${asked}”${strength ? ` under ${['All', 'Fading', 'Holding', 'Strong'][strength]}` : ''}.`,
+      `No words match “${asked}”${strength ? ` under ${STRENGTHS[strength]}` : ''}.`,
     /** `strength` is 1 to 3. */
-    noneNow: (strength: number): string => `No words are ${['', 'fading', 'holding', 'strong'][strength]} right now.`,
+    noneNow: (strength: number): string => `No words are ${STRENGTHS[strength]?.toLowerCase()} right now.`,
     clearSearch: 'Clear Search',
     showAll: 'Show All Words',
   },

@@ -2,7 +2,7 @@
 import type { Pack, RideStep, Verdict } from '../../shared/types.ts';
 import { courseText } from '../dom.ts';
 import { kick, spring } from '../motion.ts';
-import { choiceTickets, dropTicket, punch } from '../ticket.ts';
+import { choiceTickets, dropTicket, fitTickets, punch } from '../ticket.ts';
 import { capital, t } from '../text/index.ts';
 import type { Lesson, LessonUi } from './lesson.ts';
 import { deal, phrase, pullIn, sentences } from './parts.ts';
@@ -43,8 +43,11 @@ export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack,
       void ui.verdict(correct, title, correct ? (item.note ?? known) : sentences(reason ?? item.note, t().lesson.backTomorrow));
     });
   });
-  for (const ticket of tickets) if (ticket.textContent!.length > LONG_OPTION) ticket.classList.add('long');
+  // One size for all the tickets of a question.
+  const long = tickets.some((ticket) => ticket.textContent!.length > LONG_OPTION);
+  for (const ticket of tickets) ticket.classList.toggle('long', long);
   deal(ui, ...tickets);
+  fitTickets();
   tickets[0]?.focus({ preventScroll: true });
   return { destroy() {} };
 }

@@ -1,56 +1,13 @@
-// The app in Turkish, and the change of language. Nothing here depends on how a Turkish text is worded:
-// the tables are asked for what they say.
+// The app in Turkish outside a ride, and the change of language.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { readCoursePack } from '../src/engine/pack.ts';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { markKnown } from '../src/engine/reviews.ts';
 import { en } from '../src/renderer/text/en.ts';
 import { tr } from '../src/renderer/text/tr.ts';
-import type { AppState, StepType } from '../src/shared/types.ts';
-import type { Driver } from '../tools/drive.ts';
-import { at, answer, press, ready, screen, step, stepAt, type Line } from './ride-common.ts';
-import { assertSound, heading, learner, phase, root, saved, SIZES, start, withToday } from './ui-common.ts';
+import { all, assertScreen, assertTurkish, broken, inTurkish, turkish } from './turkish-common.ts';
+import { heading, learner, phase, saved, start, withToday } from './ui-common.ts';
 
-const read = async (line: Line) => (await readCoursePack(join(root, 'packs', line), assert.fail)).texts.tr!;
-const turkish = { japanese: await read('japanese'), spanish: await read('spanish') };
-
-const inTurkish = (state: AppState): AppState => ({ ...state, settings: { ...state.settings, ui: 'tr' } });
-
-/** The fixed texts of a table. */
-const fixed = (value: unknown): string[] =>
-  typeof value === 'string' ? [value.trim()] : typeof value === 'function' ? [] : Object.values(value as object).flatMap(fixed);
-const same = new Set(fixed(tr));
-/** What would only be on screen if something were still said in English. */
-const ENGLISH = fixed(en).filter((each) => !same.has(each));
-
-/** The page is in Turkish as far as its words tell: none of the English table's texts is read or shown. */
-async function assertTurkish(app: Driver) {
-  assert.equal(await app.js('document.documentElement.lang'), 'tr');
-  assert.deepEqual(await app.js(`(() => {
-    const english = new Set(${JSON.stringify(ENGLISH)});
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const found = [];
-    // The sources and licences stay as written, and are marked as English.
-    while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('[lang=en]')) found.push(walk.currentNode.textContent);
-    for (const el of document.querySelectorAll('[aria-label], [placeholder]')) found.push(el.getAttribute('aria-label') ?? '', el.getAttribute('placeholder') ?? '');
-    return found.map((each) => each.trim()).filter((each) => english.has(each));
-  })()`), []);
-}
-
-/** Turkish, and sound at every size. */
-async function assertScreen(app: Driver) {
-  await assertTurkish(app);
-  for (const [width, height] of SIZES) {
-    await app.protocol('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    await app.wait(`innerWidth === ${width}`);
-    // The page places what it must at the next frame.
-    await app.js('new Promise((done) => requestAnimationFrame(() => setTimeout(done, 700)))');
-    await assertSound(app);
-  }
-}
-
-const all = (app: Driver, selector: string) => app.js<string[]>(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((each) => each.textContent)`);
 const checked = `[role=radiogroup] [data-ui][aria-checked=true]`;
 const focusedUi = `document.activeElement.dataset.ui`;
 
@@ -76,8 +33,47 @@ test('the welcome changes language at once, keeping the course and the focus', a
   assert.equal(await app.js(focusedUi), 'en');
   await app.key('ArrowRight');
   await heading(app, tr.welcome.lineTitle);
-  await app.js(`document.querySelector('.row .btn.main').click()`);
+});
+
+test('every step of the welcome is in Turkish', async (t) => {
+  const { app } = await start(t);
+  await heading(app, en.welcome.lineTitle);
+  await app.js(`document.querySelector('[data-ui=tr]').click()`);
+  await heading(app, tr.welcome.lineTitle);
+  const press = async (selector: string, title?: string) => {
+    await app.js(`document.querySelector('${selector}').click()`);
+    if (title) await heading(app, title);
+  };
+  await press('.row .btn.main', tr.welcome.lengthTitle);
+  await assertScreen(app);
+  await press('.row .btn.main', tr.welcome.checkTitle);
+  await assertScreen(app);
+  await press('.row .btn.main');
+  await app.wait(`document.querySelector('.tickets .choice') !== null`);
+  await assertScreen(app);
+  assert.deepEqual(await broken(app), []);
+  // One answer, and then whatever the check asks is not known.
+  await press('.tickets .choice');
+  for (let asked = 0; (await all(app, 'h1'))[0] !== tr.welcome.placeTitle; asked++) {
+    assert.ok(asked < 10, 'the check comes to an end');
+    await app.wait(`document.querySelector('.row button:not([aria-disabled])') !== null`);
+    if ((await all(app, '.tickets .choice')).length > 0) await press('.row button:not([aria-disabled])');
+  }
+  await assertScreen(app);
+  await press('.row .btn.main', tr.welcome.rulesTitle);
+  await assertScreen(app);
+  await press('.row .btn.main', tr.welcome.startTitle);
+  await assertScreen(app);
+});
+
+test('a step gone on to before the new language arrives is drawn again in it, the focus kept', async (t) => {
+  const { app } = await start(t);
+  await heading(app, en.welcome.lineTitle);
+  // Both in one go, so that the step changes before main can have answered.
+  await app.js(`document.querySelector('[data-ui=tr]').click(); document.querySelector('.row .btn.main').click()`);
   await heading(app, tr.welcome.lengthTitle);
+  assert.equal(await app.js(`document.activeElement.getAttribute('role')`), 'slider');
+  assert.deepEqual(await all(app, '.row button'), [tr.common.back, tr.common.continue]);
   await assertTurkish(app);
 });
 
@@ -87,9 +83,16 @@ test('Settings changes the sidebar, the page and the meanings without a reload',
   await app.js(`window.stayed = true; document.querySelector('[data-page=settings]').click()`);
   await heading(app, en.settings.title);
   assert.equal(await app.js(`document.querySelector('.opt [role=radiogroup]') === document.querySelector('.opt [role=radiogroup], .opt .lever')`), true);
-  await app.js(`document.querySelector('${checked}').focus()`);
+  await app.js(`document.querySelector('${checked}').focus();
+    window.drawn = 0;
+    new MutationObserver((changes) => (window.drawn += changes.filter((each) => [...each.addedNodes].some((node) => node.className === 'options' || node.querySelector?.('.options'))).length))
+      .observe(document.querySelector('.page'), { childList: true })`);
   await app.key('ArrowLeft');
   await heading(app, tr.settings.title);
+  await sleep(500);
+  assert.equal(await app.js('window.drawn'), 1);
+  // What was said before the change is left behind.
+  await app.js(`document.getElementById('say').textContent = ''`);
   assert.equal(await app.js(focusedUi), 'tr');
   assert.deepEqual(await all(app, '.stops button'), Object.values(tr.shell.pages));
   assert.match((await all(app, '.linebtn'))[0]!, new RegExp(turkish.japanese.manifest.lineName));
@@ -128,36 +131,12 @@ test('the Words search takes I, ı, İ and i for one letter', async (t) => {
   }
 });
 
-const LESSONS: [StepType, Line, string][] = [
-  ['recognise', 'japanese', 'hiragana-a'], ['meaning', 'japanese', 'hiragana-a'], ['trace', 'japanese', 'hiragana-a'],
-  ['build', 'japanese', 'hiragana-a'], ['read', 'japanese', 'hiragana-a'], ['order', 'spanish', 'el-la'],
-];
-
-for (const [type, line, stop] of LESSONS) {
-  test(`a ${type} lesson is in Turkish`, async (t) => {
-    const state = inTurkish(at(line, stop, stepAt(line, stop, type), { change: { days: withToday({ status: 'partial', secondsLeft: 200 }) } }));
-    const { app } = await start(t, { state, reducedMotion: true });
-    await app.wait(phase('due'));
-    await app.js(`document.querySelector('.go button').click()`);
-    await ready(app);
-    const s = await screen(app);
-    assert.equal(s.type, type);
-    assert.deepEqual(await all(app, '.step:not(:last-of-type)[aria-current]'), [tr.lesson.groups[type]]);
-    await assertScreen(app);
-    if (type === 'trace') {
-      await app.js(`document.querySelector('.btn.quiet').click()`);
-      return;
-    }
-    if (type === 'meaning') {
-      const right = turkish[line].items[s.item]!.meaning;
-      const options = await all(app, '.choice strong');
-      assert.ok(options.includes(right), options.join());
-      await app.js(`document.querySelectorAll('.choice')[${options.indexOf(right)}].click()`);
-    } else if (type === 'order') {
-      for (const tile of step(line, s).answer!) await press(app, '.tk.coupler', tile);
-    } else await answer(app, line);
-    await ready(app, 'right');
-    await assertTurkish(app);
-    await assertSound(app);
-  });
-}
+test('a ride that is due, and the question before it is skipped, are in Turkish', async (t) => {
+  const { app } = await start(t, { state: inTurkish(learner()) });
+  await app.wait(phase('due'));
+  await assertScreen(app);
+  await app.js(`document.querySelector('.pass .textbtn').click()`);
+  await app.wait(`document.querySelector('.ask') !== null`);
+  assert.deepEqual(await all(app, '.ask strong'), [tr.today.skipQuestion]);
+  await assertScreen(app);
+});

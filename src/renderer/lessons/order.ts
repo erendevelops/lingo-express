@@ -2,7 +2,7 @@
 import { h } from '../dom.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
-import { punch } from '../ticket.ts';
+import { fitTickets, punch } from '../ticket.ts';
 import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
 import { deal, phrase, said, saidRight, sentences } from './parts.ts';
@@ -147,6 +147,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
   });
 
   deal(ui, ...tickets);
+  fitTickets();
   tickets[0]?.focus({ preventScroll: true });
   return {
     destroy() {

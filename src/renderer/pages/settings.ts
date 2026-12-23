@@ -83,9 +83,11 @@ export function settingsPage(s: Snapshot, context: ShellContext): Page {
         why = notKept(error);
         now = await app.snapshot();
       }
+      // Asked before the answer is taken in, which may itself draw the page again, as a new language does.
+      const left = !control.isConnected;
       context.keep(now);
       // The page was left meanwhile: what is there now was drawn from before the answer.
-      if (!control.isConnected) context.redraw();
+      if (left) context.redraw();
       if (!why) {
         // Saving works again, so nothing said about it before still holds.
         for (const each of document.querySelectorAll('.opt .trouble')) each.textContent = '';

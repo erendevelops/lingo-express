@@ -161,7 +161,8 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .tk.punched::after { content: ""; position: absolute; left: calc(100% - 42px); top: calc(62% - 14px); width: 28px; height: 28px; border: 2px solid rgba(13, 26, 22, .55); border-radius: 50%; }
 .chad { position: fixed; z-index: 9; width: 21px; height: 21px; border-radius: 50%; background: var(--paper-2); pointer-events: none; }
 .choice small span { display: inline-grid; place-items: center; min-width: 25px; height: 25px; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 5px; font-weight: 600; color: var(--ink); }
-.choice strong { overflow-wrap: break-word; }
+/* A word is never broken: fitTickets sets the text smaller instead. */
+.choice strong { overflow-wrap: normal; }
 .tickets { display: flex; gap: 16px; margin-top: 30px; padding: 0 3px; }
 
 /* ---------- The week, on a commuter pass ---------- */
@@ -337,7 +338,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .tk.kana { text-align: center; }
 .tk.kana strong { font-size: 2.75rem; line-height: 1.3; font-family: var(--sign); }
 .tk.coupler { text-align: center; }
-.tk.coupler strong { font-size: 1.75rem; overflow-wrap: anywhere; }
+.tk.coupler strong { font-size: 1.75rem; }
 
 /* The reading is stamped one letter at a time */
 .tk.write { flex: 0 1 calc(var(--boxes) * 49px + 27px); cursor: text; }

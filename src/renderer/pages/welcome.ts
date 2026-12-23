@@ -11,7 +11,7 @@ import { showSteps } from '../shell.ts';
 import { snd } from '../sound.ts';
 import { LANGUAGE_CHOICE, setUi, t } from '../text/index.ts';
 import type { Ui } from '../../shared/types.ts';
-import { choiceTickets } from '../ticket.ts';
+import { choiceTickets, fitTickets } from '../ticket.ts';
 import { holes, stationAt } from './today.ts';
 
 type Step = 'line' | 'length' | 'check' | 'rules' | 'start';
@@ -35,6 +35,10 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   const signed = (text: string) => canvas.setAttribute('aria-label', t().lesson.sign(text));
   /** How many choices of line or language have been asked for. Only the last has a say. */
   let asked = 0;
+  /** Draws the step on screen once more. */
+  let again = () => {};
+  /** While that is done, nothing flies in. */
+  let still = false;
   const hero = h('div', { class: 'hero' }, canvas);
   const page = () => document.querySelector<HTMLElement>('.page')!;
 
@@ -50,8 +54,8 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   const back = (step: Step) => button(t().common.back, { onclick: () => go(before(step)) });
   const actions = (...buttons: HTMLElement[]) => h('div', { class: 'row' }, ...buttons);
 
-  /** Puts a step on the page and gives focus to its first control. With `still`, nothing flies in. */
-  function show(step: Step, title: string, text: string, body: HTMLElement[], focus?: string, still = false) {
+  /** Puts a step on the page and gives focus to its first control. */
+  function show(step: Step, title: string, text: string, body: HTMLElement[], focus?: string) {
     sidebar(step);
     const heading = h('h1', { tabindex: -1 }, title);
     const head = h('div', { class: 'head' }, h('div', {}, heading, h('p', {}, text)));
@@ -70,13 +74,24 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
     announce(`${title} ${text}`);
   }
 
+  /** Draws the step again, as after a change of language, with the focus on the same control. */
+  function redraw() {
+    const focusable = () => [...document.querySelectorAll<HTMLElement>('.page h1, .page button, .page [tabindex]')];
+    const at = focusable().indexOf(document.activeElement as HTMLElement);
+    still = true;
+    again();
+    still = false;
+    if (at >= 0) focusable()[at]?.focus({ preventScroll: true });
+  }
+
   function go(step: Step) {
     scene.settle(0.36, 150);
     snd.clack(0.9);
     ({ line, length, check, rules, start })[step]();
   }
 
-  function line(focus = '.course[aria-checked=true]', still = false) {
+  function line() {
+    again = line;
     const words = t().welcome;
     const cards = s.lines.map((each) => {
       const glyph = courseText('span', each.glyph, each.lang, { class: 'big' });
@@ -110,10 +125,11 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       if (turnNumber !== asked) return;
       s = snapshot;
       context.theme(s);
-      const here = group.isConnected;
       const spoke = setUi(s.settings.ui);
-      if (!here) return;
-      if (spoke) return line(tongue.contains(document.activeElement) ? '[data-ui][aria-checked=true]' : undefined, true);
+      // The welcome may be over by now.
+      if (!page().classList.contains('welcome')) return;
+      // A step gone on to meanwhile was drawn from what held before this answer.
+      if (spoke || !group.isConnected) return redraw();
       mark();
       sidebar('line');
       if (chosenLine) scene.jolt(0.5);
@@ -132,10 +148,11 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       void select(s.lines[at]!.id);
     };
     mark();
-    show('line', words.lineTitle, words.lineText, [choice, group, actions(next('line'))], focus, still);
+    show('line', words.lineTitle, words.lineText, [choice, group, actions(next('line'))], '.course[aria-checked=true]');
   }
 
   function length() {
+    again = length;
     const control = lever(minutes, (value) => void (minutes = value));
     show('length', t().welcome.lengthTitle, t().welcome.lengthText,
       [h('div', { class: 'levered' }, control), actions(back('length'), next('length'))], '[role=slider]');
@@ -143,6 +160,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
 
   function check() {
     if (checked?.line === s.line.manifest.id) return result(checked.knownStops);
+    again = check;
     const words = t().welcome;
     const skip = button(words.fromStart, {
       onclick: () => {
@@ -155,7 +173,10 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       [actions(test, skip, back('check'))], '.btn.main');
   }
 
-  const stopped = (error: unknown) => show('check', t().welcome.checkStopped, plain(error), [actions(back('check'), next('check'))], '.btn.main');
+  function stopped(error: unknown) {
+    again = () => stopped(error);
+    show('check', t().welcome.checkStopped, plain(error), [actions(back('check'), next('check'))], '.btn.main');
+  }
 
   async function begin() {
     const lineId = s.line.manifest.id;
@@ -169,6 +190,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   }
 
   function question(lineId: string, pack: Pack, step: RideStep) {
+    again = () => question(lineId, pack, step);
     let answered = false;
     const answer = async (value: string | null) => {
       if (answered) return;
@@ -194,6 +216,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
           },
         })),
       ], '.choice');
+    fitTickets();
     signed(pack.items[step.item]!.text);
     void scene.arriveAt({ text: pack.items[step.item]!.text });
   }
@@ -204,6 +227,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   }
 
   function result(knownStops: number) {
+    again = () => result(knownStops);
     const { stops } = s.line;
     const at = Math.min(knownStops, stops.length - 1);
     const text = knownStops ? t().welcome.placeKnown(knownStops, stops[at]!.name) : t().welcome.placeStart;
@@ -213,6 +237,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   }
 
   function rules() {
+    again = rules;
     const rule = (title: string, text: string, end?: HTMLElement) =>
       h('li', {}, h('div', {}, h('strong', {}, title), h('p', {}, text)), end ?? null);
     const words = t().welcome;
@@ -226,6 +251,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   }
 
   function start() {
+    again = start;
     const words = t().welcome;
     const row = h('div', { class: 'set' },
       h('div', {}, h('strong', {}, words.startWithWindows), h('p', {}, words.startWithWindowsDoes)),

@@ -88,10 +88,9 @@ export async function type(app: Driver, answer: string) {
   await app.type(answer);
 }
 
-/** Answers the question on screen, rightly or wrongly. */
-export async function answer(app: Driver, line: Line, right = true) {
+/** Answers the question on screen, rightly or wrongly. `pack` is the course in the language on screen. */
+export async function answer(app: Driver, line: Line, right = true, pack: Pack = packs[line]) {
   const s = await screen(app);
-  const pack = packs[line];
   const item = pack.items[s.item]!;
   if (s.type === 'recognise' || s.type === 'meaning') {
     const good = s.type === 'recognise' ? item.reading : item.meaning;

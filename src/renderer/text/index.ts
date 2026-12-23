@@ -15,7 +15,7 @@ export const TABLES: Record<Ui, Texts> = { en, tr };
 /** Each language by its own name, and what the choice between them is called in both. */
 export const UI_NAMES: Record<Ui, string> = { tr: 'Türkçe', en: 'English' };
 export const LANGUAGE_CHOICE = 'Language / Dil';
-/** For dates, clock times and letter case. These follow the interface, not the system. */
+/** For clock times and letter case, which follow the interface. */
 const LOCALES: Record<Ui, string> = { en: 'en-GB', tr: 'tr-TR' };
 
 let current: Ui = 'en';
@@ -23,6 +23,8 @@ let current: Ui = 'en';
 export const t = (): Texts => TABLES[current];
 export const ui = (): Ui => current;
 export const locale = () => LOCALES[current];
+/** Clock times in English keep the system's own form when that is an English one. */
+export const clockLocale = () => (current === 'en' && /^en\b/i.test(navigator.language) ? navigator.language : locale());
 
 /** Says whether that was a change, so that what is on screen needs drawing again. */
 export function setUi(next: Ui): boolean {
