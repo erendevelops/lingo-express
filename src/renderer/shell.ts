@@ -10,7 +10,7 @@ import type { Scene } from './scene.ts';
 import { isMuted, setMuted, snd } from './sound.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
-export interface RideSidebar { at(group: number): void; time(secondsLeft: number, held: boolean): void }
+export interface RideSidebar { at(group: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
 /** What the pages can ask of the app. */
 export interface ShellContext {
   scene: Scene;
@@ -102,7 +102,7 @@ function openMenu(s: Snapshot, box: HTMLElement, button: HTMLElement) {
     const chosen = line.id === s.line.manifest.id;
     const swatch = h('i');
     swatch.style.background = line.colour;
-    const name = h('span', {}, line.name, h('small', {}, `Ride ${line.rides + 1} of about ${line.plannedRides}`));
+    const name = h('span', {}, line.name, h('small', {}, `Ride ${line.rides + 1}`));
     const tick = chosen ? svg(['M4 12.5l5 5L20 7'], { name: 'tick', width: 3.4 }) : null;
     const item = h('button', { type: 'button', role: 'menuitemradio', 'aria-checked': chosen }, swatch, name, tick);
     item.onclick = () => void chooseLine(line.id);
@@ -130,12 +130,14 @@ function openMenu(s: Snapshot, box: HTMLElement, button: HTMLElement) {
 /** Main refuses these once a lock has come on, and then the screen is only out of date. */
 async function chooseLine(id: string) {
   shutMenu();
+  let next: Snapshot | undefined;
   try {
-    await context.refresh(await app.setLine(id));
+    next = await app.setLine(id);
   } catch (error) {
     console.warn(error);
-    return context.refresh();
   }
+  await context.refresh(next);
+  if (!next) return;
   context.scene.jolt(0.5);
   part('.linebtn').focus();
 }
@@ -153,6 +155,7 @@ function turn(s: Snapshot, page: PageId, from?: PageId) {
   }
   drive(at);
   const main = part('.page');
+  main.classList.remove('welcome');
   const { content, mounted } = PAGES[at]![2](s, context);
   main.replaceChildren(...content);
   main.scrollTop = 0;
@@ -207,8 +210,10 @@ export function showPages(s: Snapshot, page?: PageId): void {
   riding(false);
   let wanted = page ?? current;
   if (s.locked && wanted === 'settings') wanted = 'today';
+  // Until the ride just ridden has opened the PC, its line stays.
+  const opening = s.phase === 'arrived' && s.result!.opensPc;
   const leave = s.locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), 'Close');
-  sidebar('Main', linePick(s, !s.locked), PAGES.map(([id, label]) => stopButton(s, id, label)), [leave]);
+  sidebar('Main', linePick(s, !s.locked && !opening), PAGES.map(([id, label]) => stopButton(s, id, label)), [leave]);
   turn(s, wanted);
   focusPage();
 }
@@ -287,5 +292,6 @@ export function showRide(groups: string[], destination: string, locked: boolean)
       const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       eta.textContent = held ? 'Waiting for you' : `${locked ? 'PC opens' : 'Arrives'} ${arrival}`;
     },
+    arriving: () => void (eta.textContent = 'Arriving'),
   };
 }

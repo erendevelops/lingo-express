@@ -2,7 +2,7 @@
 // ride it shows where the train got to and what was earned.
 import type { LineInfo, RideResult, Snapshot } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
-import { button, courseText, h } from '../dom.ts';
+import { announce, button, courseText, h } from '../dom.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import type { Station } from '../scene.ts';
 import type { Page, ShellContext } from '../shell.ts';
@@ -36,6 +36,7 @@ async function openNow(context: ShellContext) {
   } catch (error) {
     console.warn(error);
     if (countdown) countdown.message = NOT_OPENED;
+    announce(NOT_OPENED);
     return paintCountdown();
   }
   await context.refresh();
@@ -63,10 +64,10 @@ export function stopCountdown(): void {
 export const nextStop = (line: LineInfo) => line.stops.find((stop) => stop.state === 'next');
 
 export function stationAt(line: LineInfo, at: number): Station {
-  const name = line.stops[at]!.name;
+  const { name, reading } = line.stops[at]!;
   return {
     text: name,
-    reading: line.words.find((word) => word.text === name)?.reading,
+    reading,
     before: line.stops[at - 1]?.name,
     after: line.stops[at + 1]?.name,
   };
@@ -121,7 +122,7 @@ function head(s: Snapshot, context: ShellContext): HTMLElement {
     const label = s.week[s.today]!.state === 'done' ? 'Ride Again' : 'Depart';
     go.push(button(label, { main: true, glyph: 'forward', onclick: () => context.depart() }));
   }
-  const words = h('div', { role: 'status' }, h('h1', { tabindex: -1 }, ...title), h('p', {}, ...text));
+  const words = h('div', {}, h('h1', { tabindex: -1 }, ...title), h('p', {}, ...text));
   return h('div', { class: 'head' }, words, h('div', { class: 'go' }, ...go));
 }
 
@@ -176,33 +177,39 @@ function askSkip(context: ShellContext, row: HTMLElement, open: HTMLElement, lef
     open.focus();
   };
   const take = async () => {
-    for (const each of [yes, stay]) each.disabled = true;
+    for (const each of [yes, stay]) each.setAttribute('aria-disabled', 'true');
     let next: Snapshot;
     try {
       next = await app.skip();
     } catch (error) {
       text.textContent = plain(error);
-      stay.disabled = false;
+      announce(plain(error));
+      stay.removeAttribute('aria-disabled');
       return stay.focus();
     }
     const card = ask.closest<HTMLElement>('.tk')!;
+    // The buttons are about to go, and focus must not go with them.
+    ask.closest('.page')!.querySelector('h1')!.focus({ preventScroll: true });
     ask.replaceWith(skipsRow(next.skipsLeft, holes(next.skipsLeft)));
     snd.punch();
     kick(card, 's', -1.2, 500, 15);
-    setTimeout(() => void context.refresh(next), calm.matches ? 200 : 700);
+    // Just after main has opened the PC, so that the punched hole stays in sight until then.
+    setTimeout(() => void context.refresh(next), 1000);
   };
   const yes = button('Skip Today', { onclick: () => void take() });
   const stay = button('Keep My Ride', { onclick: keep });
   const ask = h('div', { class: 'ask' }, h('strong', {}, 'Skip today’s ride?'), text, yes, stay);
   ask.onkeydown = (event) => {
-    if (event.key === 'Escape' && !stay.disabled) keep();
+    if (event.key === 'Escape' && stay.getAttribute('aria-disabled') !== 'true') keep();
   };
   row.replaceWith(ask);
   snd.tap();
   set(ask, { y: 14, o: 0 });
   spring(ask, { y: 0, o: 1 }, 300, 24);
   stay.focus({ preventScroll: true });
-  ask.closest('.page')!.scrollTo({ top: 9999, behavior: calm.matches ? 'auto' : 'smooth' });
+  announce(`${ask.querySelector('strong')!.textContent} ${text.textContent}`);
+  // Only as far as the question needs, so that the heading stays in sight where it can.
+  ask.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
 }
 
 function pass(s: Snapshot, context: ShellContext): HTMLElement {
@@ -217,16 +224,17 @@ function pass(s: Snapshot, context: ShellContext): HTMLElement {
 }
 
 /** How many days off a "comes back" text is, to put the soonest first. */
-function daysOff(when: string): number {
+function daysOff(when: string, today: number): number {
   if (when === 'Today') return 0;
   if (when === 'Tomorrow') return 1;
   const day = WEEKDAYS.indexOf(when);
-  return day < 0 ? 7 : (day - new Date().getDay() + 7) % 7 || 7;
+  // The names count from Sunday, the snapshot's day from Monday.
+  return day < 0 ? 7 : (day - (today + 1) + 7) % 7 || 7;
 }
 
 function comingBack(s: Snapshot): HTMLElement {
   const { lang } = s.line.manifest;
-  const soonest = [...s.line.words].sort((a, b) => daysOff(a.comesBack) - daysOff(b.comesBack)).slice(0, 4);
+  const soonest = [...s.line.words].sort((a, b) => daysOff(a.comesBack, s.today) - daysOff(b.comesBack, s.today)).slice(0, 4);
   const rows = soonest.map((word) =>
     h('li', {}, h('span', {}, courseText('b', word.text, lang), word.meaning), h('span', {}, word.comesBack)));
   const list = rows.length ? h('ul', { class: 'due' }, ...rows) : h('p', {}, 'Nothing yet. What you meet on a ride comes back here.');
@@ -259,6 +267,7 @@ export function todayPage(s: Snapshot, context: ShellContext): Page {
         scene.stopAt(arrivalStation(s));
       } else scene.settle(s.week[s.today]!.state === 'done' ? 1 : 0.36, 150);
       paintCountdown();
+      announce([...document.querySelectorAll('.head h1, .head p')].map((each) => each.textContent).join(' '));
     },
   };
 }

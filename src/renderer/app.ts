@@ -1,7 +1,7 @@
 // Starts the page: draws the phase that main says it is, and keeps main told that the page works.
 import type { Snapshot } from '../shared/types.ts';
 import { app, plain } from './bridge.ts';
-import { installPress } from './dom.ts';
+import { announce, installPress } from './dom.ts';
 import { calm, set, setDrawing, spring } from './motion.ts';
 import { arrive, enterRide, tickRide } from './pages/ride.ts';
 import { startCountdown, stopCountdown } from './pages/today.ts';
@@ -12,12 +12,30 @@ import { setMuted, snd } from './sound.ts';
 
 const root = document.documentElement;
 
-// The beat. Once anything is broken it stops for good, so that main lets go of the PC and loads the page again.
+/** The snapshot last drawn. */
+let latest: Snapshot | undefined;
 
-const beats = setInterval(() => void app.alive(), 1000);
-const stopBeating = () => clearInterval(beats);
-addEventListener('error', stopBeating);
-addEventListener('unhandledrejection', stopBeating);
+// The beat. A broken page stops beating, so that main lets go of a locked PC. Unlocked, main is not
+// listening for it and nobody would load the page again before the next lock, so the page does that itself.
+
+/** A page that breaks again this soon after loading itself again stays as it is. */
+const RELOAD_EVERY_MS = 60_000;
+const beats = setInterval(() => {
+  root.dataset.beats = String(Number(root.dataset.beats ?? 0) + 1);
+  void app.alive();
+}, 1000);
+let broken = false;
+function broke() {
+  if (broken) return;
+  broken = true;
+  root.dataset.broken = 'true';
+  clearInterval(beats);
+  if (latest?.locked !== false || Date.now() - Number(sessionStorage.getItem('reloaded')) < RELOAD_EVERY_MS) return;
+  sessionStorage.setItem('reloaded', String(Date.now()));
+  location.reload();
+}
+addEventListener('error', broke);
+addEventListener('unhandledrejection', broke);
 void app.alive();
 
 // Input, told at most once a second.
@@ -42,7 +60,6 @@ initShell(context);
 let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' = 'none';
 /** The snapshot that the pages now show. */
 let shown = '';
-let latest: Snapshot;
 let asked = 0;
 
 function theme(s: Snapshot) {
@@ -102,11 +119,12 @@ async function rejoin(from?: DOMRect) {
   try {
     start = await app.startRide();
   } catch (error) {
-    // Main refused, so there is no ride to show. Say so, and draw what there is.
+    // After a reload there is no page to fall back to, and asking again would only go round.
     const text = document.querySelector('.head p');
-    view = text ? 'pages' : 'none';
-    if (text) text.textContent = plain(error);
-    else await refresh();
+    if (!from || !text) return broke();
+    view = 'pages';
+    text.textContent = plain(error);
+    announce(plain(error));
     return;
   }
   const s = await app.snapshot();
@@ -121,21 +139,25 @@ async function depart() {
 }
 
 async function endRide() {
+  let next: Snapshot;
   try {
-    await refresh(await app.endRide());
+    next = await app.endRide();
   } catch (error) {
     const text = document.querySelector('#msg p');
     if (text) text.textContent = plain(error);
+    return announce(plain(error));
   }
+  // A page that cannot then be drawn is broken, and is not caught here.
+  await refresh(next);
 }
 
 /** The train pulls in, and the large window shrinks back into Today's. */
 async function arrival() {
   view = 'arriving';
-  const from = await arrive(latest, scene);
+  const from = await arrive(latest!, scene);
   view = 'ride';
-  if (latest.phase !== 'arrived') return render(latest);
-  today(latest);
+  if (latest!.phase !== 'arrived') return render(latest!);
+  today(latest!);
   snd.good();
   const hero = document.querySelector<HTMLElement>('.hero');
   if (!hero || calm.matches) return;

@@ -14,6 +14,8 @@ import { lineView, weekday, weekView } from './view.ts';
 export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
 
 /** How long after a locked ride the PC opens by itself. */
+/** How long the screen stays after a skip, for the hole to be punched. */
+const SKIP_OPEN_MS = 900;
 const OPEN_AFTER_MS = 20_000;
 /** With less time than this left, no more steps are handed out. */
 const MORE_SECONDS = 90;
@@ -80,6 +82,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #result: RideResult | undefined;
   /** Set from the end of a locked ride until the host has been told to open the PC. */
   #opening: { since: number } | undefined;
+  /** Set while the opening that a skip promised has still to come. Only opening ends it. */
+  #skipTimer: ReturnType<typeof setTimeout> | undefined;
   #placement: { lineId: string; pack: Pack; state: PlacementState } | undefined;
   #ending = false;
 
@@ -132,6 +136,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   }
 
   #lock(now: Date) {
+    // What a skip has promised happens first, never after the new lock.
+    if (this.#skipTimer) this.#open();
     const full = this.#state.settings.minutes * 60;
     const left = Math.min(this.#state.days[dayKey(now)]?.secondsLeft ?? full, full);
     this.#ride = undefined;
@@ -170,6 +176,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
 
   /** Lets go of the lock and tells the host, at once. */
   #open() {
+    clearTimeout(this.#skipTimer);
+    this.#skipTimer = undefined;
     this.#lockedAt = undefined;
     this.#opening = undefined;
     attempt(() => this.#host.openPc());
@@ -219,7 +227,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#moveToToday();
     if (!this.#lockedAt || this.#running()) throw new Error('There is no ride waiting to be skipped');
     this.#state = skipToday(this.#state, this.#lockedAt);
-    this.#open();
+    this.#lockedAt = undefined;
+    this.#opening = { since: this.#now().getTime() };
+    // Set before the save, so that nothing the page or the disk does can hold it back.
+    this.#skipTimer = setTimeout(() => this.#open(), SKIP_OPEN_MS);
     await this.#save();
     return this.snapshot();
   }
@@ -466,6 +477,9 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   async setLine(id: string): Promise<Snapshot> {
     this.#requireUnlocked();
     if (!this.#packs.has(id)) throw new Error(`Unknown line: ${id}`);
+    if (this.#opening) throw new Error('Open the PC first');
+    // The last ride was on the other line.
+    if (id !== this.#lineId()) this.#result = undefined;
     this.#state = { ...this.#state, line: id };
     await this.#save();
     return this.snapshot();
@@ -523,10 +537,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const now = this.#now();
       const phase = this.#phase();
       const lineId = this.#lineId();
-      const lines = [...this.#packs.values()].map(({ manifest }) => ({
-        id: manifest.id, name: manifest.lineName, glyph: manifest.glyph, lang: manifest.lang,
-        colour: manifest.theme.colour, rides: this.#progress(manifest.id).rides, plannedRides: manifest.plannedRides,
-      }));
+      const lines = [...this.#packs.values()].map((pack) => {
+        const { id, lineName: name, glyph, lang, plannedRides, theme: { colour, paper, hatch } } = pack.manifest;
+        return { id, name, glyph, lang, colour, rides: this.#progress(id).rides, plannedRides, stops: allStops(pack).length, paper, hatch };
+      });
       return structuredClone({
         phase,
         locked: this.#lockedAt !== undefined,

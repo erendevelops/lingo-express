@@ -31,11 +31,14 @@ export function lineView(pack: Pack, progress: LineProgress, now: Date): LineInf
   const state = (stop: number): 'did' | 'next' | 'later' => (stop < progress.stop ? 'did' : stop === progress.stop ? 'next' : 'later');
   const stops = pack.units.flatMap((unit) => unit.stops.map((stop) => ({ unit: unit.name, stop })));
 
-  // A stop is pictured by its characters, or by all its items when it teaches none.
-  const strip = stops.flatMap(({ stop }, at) => {
-    const characters = stop.items.filter((id) => pack.items[id]!.kind === 'character');
-    return (characters.length > 0 ? characters : stop.items).map((id) => ({ at, text: pack.items[id]!.text, state: state(at) }));
-  });
+  // A line that teaches single signs is pictured by them. On any other, items are too long for a strip,
+  // and it shows the stops by name.
+  const characters = stops.map(({ stop }) => stop.items.filter((id) => pack.items[id]!.kind === 'character'));
+  const bySigns = characters.every((each) => each.length > 0);
+  const strip = stops.flatMap(({ stop }, at) =>
+    (bySigns ? characters[at]!.map((id) => pack.items[id]!.text) : [stop.name]).map((text) => ({ at, text, state: state(at) })));
+  /** A stop named after a single sign is read as that sign is. */
+  const readings = new Map(Object.values(pack.items).filter((item) => item.kind === 'character').map((item) => [item.text, item.reading]));
   // The current stop sits in the middle, with its neighbours either side.
   const current = Math.min(progress.stop, stops.length - 1);
   const first = strip.findIndex((each) => each.at === current);
@@ -50,7 +53,10 @@ export function lineView(pack: Pack, progress: LineProgress, now: Date): LineInf
 
   return {
     manifest: pack.manifest,
-    stops: stops.map(({ unit, stop: { id, name, title, summary } }, at) => ({ id, unit, name, title, summary, state: state(at) })),
+    stops: stops.map(({ unit, stop: { id, name, title, summary } }, at) => {
+      const reading = readings.get(name);
+      return { id, unit, name, title, summary, state: state(at), ...(reading !== undefined && { reading }) };
+    }),
     strip: strip.slice(from, from + STRIP_LENGTH).map(({ text, state }) => ({ text, state })),
     words,
     rides: progress.rides,

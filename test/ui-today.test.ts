@@ -9,7 +9,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
 import type { AppState } from '../src/shared/types.ts';
-import { launch, type Driver } from '../tools/drive.ts';
+import { launch, startApp, within, type Driver } from '../tools/drive.ts';
+import { once } from 'node:events';
 
 const root = join(import.meta.dirname, '..');
 /** A Wednesday morning. */
@@ -117,6 +118,14 @@ const SIDEWAYS = `(() => {
   return [...wide, ...out];
 })()`;
 
+/** Today's three states must be read at a glance, without scrolling. */
+const assertFits = async (app: Driver) => {
+  const [content, room] = await app.js<[number, number]>(`[document.querySelector('.page').scrollHeight, document.querySelector('.page').clientHeight]`);
+  assert.ok(content <= room, `${content} in ${room}`);
+};
+/** Breaks the page, so that the next screen cannot be drawn, then asks for one. */
+const breakThenRide = (app: Driver) => app.js(`document.querySelector('.side').remove(); document.querySelector('.go button').click()`);
+
 async function assertSound(app: Driver) {
   assert.deepEqual(await app.js(SIDEWAYS), []);
   assert.deepEqual(await app.js(POOR_CONTRAST), []);
@@ -129,6 +138,9 @@ describe('the welcome', () => {
     await app.wait(phase('welcome'));
     await heading(app, 'Choose Your Line');
     assert.notEqual(await focused(app), 'BODY');
+    // Each line's ticket is its own paper, and promises only what is built.
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.course small')].map((each) => each.textContent)`), ['18 stops ready', '5 stops ready']);
+    assert.match(await app.js<string>(`getComputedStyle(document.querySelectorAll('.course')[1]).backgroundImage + getComputedStyle(document.querySelectorAll('.course')[1]).backgroundColor`), /rgb\(228, 238, 245\)/);
     // The arrows move between the lines.
     await app.key('ArrowDown');
     await app.wait(`document.querySelector('[role=radio][aria-checked=true]').textContent.includes('Spanish Line')`);
@@ -137,6 +149,13 @@ describe('the welcome', () => {
     await choose(app, /^Continue$/);
 
     await heading(app, 'How Long Is a Ride?');
+    await sleep(900);
+    const [lever, back, below] = await app.js<number[]>(`(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect();
+      return [box('.lever').left, box('.row .btn').left, innerHeight - box('.row').bottom];
+    })()`);
+    assert.ok(Math.abs(lever! - back!) <= 4, `lever ${lever}, button ${back}`);
+    assert.ok(below! >= 0 && below! < 60, `the landscape takes the spare height, ${below} left`);
     await tabTo(app, /^5678910$/);
     await app.key('ArrowRight');
     await app.wait(`document.querySelector('[role=slider]').getAttribute('aria-valuenow') === '8'`);
@@ -147,13 +166,21 @@ describe('the welcome', () => {
 
     await heading(app, 'Skips and Emergencies');
     assert.match(await text(app, '.page'), /This is a commitment tool, not security\. Ctrl\+Alt\+Del always works\./);
+    assert.ok(await app.js(`(() => { const card = document.querySelector('.rules'); return card.scrollHeight <= card.clientHeight + 1; })()`), 'the rules are all on their card');
     await choose(app, /^Continue$/);
 
     await heading(app, 'Before You Go');
     assert.equal(await app.js(`document.querySelector('[role=switch]').getAttribute('aria-checked')`), 'false');
-    await choose(app, /^Finish$/);
+    await tabTo(app, /^Finish$/);
+    // Seen right after the click, while main has yet to answer.
+    await app.js(`addEventListener('click', () => queueMicrotask(() => {
+      const b = document.activeElement;
+      window.pressed = [b.textContent, b.disabled, b.getAttribute('aria-disabled')];
+    }))`);
+    await app.key('Enter');
 
     await app.wait(phase('free'));
+    assert.deepEqual(await app.js(`window.pressed`), ['Finish', false, 'true'], 'Finish keeps focus while it works');
     await app.wait(`/^Next stop:/.test(document.querySelector('h1').textContent)`);
     await sleep(400);
     assert.notEqual(await focused(app), 'BODY');
@@ -168,8 +195,13 @@ describe('the welcome', () => {
     await choose(app, /^Continue$/);
     await heading(app, 'How Long Is a Ride?');
     await choose(app, /^Continue$/);
+    await app.js(`window.live = document.getElementById('say')`);
     await choose(app, /^Check What I Know$/);
     await app.wait(`document.querySelectorAll('.choice').length >= 2`);
+    // A screen reader is told the question, and what the sign says, but not the answer.
+    assert.equal(await app.js(`document.querySelector('.hero canvas').getAttribute('aria-label')`), 'A station sign reading あ');
+    await app.wait(`window.live.isConnected && /Which station is this\?/.test(window.live.textContent)`);
+    assert.equal(await app.js(`document.querySelectorAll('.page [role=status]').length`), 0);
     assert.equal(await app.js(`document.querySelectorAll('.choice').length`), 4);
     assert.notEqual(await focused(app), 'BODY');
     await assertSound(app);
@@ -253,6 +285,11 @@ describe('Today', () => {
     await app.wait(`document.querySelector('.ask') !== null`);
     await assertSound(app);
     await choose(app, /^Skip Today$/);
+    assert.notEqual(await focused(app), 'BODY');
+    await sleep(300);
+    assert.equal(await app.js(`document.querySelectorAll('.holes i.gone').length`), 1, 'the hole is punched');
+    assert.doesNotMatch(await log(data), /PC opened/, 'and seen before the screen goes');
+    assert.notEqual(await focused(app), 'BODY');
     await app.wait(phase('free'), 8000);
     await logged(data, /PC opened/);
     assert.deepEqual((await saved(data)).skipDays, [TODAY]);
@@ -299,6 +336,59 @@ describe('Today', () => {
     assert.equal(await app.js(phase('free')), true);
   });
 
+  test('choosing another line after a ride shows that line’s Today', async (t) => {
+    const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
+    await app.wait(phase('free'));
+    await choose(app, /^Ride Again$/);
+    await app.wait(`document.querySelector('.placeholder button') !== null`);
+    await choose(app, /^End Ride$/);
+    await app.wait(phase('arrived'), 10_000);
+    await app.click('.linebtn');
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.menu small')].map((each) => each.textContent)`), ['Ride 10', 'Ride 1']);
+    await app.click('.menu button:nth-child(2)');
+    await app.wait(phase('free'));
+    await app.wait(`/Next stop: /.test(document.querySelector('h1').textContent)`);
+    assert.equal(await app.js(`document.querySelectorAll('.got').length`), 0);
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.unit b')].map((each) => each.textContent)`), ['Vowels', 'ñ · ll', 'Hola', 'Names', 'el · la']);
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('nothing moves in CSS for those who ask for less motion', async (t) => {
+    const moving = `[...document.querySelectorAll('*')].flatMap((el) => [null, '::before', '::after'].map((part) => getComputedStyle(el, part)))
+      .filter((style) => /[1-9]/.test(style.transitionDuration + style.transitionDelay) || style.animationName !== 'none').length`;
+    const moved = await start(t, { state: learner() });
+    await moved.app.wait(phase('due'));
+    assert.ok((await moved.app.js<number>(moving)) > 0);
+    const still = await start(t, { state: learner(), reducedMotion: true });
+    await still.app.wait(phase('due'));
+    assert.equal(await still.app.js(moving), 0);
+    await choose(still.app, /^Depart$/);
+    await still.app.wait(phase('riding'));
+    assert.equal(await still.app.js(moving), 0);
+    assert.equal(await still.app.js(`getComputedStyle(document.querySelector('.page')).visibility`), 'hidden');
+  });
+
+  for (const size of SIZES) {
+    for (const line of ['japanese', 'spanish']) {
+      test(`free, riding and arrived fit ${size.join('x')} on the ${line} line`, async (t) => {
+        const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }, line), size, reducedMotion: true });
+        const check = async (today: boolean) => {
+          await sleep(300);
+          await assertSound(app);
+          if (today && size[0] === 1440) await assertFits(app);
+        };
+        await app.wait(phase('free'));
+        await check(true);
+        await choose(app, /^Ride Again$/);
+        await app.wait(`document.querySelector('.placeholder button') !== null`);
+        await check(false);
+        await choose(app, /^End Ride$/);
+        await app.wait(phase('arrived'), 10_000);
+        await check(true);
+      });
+    }
+  }
+
   for (const size of SIZES) {
     for (const line of ['japanese', 'spanish']) {
       test(`fits ${size.join('x')} on the ${line} line, locked`, async (t) => {
@@ -306,6 +396,7 @@ describe('Today', () => {
         await app.wait(phase('due'));
         await sleep(300);
         await assertSound(app);
+        if (size[0] === 1440) await assertFits(app);
       });
     }
   }
@@ -313,7 +404,7 @@ describe('Today', () => {
 
 describe('a ride', () => {
   test('Depart starts it, a reload lands in it again, and it arrives when the time is up', async (t) => {
-    const state = learner({ days: withToday({ status: 'partial', secondsLeft: 8 }) });
+    const state = learner({ days: withToday({ status: 'partial', secondsLeft: 25 }) });
     state.lines.japanese = { ...state.lines.japanese!, cards: {}, stop: 0, step: 18 };
     const { app, data } = await start(t, { state });
     await app.wait(phase('due'));
@@ -331,12 +422,16 @@ describe('a ride', () => {
 
     // Both questions answered, so the stop is reached.
     await app.js(`app.startRide().then(async ({ steps, pack }) => { for (const s of steps) await app.answer(s.key, pack.items[s.item].reading) })`);
-    for (let i = 0; i < 40 && !(await app.js(phase('arrived'))); i++) {
-      await app.key('Shift');
-      await sleep(500);
+    for (let i = 0; i < 300 && !(await app.js(`document.querySelector('[role=timer] span')?.textContent === 'Arriving'`)); i++) {
+      if (i % 5 === 0) await app.key('Shift');
+      await sleep(100);
     }
-    await app.wait(phase('arrived'));
+    assert.equal(await text(app, '[role=timer] span'), 'Arriving');
+    assert.equal(await app.js(`document.querySelector('.linebtn').getAttribute('aria-disabled')`), 'true');
+    await app.wait(phase('arrived'), 15_000);
     await heading(app, 'You’re here: あ');
+    // The PC has yet to open, so the line stays.
+    assert.equal(await app.js(`document.querySelector('.linebtn').getAttribute('aria-disabled')`), 'true');
     await app.wait(`/or it opens in \\d+/.test(document.querySelector('.go')?.textContent)`);
     assert.equal(await focused(app), 'Open My PC');
     assert.equal(await app.js(`document.querySelectorAll('.got .tk.punched').length`), 2);
@@ -344,6 +439,7 @@ describe('a ride', () => {
     assert.ok(!(await labels(app)).includes('Ride Again'));
     await sleep(1500);
     await assertSound(app);
+    await assertFits(app);
 
     // The countdown opens the PC by itself, and only then is another ride offered.
     await logged(data, /PC opened/, 25_000);
@@ -399,22 +495,62 @@ describe('the page and main', () => {
     });
   }
 
+  test('loads itself again after an error while unlocked, once a minute at most', async (t) => {
+    const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
+    await app.wait(phase('free'));
+    const fail = `window.before = true; setTimeout(() => { throw new Error('broken on purpose') }); true`;
+    await app.js(fail);
+    await app.wait(`!window.before && ${phase('free')}`);
+    await app.js(fail);
+    await app.wait(`document.documentElement.dataset.broken === 'true'`);
+    await sleep(1000);
+    assert.equal(await app.js(`window.before`), true);
+  });
+
+  test('a page that cannot be drawn loads itself again while unlocked', async (t) => {
+    const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
+    await app.wait(phase('free'));
+    await app.js(`window.before = true`);
+    await breakThenRide(app);
+    await app.wait(`!window.before && document.querySelector('.side') !== null`);
+  });
+
+  test('a page that cannot be drawn stops beating while locked', async (t) => {
+    const { app, data } = await start(t, { state: learner() });
+    await app.wait(phase('due'));
+    await logged(data, / locked\n/);
+    await breakThenRide(app);
+    await logged(data, /lock released: the screen stopped responding/, 12_000);
+  });
+
   test('tells main of input at most once a second', async (t) => {
     const { app } = await start(t, { state: learner() });
     await app.wait(phase('due'));
     // The bridge cannot be replaced, so the page says how often it has called.
     const count = () => app.js<number>(`Number(document.documentElement.dataset.activity ?? 0)`);
     const before = await count();
-    for (let i = 0; i < 10; i++) await app.key('Shift');
+    // All in one turn of the page, so that no clock can come between them.
+    const press = `dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))`;
+    await app.js(`for (let i = 0; i < 10; i++) ${press}; true`);
     assert.ok((await count()) - before <= 1);
     await sleep(1100);
     await app.key('Shift');
     assert.ok((await count()) - before >= 1);
   });
 
-  test('does not draw while the window is hidden, and goes on beating', async (t) => {
-    const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }), args: ['--background'] });
+  test('does not draw while the window is hidden, goes on beating, and draws again when shown', async (t) => {
+    const { app, data } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }), args: ['--background'] });
     await app.wait(phase('free'));
     await app.wait(`document.documentElement.dataset.drawing === 'false'`);
+    const beats = () => app.js<number>(`Number(document.documentElement.dataset.beats ?? 0)`);
+    const hidden = await beats();
+    await app.wait(`Number(document.documentElement.dataset.beats) >= ${hidden + 2}`);
+    // A second start of the app brings the first one's window up, and ends.
+    const second = startApp({ data });
+    t.after(() => void (second.exitCode === null && second.kill()));
+    await within(once(second, 'exit'), 'the second start to end');
+    await app.wait(`document.documentElement.dataset.drawing === 'true'`);
+    const shown = await beats();
+    await app.wait(`Number(document.documentElement.dataset.beats) >= ${shown + 2}`);
   });
 });

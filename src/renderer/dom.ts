@@ -4,6 +4,16 @@ import { snd } from './sound.ts';
 
 type Child = Node | string | null;
 
+let due: ReturnType<typeof setTimeout> | undefined;
+
+/** Has a screen reader say this. The region is emptied first, so that the same words are said again. */
+export function announce(text: string): void {
+  const region = document.getElementById('say')!;
+  region.textContent = '';
+  clearTimeout(due);
+  due = setTimeout(() => void (region.textContent = text), 100);
+}
+
 /** Functions become handlers, `true` an empty attribute, and `false` or nothing leaves it out. */
 export function h(tag: string, props: object = {}, ...children: Child[]): HTMLElement {
   const el = document.createElement(tag);
@@ -48,8 +58,13 @@ const GLYPHS = {
 
 export function button(label: string, o: { main?: boolean; glyph?: 'forward' | 'door' | 'check'; onclick: () => void }): HTMLButtonElement {
   const bulb = o.glyph ? h('span', { class: 'bulb', 'aria-hidden': true }, GLYPHS[o.glyph]()) : null;
-  const props = { type: 'button', class: o.main ? 'btn main' : 'btn', 'data-press': true, onclick: o.onclick };
-  return h('button', props, bulb, label) as HTMLButtonElement;
+  // A button that is busy says so with aria-disabled and keeps the focus, which `disabled` would drop.
+  const onclick = () => {
+    if (el.getAttribute('aria-disabled') !== 'true') o.onclick();
+  };
+  const props = { type: 'button', class: o.main ? 'btn main' : 'btn', 'data-press': true, onclick };
+  const el = h('button', props, bulb, label) as HTMLButtonElement;
+  return el;
 }
 
 /** Everything marked `data-press` sinks under a finger, and bounces when pressed by key. */

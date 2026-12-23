@@ -95,8 +95,12 @@ h1:focus, h1:focus-visible { outline: none; box-shadow: none; }
 .icon svg { width: 22px; }
 
 /* ---------- Pages ---------- */
-.page { overflow-y: auto; overflow-x: hidden; min-height: 0; padding: 34px clamp(24px, 4.5vw, 76px) 48px clamp(20px, 3vw, 48px); }
-.page > * { max-width: 1560px; }
+.page { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; min-height: 0; padding: 34px clamp(24px, 4.5vw, 76px) 48px clamp(20px, 3vw, 48px); }
+.page > * { flex: none; max-width: 1560px; }
+/* The landscape gives up height before a page has to scroll, and in the welcome takes what is spare. */
+.page > .hero { flex-shrink: 1; min-height: 180px; }
+.page.welcome { padding-bottom: 34px; }
+.page.welcome > .hero { flex: 1 0 180px; height: auto; }
 .page h1 { font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -.005em; text-wrap: balance; }
 .page h2 { margin: 0 0 14px; font: 600 1.375rem/1.2 var(--type); }
 .page p { color: var(--ink-2); }
@@ -107,7 +111,6 @@ h1:focus, h1:focus-visible { outline: none; box-shadow: none; }
 .go > span:empty { display: none; }
 
 .hero { position: relative; height: clamp(180px, 30vh, 320px); overflow: hidden; margin: 0 7px; border: 7px solid #17201d; border-radius: var(--radius); box-shadow: 0 0 0 5px #fff, 0 0 0 7px #9aaba2; }
-.hero.tall { height: clamp(220px, 40vh, 440px); }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* The strip of stops */
@@ -133,11 +136,11 @@ h1:focus, h1:focus-visible { outline: none; box-shadow: none; }
 /* ---------- Buttons: the lit push-button beside a train door ---------- */
 .btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 58px; padding: 0 28px; border: 0; border-radius: 29px; background: #fbfdfb; color: var(--ink); box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px var(--ink); translate: 0 -3px; transition: translate .07s, box-shadow .07s, background .15s; white-space: nowrap; font-size: 1.125rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .btn:hover { background: #fff; }
-.btn:active:not(:disabled) { translate: 0 2px; box-shadow: 0 0 0 3px var(--ink), 0 1px 0 3px var(--ink); }
+.btn:active:not(:disabled, [aria-disabled="true"]) { translate: 0 2px; box-shadow: 0 0 0 3px var(--ink), 0 1px 0 3px var(--ink); }
 .btn.main { padding: 0 26px 0 8px; background: var(--line); }
 .btn.main:hover { background: var(--line-press); }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 9px; }
-.btn:disabled { color: #4f5d57; background: transparent; box-shadow: 0 0 0 3px #7c8a84; translate: 0 0; cursor: default; }
+.btn:disabled, .btn[aria-disabled="true"] { color: #4f5d57; background: transparent; box-shadow: 0 0 0 3px #7c8a84; translate: 0 0; cursor: default; }
 .bulb { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--line); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px rgba(255, 255, 255, .25); transition: background .12s, color .12s; }
 .bulb svg { width: 22px; overflow: visible; }
 .bulb path { transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
@@ -216,8 +219,8 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .course .on { display: block; margin-top: 2px; font-size: .9375rem; font-weight: 600; }
 .course[aria-checked="false"] .on { visibility: hidden; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 30px; padding: 4px 3px 8px; }
-.centre { display: flex; justify-content: center; margin-top: 30px; }
-.tk.rules { margin-top: 30px; padding: 6px 24px 18px; cursor: default; }
+.levered { display: flex; margin-top: 30px; }
+.tk.rules { flex: none; margin-top: 30px; padding: 6px 24px 18px; cursor: default; }
 .rules li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 2px dashed rgba(13, 26, 22, .4); }
 .tk.rules strong { font-size: 1.1875rem; line-height: 1.4; }
 .tk.rules .plainly { margin-top: 14px; }
@@ -226,12 +229,12 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page .trouble { margin-top: 14px; color: var(--stop); font-weight: 600; }
 .page .trouble:empty { display: none; }
 
-.lever { position: relative; width: 300px; height: 156px; touch-action: none; cursor: grab; }
+.lever { position: relative; width: 240px; height: 156px; touch-action: none; cursor: grab; }
 .lever:active { cursor: grabbing; }
-.lever .arc { position: absolute; left: 0; bottom: 0; width: 300px; }
+.lever .arc { position: absolute; left: 0; bottom: 0; width: 240px; }
 .lever b { position: absolute; width: 40px; margin: -14px -20px; text-align: center; font-size: 1.1875rem; font-weight: 600; }
 .lever b.on { font-size: 1.625rem; margin-top: -19px; }
-.arm { position: absolute; left: 142px; bottom: 14px; width: 16px; height: 92px; background: var(--ink); border-radius: 8px; transform-origin: 50% calc(100% - 8px); }
+.arm { position: absolute; left: 112px; bottom: 14px; width: 16px; height: 92px; background: var(--ink); border-radius: 8px; transform-origin: 50% calc(100% - 8px); }
 .arm::before { content: ""; position: absolute; left: -11px; top: -12px; width: 38px; height: 38px; border: 4px solid var(--ink); border-radius: 50%; background: var(--line); }
 .arm::after { content: ""; position: absolute; left: -7px; bottom: -7px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); }
 
@@ -279,8 +282,20 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
   .unit b.glyphs { font-size: 1.3125rem; }
   .course .big { width: 78px; font-size: 2.125rem; }
 }
+/* A screen of the usual height holds Today without scrolling. */
+@media (max-height: 920px) and (min-width: 861px) {
+  .page { padding-top: 26px; padding-bottom: 20px; }
+  .head { margin-bottom: 18px; }
+  .unit { margin: 24px 0 22px; }
+  .page .note { margin-top: 14px; }
+}
 @media (max-height: 680px) {
   #win { margin: 34px 0 12px; }
   #ui { padding-bottom: 20px; }
   #sill { min-height: 104px; }
+}
+
+/* The springs already stop for those who ask for less motion, and so does everything here. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

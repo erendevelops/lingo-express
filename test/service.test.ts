@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { allStops, readPack } from '../src/engine/pack.ts';
 import { markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
@@ -443,10 +444,14 @@ test('a ride taken while free changes no day and opens nothing', async (t) => {
   assert.equal((await app.snapshot()).phase, 'due');
 });
 
-test('a skip opens the PC at once, two a week', async (t) => {
+test('a skip opens the PC by main’s own timer, 900 ms later, two a week', async (t) => {
   const { app, calls, time, saved } = await locked(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const snapshot = await app.skip();
   assert.deepEqual([snapshot.phase, snapshot.locked, snapshot.skipsLeft, snapshot.week[2]!.state], ['free', false, 1, 'skipped']);
+  t.mock.timers.tick(899);
+  assert.deepEqual(calls, ['lock', 'changed']);
+  t.mock.timers.tick(1);
   assert.deepEqual(calls, ['lock', 'changed', 'open']);
   await assert.rejects(app.skip());
   time.ms += 86_400_000;
@@ -457,6 +462,97 @@ test('a skip opens the PC at once, two a week', async (t) => {
   await assert.rejects(app.skip(), /skips/);
   assert.equal((await app.snapshot()).locked, true);
   assert.equal((await saved()).skipDays.length, 2);
+});
+
+/** A locked PC, just skipped, with the timer in the test's hand. */
+async function skipping(t: TestContext) {
+  const made = await locked(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  await made.app.skip();
+  assert.equal(made.opened(), 0);
+  return made;
+}
+
+test('until a skip has opened the PC there is no ride, second skip or other line', async (t) => {
+  const { app, opened } = await skipping(t);
+  await assert.rejects(app.startRide(), /Open the PC first/);
+  await assert.rejects(app.skip());
+  await assert.rejects(app.setLine('spanish'), /Open the PC first/);
+  t.mock.timers.tick(900);
+  assert.equal(opened(), 1);
+  await app.setLine('spanish');
+  await app.startRide();
+});
+
+test('a skip still opens the PC when the save fails', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, store, opened } = await locked(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  store.save = () => Promise.reject(new Error('disk full'));
+  await app.skip();
+  t.mock.timers.tick(900);
+  assert.equal(opened(), 1);
+});
+
+test('a skip still opens the PC when Windows says it is ending', async (t) => {
+  const { app, opened } = await skipping(t);
+  await app.systemEnding();
+  t.mock.timers.tick(900);
+  assert.equal(opened(), 1);
+});
+
+test('a skip still opens the PC when a wake comes in between', async (t) => {
+  const { app, opened } = await skipping(t);
+  await app.systemEnding();
+  app.wake();
+  t.mock.timers.tick(900);
+  assert.equal(opened(), 1);
+});
+
+test('Close or Open My PC after a skip opens the PC once', async (t) => {
+  for (const call of ['close', 'openPc'] as const) {
+    const { app, opened } = await locked(t);
+    await app.skip();
+    await app[call]();
+    assert.equal(opened(), 1, call);
+    await sleep(1000);
+    assert.equal(opened(), 1, call);
+  }
+});
+
+test('a wake on a new day opens the skipped one first, and never undoes the new lock', async (t) => {
+  const { app, calls, time } = await skipping(t);
+  calls.length = 0;
+  time.ms += 86_400_000;
+  app.wake();
+  assert.deepEqual(calls, ['open', 'lock', 'changed']);
+  t.mock.timers.tick(2000);
+  assert.deepEqual(calls, ['open', 'lock', 'changed']);
+  assert.equal((await app.snapshot()).locked, true);
+});
+
+test('a new line drops the last ride’s result, and is refused while that ride has yet to open the PC', async (t) => {
+  const { app, pass, opened } = await locked(t);
+  await app.startRide();
+  pass(420);
+  assert.equal((await app.snapshot()).result!.opensPc, true);
+  await assert.rejects(app.setLine('spanish'), /Open the PC first/);
+  pass(20, false);
+  assert.equal(opened(), 1);
+  assert.equal((await app.snapshot()).phase, 'arrived');
+  assert.equal((await app.setLine('japanese')).phase, 'arrived', 'the same line again changes nothing');
+  const snapshot = await app.setLine('spanish');
+  assert.deepEqual([snapshot.phase, snapshot.result], ['free', undefined]);
+});
+
+test('a line of single signs is pictured by them, any other by its stops', async (t) => {
+  const { app } = await setup(t, { state: ready() });
+  const signs = (await app.snapshot()).line;
+  assert.equal(signs.strip[0]!.text, 'あ');
+  assert.deepEqual([signs.stops[0]!.reading, signs.stops[1]!.reading], ['a', 'ka']);
+  const names = (await app.setLine('spanish')).line;
+  assert.deepEqual(names.strip.map((each) => each.text), allStops(spanish).map((stop) => stop.name));
+  assert.equal(names.stops[0]!.reading, undefined);
 });
 
 test('settings are clamped, and the startup entry is touched only when it changes', async (t) => {
@@ -491,9 +587,9 @@ test('a snapshot shows the week, the lines, the stops, the strip and the words m
   const snapshot = await app.snapshot();
   assert.deepEqual(snapshot.week.map((day) => day.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   assert.deepEqual(snapshot.week.map((day) => day.state), ['done', 'missed', 'done', 'later', 'later', 'later', 'later']);
-  assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30 });
+  assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30, stops: 5, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
   assert.equal(snapshot.line.stops.length, allStops(japanese).length);
-  assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did' });
+  assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did', reading: 'a' });
   assert.equal(snapshot.line.strip.length, 10);
   // The stop after the one just finished is in the middle, with a little of each neighbour.
   assert.deepEqual(snapshot.line.strip.map((each) => each.text), [...'えおかきくけこさしす']);
@@ -539,7 +635,9 @@ test('a failed save throws nothing into the ride, and the next save catches up',
 test('a skip and a ride unlock even when the disk never answers', async (t) => {
   const skipped = await locked(t);
   skipped.store.save = () => new Promise(() => {});
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   void skipped.app.skip();
+  t.mock.timers.tick(900);
   assert.equal(skipped.opened(), 1);
 
   const { app, store, pass, opened } = await locked(t);

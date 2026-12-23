@@ -18,7 +18,7 @@ const part = (selector: string) => document.querySelector<HTMLElement>(selector)
 
 function say(title: (string | HTMLElement)[], text: string) {
   const heading = h('h1', { tabindex: -1 }, ...title);
-  part('#msg').replaceChildren(h('div', { role: 'status' }, heading, h('p', {}, text)));
+  part('#msg').replaceChildren(h('div', {}, heading, h('p', {}, text)));
   heading.focus({ preventScroll: true });
 }
 
@@ -79,6 +79,7 @@ export async function arrive(s: Snapshot, scene: Scene): Promise<DOMRect> {
   const win = part('#win');
   ride?.sidebar.at(ride.steps);
   ride?.sidebar.time(0, false);
+  ride?.sidebar.arriving();
   win.replaceChildren();
   const name = courseText('span', station.text, s.line.manifest.lang);
   if (s.result!.early) say(['Time to stop.'], 'Your place is saved.');

@@ -17,9 +17,21 @@ const SHELL = '"version":1,"days":{},"lines":{},"settings":{}';
 /** A store in a new folder whose name is not plain ASCII. */
 async function folder(t: { after(fn: () => Promise<void>): void }) {
   const root = await mkdtemp(join(tmpdir(), 'fl-store-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
   const dir = join(root, 'veri klasörü');
-  return { dir, store: new Store(dir), read: (name: string) => readFile(join(dir, name), 'utf8') };
+  const store = new Store(dir);
+  // A save may still be queued when a test ends, and a folder being written to cannot be removed.
+  const writes: Promise<void>[] = [];
+  const write = store.save.bind(store);
+  store.save = (state) => {
+    const writing = write(state);
+    writes.push(writing);
+    return writing;
+  };
+  t.after(async () => {
+    await Promise.allSettled(writes);
+    await rm(root, { recursive: true, force: true });
+  });
+  return { dir, store, read: (name: string) => readFile(join(dir, name), 'utf8') };
 }
 
 const sample = (): AppState => ({

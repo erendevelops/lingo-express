@@ -14,7 +14,8 @@ function output(): AudioContext | undefined {
   if (muted || !navigator.userActivation?.hasBeenActive) return undefined;
   try {
     audio ??= new AudioContext();
-    if (audio.state === 'suspended') void audio.resume();
+    // Without a sound device this fails, and silence is all that follows from it.
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
     return audio;
   } catch {
     return undefined;

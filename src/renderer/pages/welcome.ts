@@ -3,13 +3,13 @@
 import type { Pack, RideStep, Snapshot } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
 import { lever, toggle } from '../controls.ts';
-import { button, courseText, h } from '../dom.ts';
+import { announce, button, courseText, h } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
 import type { Scene } from '../scene.ts';
 import { showSteps } from '../shell.ts';
 import { snd } from '../sound.ts';
 import { choiceTickets } from '../ticket.ts';
-import { holes } from './today.ts';
+import { holes, stationAt } from './today.ts';
 
 type Step = 'line' | 'length' | 'check' | 'rules' | 'start';
 const LABELS: Record<Step, string> = { line: 'Line', length: 'Ride Length', check: 'What You Know', rules: 'Skips', start: 'Start' };
@@ -29,7 +29,10 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   /** The line whose check is to count, and how far it got. */
   let checked: { line: string; knownStops: number } | undefined;
 
-  const canvas = h('canvas', { role: 'img', 'aria-label': 'The view from the train' }) as HTMLCanvasElement;
+  const VIEW = 'The view from the train';
+  const canvas = h('canvas', { role: 'img', 'aria-label': VIEW }) as HTMLCanvasElement;
+  /** What the sign says, for those who cannot see it. Never how it is read: that is the question. */
+  const signed = (text: string) => canvas.setAttribute('aria-label', `A station sign reading ${text}`);
   const hero = h('div', { class: 'hero' }, canvas);
   const page = () => document.querySelector<HTMLElement>('.page')!;
 
@@ -49,20 +52,22 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   function show(step: Step, title: string, text: string, body: HTMLElement[], focus?: string) {
     sidebar(step);
     const heading = h('h1', { tabindex: -1 }, title);
-    const head = h('div', { class: 'head' }, h('div', { role: 'status' }, heading, h('p', {}, text)));
+    const head = h('div', { class: 'head' }, h('div', {}, heading, h('p', {}, text)));
+    canvas.setAttribute('aria-label', VIEW);
     const rest = body.map((el, i) => {
       set(el, { y: 30, o: 0 });
       setTimeout(() => spring(el, { y: 0, o: 1 }, 260, 25), calm.matches ? 0 : 40 + i * 45);
       return el;
     });
+    page().classList.add('welcome');
     page().replaceChildren(head, hero, ...rest);
     page().scrollTop = 0;
     scene.show(canvas);
     ((focus ? page().querySelector<HTMLElement>(focus) : null) ?? heading).focus({ preventScroll: true });
+    announce(`${title} ${text}`);
   }
 
   function go(step: Step) {
-    hero.classList.toggle('tall', step === 'check');
     scene.settle(0.36, 150);
     snd.clack(0.9);
     ({ line, length, check, rules, start })[step]();
@@ -73,8 +78,10 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
     const cards = s.lines.map((each) => {
       const glyph = courseText('span', each.glyph, each.lang, { class: 'big' });
       glyph.style.setProperty('--own', each.colour);
-      const name = h('span', {}, h('strong', {}, each.name), h('small', {}, `About ${each.plannedRides} rides`), h('span', { class: 'on' }, 'Chosen'));
+      const name = h('span', {}, h('strong', {}, each.name), h('small', {}, `${each.stops} ${each.stops === 1 ? 'stop' : 'stops'} ready`), h('span', { class: 'on' }, 'Chosen'));
       const card = h('button', { type: 'button', class: 'tk course', role: 'radio', 'data-press': true }, glyph, name);
+      card.style.setProperty('--paper', each.paper);
+      card.style.setProperty('--hatch', each.hatch);
       card.onclick = () => void select(each.id);
       return card;
     });
@@ -116,7 +123,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   function length() {
     const control = lever(minutes, (value) => void (minutes = value));
     show('length', 'How Long Is a Ride?', 'Minutes of practice each day. The train always arrives on time, even mid-lesson.',
-      [h('div', { class: 'centre' }, control), actions(back('length'), next('length'))], '[role=slider]');
+      [h('div', { class: 'levered' }, control), actions(back('length'), next('length'))], '[role=slider]');
   }
 
   function check() {
@@ -172,6 +179,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
           },
         })),
       ], '.choice');
+    signed(pack.items[step.item]!.text);
     void scene.arriveAt({ text: pack.items[step.item]!.text });
   }
 
@@ -187,7 +195,8 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       ? `You know ${knownStops} ${knownStops === 1 ? 'stop' : 'stops'} already. You’ll start at ${stops[at]!.name}.`
       : 'You’ll start at the beginning of the line.';
     show('check', 'Your Place Is Marked', text, [actions(back('check'), next('check'))], '.btn.main');
-    scene.stopAt({ text: stops[at]!.name, before: stops[at - 1]?.name, after: stops[at + 1]?.name });
+    signed(stops[at]!.name);
+    scene.stopAt(stationAt(s.line, at));
   }
 
   function rules() {
@@ -211,13 +220,12 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       main: true,
       glyph: 'check',
       onclick: () => void (async () => {
-        finish.disabled = true;
+        finish.setAttribute('aria-disabled', 'true');
         try {
           context.finished(await app.finishWelcome({ minutes, startWithWindows, place: checked?.line === s.line.manifest.id }));
         } catch (error) {
           trouble.textContent = plain(error);
-          finish.disabled = false;
-          finish.focus();
+          finish.removeAttribute('aria-disabled');
         }
       })(),
     });
