@@ -2,6 +2,8 @@
 import { h, svg } from './dom.ts';
 import { set, spring } from './motion.ts';
 import { snd } from './sound.ts';
+import { LANGUAGE_CHOICE, t, ui, UI_NAMES } from './text/index.ts';
+import type { Ui } from '../shared/types.ts';
 
 const LOWEST = 5;
 const HIGHEST = 10;
@@ -46,11 +48,11 @@ export function lever(minutes: number, onchange: (minutes: number) => void, onre
     label.style.top = `${136 - Math.cos(a) * 122}px`;
     return label;
   });
-  const el = h('div', { class: 'lever', role: 'slider', tabindex: 0, 'aria-label': 'Ride length', 'aria-valuemin': LOWEST, 'aria-valuemax': HIGHEST }, arc, arm, ...numbers);
+  const el = h('div', { class: 'lever', role: 'slider', tabindex: 0, 'aria-label': t().controls.rideLength, 'aria-valuemin': LOWEST, 'aria-valuemax': HIGHEST }, arc, arm, ...numbers);
 
   const paint = (first: boolean) => {
     el.setAttribute('aria-valuenow', String(value));
-    el.setAttribute('aria-valuetext', `${value} minutes`);
+    el.setAttribute('aria-valuetext', t().controls.minutes(value));
     for (const label of numbers) label.classList.toggle('on', Number(label.dataset.n) === value);
     if (first) set(arm, { r: angle(value) });
     else spring(arm, { r: angle(value) }, 520, 21);
@@ -112,7 +114,7 @@ export function toggle(label: string, on: boolean, onchange: (on: boolean) => vo
   const el = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-label': label }, h('span', { class: 'tr' }, knob), word);
   const paint = (first: boolean) => {
     el.setAttribute('aria-checked', String(value));
-    word.textContent = value ? 'On' : 'Off';
+    word.textContent = t().controls[value ? 'on' : 'off'];
     const x = value ? 62 : 0;
     if (first) set(knob, { x });
     else spring(knob, { x }, 210, 17);
@@ -127,6 +129,43 @@ export function toggle(label: string, on: boolean, onchange: (on: boolean) => vo
   const show = (next: boolean) => {
     value = next;
     paint(false);
+  };
+  return Object.assign(el, { show });
+}
+
+/**
+ * The language of the interface, each named in itself. A radio group: the arrows move the choice.
+ * The page is drawn again in the language chosen, so the control is only ever made showing it.
+ */
+export function languageChoice(onchange: (ui: Ui) => void): Control<Ui> {
+  let value = ui();
+  const each: Ui[] = ['tr', 'en'];
+  const buttons = each.map((id) => h('button', { type: 'button', role: 'radio', lang: id, 'data-ui': id }, UI_NAMES[id]));
+  const paint = () => buttons.forEach((button, i) => {
+    button.setAttribute('aria-checked', String(each[i] === value));
+    button.tabIndex = each[i] === value ? 0 : -1;
+  });
+  const pick = (next: Ui) => {
+    if (next === value) return;
+    value = next;
+    paint();
+    snd.tap();
+    onchange(value);
+  };
+  buttons.forEach((button, i) => (button.onclick = () => pick(each[i]!)));
+  const el = h('div', { class: 'tabs tongues', role: 'radiogroup', 'aria-label': LANGUAGE_CHOICE }, ...buttons);
+  el.onkeydown = (event) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const at = (buttons.indexOf(document.activeElement as HTMLElement) + step + each.length) % each.length;
+    buttons[at]!.focus();
+    pick(each[at]!);
+  };
+  paint();
+  const show = (next: Ui) => {
+    value = next;
+    paint();
   };
   return Object.assign(el, { show });
 }

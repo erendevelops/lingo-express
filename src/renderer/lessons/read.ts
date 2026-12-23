@@ -4,8 +4,9 @@ import { typedIndex } from '../../engine/answers.ts';
 import { button, courseText, h } from '../dom.ts';
 import { calm, kick, onFrame, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 900;
 const LIT_AFTER_MS = 850;
@@ -23,8 +24,9 @@ export const read: Lesson = (step, pack, ui, answer) => {
 
   ui.scene.cruise(CRUISE);
   ui.scene.tunnel(true);
-  if (written) ui.say(`How is this written in ${language}?`, 'Accents are welcome. Press Check when you’re done.');
-  else ui.say('How does this sound?', 'Type it in English letters.');
+  const words = t().read;
+  if (written) ui.say(words.howWritten(language), words.accents);
+  else ui.say(words.howSounds, words.typeIt);
 
   const word = written ? h('span', {}, item.meaning) : courseText('span', item.text, lang);
   const dark = h('div', { class: written ? 'dark meant' : 'dark', 'data-behind': '11,16,15' }, word);
@@ -40,14 +42,14 @@ export const read: Lesson = (step, pack, ui, answer) => {
     spring(dark, { o: 1, s: 1 }, 90, 16);
   });
 
-  const label = written ? `“${item.meaning}” in ${language}` : `How ${item.text} sounds, in English letters`;
+  const label = written ? words.writtenBox(item.meaning, language) : words.soundBox(item.text);
   const input = h('input', {
     'aria-label': label, lang: written ? lang : 'en', maxlength: boxes,
     autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
   }) as HTMLInputElement;
   const cells = Array.from({ length: boxes }, () => h('i', { 'aria-hidden': true }));
   const row = h('span', { class: 'cells' }, ...cells, input);
-  const slip = h('label', { class: 'tk write' }, h('small', {}, written ? language : 'Reading'), row);
+  const slip = h('label', { class: 'tk write' }, h('small', {}, written ? language : words.reading), row);
   slip.style.setProperty('--boxes', String(boxes));
 
   let sent = false;
@@ -101,13 +103,13 @@ export const read: Lesson = (step, pack, ui, answer) => {
       const shown = courseText('span', item.text, lang);
       const meant = written ? item.meaning : item.reading;
       let title;
-      if (written) title = correct ? phrase(saidRight(), '“', shown, `”. It means “${meant}”.`) : phrase('Not quite. It’s “', shown, '”.');
-      else title = correct ? phrase(saidRight(), `“${meant}”. It means ${item.meaning}.`) : phrase('Not quite. ', shown, ` is “${meant}”, ${item.meaning}.`);
-      const text = correct ? sentences(reason, item.note) : sentences(`You typed “${typed}”.`, reason ?? item.note, BACK_TOMORROW);
+      if (written) title = correct ? phrase(saidRight(), ...words.rightWritten(shown, meant)) : phrase(...words.wrongWritten(shown));
+      else title = correct ? phrase(saidRight(), words.rightSound(meant, item.meaning)) : phrase(...words.wrongSound(shown, meant, item.meaning));
+      const text = correct ? sentences(reason, item.note) : sentences(words.youTyped(typed), reason ?? item.note, t().lesson.backTomorrow);
       void ui.verdict(correct, title, text);
     });
   };
-  const check = button('Check', { main: true, glyph: 'check', onclick: submit });
+  const check = button(words.check, { main: true, glyph: 'check', onclick: submit });
   input.onkeydown = (event) => {
     if (event.key !== 'Enter') return;
     // While an input method composes, Enter is its own.

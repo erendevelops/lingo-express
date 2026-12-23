@@ -6,6 +6,7 @@ import { calm, set, spring } from '../motion.ts';
 import type { Scene } from '../scene.ts';
 import { showRide, type RideSidebar } from '../shell.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 import { arrivalStation, nextStop } from './today.ts';
 
 const CRUISE = 620;
@@ -84,9 +85,10 @@ export async function arrive(s: Snapshot, scene: Scene): Promise<DOMRect> {
   part('#sill').replaceChildren();
   const name = courseText('span', station.text, s.line.manifest.lang);
   const { lang } = s.line.manifest;
-  if (s.result!.early) say('Time to stop.', 'Your place is saved.', lang);
-  else if (s.result!.reached.length) say(phrase('Arriving at ', name, '.'), 'Your stop is next.', lang);
-  else say('Pulling in.', 'Your place is saved.', lang);
+  const words = t().arrival;
+  if (s.result!.early) say(words.timeToStop, words.placeSaved, lang);
+  else if (s.result!.reached.length) say(phrase(...words.arrivingAt(name)), words.stopNext, lang);
+  else say(words.pullingIn, words.placeSaved, lang);
   scene.light(1);
   const stopped = scene.arriveAt(station);
   scene.revealReading();

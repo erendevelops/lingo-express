@@ -2,6 +2,7 @@
 import type { WordRow } from '../shared/types.ts';
 import { kick, spring } from './motion.ts';
 import { snd } from './sound.ts';
+import { t } from './text/index.ts';
 
 type Child = Node | string | null;
 
@@ -90,13 +91,11 @@ export function installPress(): void {
   });
 }
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 /** When a word comes back: "Today", "Tomorrow", a weekday within the week, else the date. */
 export function backOn({ days, date }: WordRow['comesBack']): string {
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
+  const words = t().days;
+  if (days <= 0) return words.today;
+  if (days === 1) return words.tomorrow;
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
-  return days <= 6 ? WEEKDAYS[new Date(year, month - 1, day).getDay()]! : `${day} ${MONTHS[month - 1]}`;
+  return days <= 6 ? words.weekdays[new Date(year, month - 1, day).getDay()]! : words.date(day, month - 1);
 }

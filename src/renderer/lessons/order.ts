@@ -3,8 +3,9 @@ import { h } from '../dom.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { punch } from '../ticket.ts';
+import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const PULL_UP = 1500;
 const ROLL_MS = 330;
@@ -19,11 +20,12 @@ export const order: Lesson = (step, pack, ui, answer) => {
   const { lang } = pack.manifest;
   const right = step.answer!;
   ui.scene.pullUp(PULL_UP);
-  ui.say(`Couple “${item.meaning}”.`, step.hint ?? 'Put the carriages in order.');
+  const words = t().order;
+  ui.say(words.couple(item.meaning), step.hint ?? words.inOrder);
 
   const loco = h('div', { class: 'car loco', 'aria-hidden': true }, h('span', { class: 'body' }));
   const bays = right.map(() => h('div', { class: 'bay' }));
-  const yard = h('div', { class: 'yard', role: 'group', 'aria-label': 'Train' }, loco, ...bays);
+  const yard = h('div', { class: 'yard', role: 'group', 'aria-label': words.train }, loco, ...bays);
   const rails = h('div', { class: 'rails', 'aria-hidden': true });
   ui.win.append(rails, yard);
 
@@ -46,7 +48,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
 
   const roll = (i: number, word: string) => {
     const body = h('span', { class: 'body' }, h('span', {}, word));
-    const car = h('button', { type: 'button', class: 'car', lang, 'aria-label': `Carriage ${i + 1}, ${word}. Uncouple` }, body, h('span', { class: 'hook' }));
+    const car = h('button', { type: 'button', class: 'car', lang, 'aria-label': words.carriage(i + 1, word) }, body, h('span', { class: 'hook' }));
     bays[i]!.append(car);
     cars[i] = car;
     // A long word is set smaller, to stay inside its carriage.
@@ -87,10 +89,10 @@ export const order: Lesson = (step, pack, ui, answer) => {
   const check = () => {
     if (sent || put.includes(null)) return;
     sent = true;
-    const words = put.map((ticket) => ticket!.dataset.w!);
+    const placed = put.map((ticket) => ticket!.dataset.w!);
     for (const each of tickets) each.setAttribute('aria-disabled', 'true');
     for (const car of cars) car!.setAttribute('aria-disabled', 'true');
-    void answer(words).then((verdict) => {
+    void answer(placed).then((verdict) => {
       const { correct, wrongAt } = verdict;
       if (correct) {
         cars.forEach((car, i) => ui.later(() => {
@@ -120,8 +122,8 @@ export const order: Lesson = (step, pack, ui, answer) => {
         }), PART_AFTER_MS);
       }
       const whole = h('span', { lang }, item.text);
-      const title = correct ? phrase(saidRight(), whole, '. Fully coupled.') : phrase('It won’t latch. It’s “', whole, '”.');
-      void ui.verdict(correct, title, correct ? (item.note ?? 'Every link holds.') : sentences(said(verdict), BACK_TOMORROW));
+      const title = correct ? phrase(saidRight(), ...words.right(whole)) : phrase(...words.wrong(whole));
+      void ui.verdict(correct, title, correct ? (item.note ?? words.everyLink) : sentences(said(verdict), t().lesson.backTomorrow));
     });
   };
 

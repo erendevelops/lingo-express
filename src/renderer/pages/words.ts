@@ -4,9 +4,8 @@ import { announce, backOn, courseText, h, svg } from '../dom.ts';
 import { calm, onFrame, set, spring } from '../motion.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 
-const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
-const COLUMNS = ['Word', 'Sounds like', 'Means', 'Memory', 'Comes back'];
 /** How long the typing has to stop before the number found is said. */
 const SAY_AFTER_MS = 600;
 /** Rows come in one after another, up to this many; the rest come with the last of them. */
@@ -15,17 +14,20 @@ const STAGGERED = 12;
 /** A station sign with nothing on it yet, beside its stretch of line. */
 const blankSign = () => h('div', { class: 'blank', 'aria-hidden': true }, h('i', { class: 'board' }), h('i', { class: 'rail' }));
 
-/** For searching: lower case, and without the accents of Latin letters. Marks of other scripts stay. */
-const bare = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
+/**
+ * For searching: lower case, and without the accents of Latin letters. Marks of other scripts stay. The
+ * dotted and the dotless i are one letter here, however they are typed.
+ */
+const bare = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/ı/g, 'i');
 
 /** Three signal lamps, always with a word beside them. */
 function lamps(strength: number): HTMLElement {
-  return h('span', { class: `sig s${strength}` }, h('i', { 'aria-hidden': true }, h('u')), STRENGTHS[strength]!);
+  return h('span', { class: `sig s${strength}` }, h('i', { 'aria-hidden': true }, h('u')), t().words.strengths[strength]!);
 }
 
 function table(words: WordRow[], lang: string): HTMLElement[] {
   const cell = (...content: (string | HTMLElement)[]) => h('span', { role: 'cell' }, ...content);
-  const head = h('div', { role: 'row', class: 'columns' }, ...COLUMNS.map((name) => h('span', { role: 'columnheader' }, name)));
+  const head = h('div', { role: 'row', class: 'columns' }, ...t().words.columns.map((name) => h('span', { role: 'columnheader' }, name)));
   const rows = words.map((word) => h('div', { role: 'row', class: 'word' },
     cell(courseText('b', word.text, lang)), cell(word.reading), cell(word.meaning), cell(lamps(word.strength)), cell(backOn(word.comesBack))));
   return [head, ...rows];
@@ -34,17 +36,17 @@ function table(words: WordRow[], lang: string): HTMLElement[] {
 export function wordsPage(s: Snapshot, context: ShellContext): Page {
   const { words, manifest } = s.line;
   const head = h('div', { class: 'head' },
-    h('div', {}, h('h1', { tabindex: -1 }, 'Words'), h('p', {}, 'Everything you’ve met on this line, and when it comes back.')));
+    h('div', {}, h('h1', { tabindex: -1 }, t().words.title), h('p', {}, t().words.intro)));
   if (words.length === 0) {
-    const on = h('button', { type: 'button', class: 'textbtn', onclick: () => context.go('today') }, 'Go to Today');
-    return { content: [head, h('div', { class: 'none' }, blankSign(), h('p', {}, 'Your words will appear here after your first ride.'), on)] };
+    const on = h('button', { type: 'button', class: 'textbtn', onclick: () => context.go('today') }, t().words.goToday);
+    return { content: [head, h('div', { class: 'none' }, blankSign(), h('p', {}, t().words.none), on)] };
   }
 
   let strength = 0;
   let due: ReturnType<typeof setTimeout> | undefined;
-  const list = h('div', { class: 'words', role: 'table', 'aria-label': 'Words' });
+  const list = h('div', { class: 'words', role: 'table', 'aria-label': t().words.title });
   const none = h('div', { class: 'none' });
-  const input = h('input', { id: 'q', type: 'text', 'aria-label': 'Find a word', placeholder: 'Find a word', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  const input = h('input', { id: 'q', type: 'text', 'aria-label': t().words.find, placeholder: t().words.find, autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
 
   /** Draws the words that pass the tab and the search, and says in a sentence how that came out. */
   const show = (): string => {
@@ -55,10 +57,9 @@ export function wordsPage(s: Snapshot, context: ShellContext): Page {
     list.hidden = found.length === 0;
     none.hidden = found.length > 0;
     list.replaceChildren(...table(found, manifest.lang));
-    if (found.length > 0) return found.length === 1 ? '1 word' : `${found.length} words`;
-    const under = strength ? ` under ${STRENGTHS[strength]}` : '';
-    const text = asked ? `No words match “${asked}”${under}.` : `No words are ${STRENGTHS[strength]!.toLowerCase()} right now.`;
-    const back = h('button', { type: 'button', class: 'textbtn' }, asked ? 'Clear Search' : 'Show All Words');
+    if (found.length > 0) return t().words.found(found.length);
+    const text = asked ? t().words.noMatch(asked, strength) : t().words.noneNow(strength);
+    const back = h('button', { type: 'button', class: 'textbtn' }, asked ? t().words.clearSearch : t().words.showAll);
     back.onclick = () => {
       if (asked) {
         input.value = '';
@@ -71,7 +72,7 @@ export function wordsPage(s: Snapshot, context: ShellContext): Page {
   };
 
   const slider = h('span', { class: 'slider', 'aria-hidden': true });
-  const tabs = STRENGTHS.map((name, i) => {
+  const tabs = t().words.strengths.map((name, i) => {
     const tab = h('button', { type: 'button', 'aria-pressed': i === 0 }, name);
     tab.onclick = () => {
       const lost = none.contains(document.activeElement);
@@ -122,7 +123,7 @@ export function wordsPage(s: Snapshot, context: ShellContext): Page {
 
   const glass = svg(['M16.5 10a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0', 'M15 15l6 6']);
   const tools = h('div', { class: 'tools' },
-    h('div', { class: 'tabs', role: 'group', 'aria-label': 'Memory strength' }, slider, ...tabs),
+    h('div', { class: 'tabs', role: 'group', 'aria-label': t().words.memory }, slider, ...tabs),
     h('label', { class: 'find' }, glass as unknown as HTMLElement, input));
   return {
     content: [head, tools, h('div', {}, list, none)],

@@ -3,6 +3,7 @@
 import { announce, button, courseText } from '../dom.ts';
 import { calm, onFrame, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
 import { deal, phrase } from './parts.ts';
 
@@ -63,9 +64,10 @@ export const trace: Lesson = (step, pack, ui, answer) => {
   const pad = document.createElement('div');
   pad.id = 'pad';
   pad.setAttribute('role', 'img');
-  pad.setAttribute('aria-label', `Fogged window for tracing ${item.reading}, ${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}`);
+  const words = t().trace;
+  pad.setAttribute('aria-label', words.window(item.reading, strokes.length));
   ui.win.append(pad);
-  ui.say(phrase('Write ', courseText('span', item.text, pack.manifest.lang), ' on the fogged window.'), `It sounds like “${item.reading}”. Watch how it’s written first.`);
+  ui.say(phrase(...words.write(courseText('span', item.text, pack.manifest.lang))), words.watchFirst(item.reading));
   const line = () => document.querySelector('#msg p')!;
   const hint = (text: string) => void (line().textContent = text);
 
@@ -81,7 +83,7 @@ export const trace: Lesson = (step, pack, ui, answer) => {
   const ask = () => {
     busy = false;
     glass.dot = strokes[n]![0]!;
-    hint(`Stroke ${n + 1} of ${strokes.length}. Start at the dot and drag.`);
+    hint(words.stroke(n + 1, strokes.length));
   };
   /** How many times the writing has been shown, so that a showing asked for meanwhile is not started again. */
   let shown = 0;
@@ -91,7 +93,7 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     busy = true;
     pointer = undefined;
     glass.dot = glass.live = null;
-    hint('Watch how it’s written.');
+    hint(words.watch);
     demo = { stroke: n, part: 0, wait: 0.15 };
   };
 
@@ -102,14 +104,14 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     }, ms);
   }
 
-  const again = button('Show Me Again', { onclick: () => void (!demo && !drying && watch()) });
-  const skip = button('Skip Tracing', {
+  const again = button(words.again, { onclick: () => void (!demo && !drying && watch()) });
+  const skip = button(words.skip, {
     onclick: () => {
       if (over) return;
       finish();
       glass.done = [...strokes];
-      hint('Skipped. Nothing is marked against you.');
-      announce('Skipped. Nothing is marked against you.');
+      hint(words.skipped);
+      announce(words.skipped);
       void answer('');
     },
   });
@@ -130,11 +132,7 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     misses++;
     glass.dot = strokes[n]![0]!;
     const backwards = fair && apart([...fair].reverse(), strokes[n]!) < 11;
-    const text = backwards
-      ? 'Right shape, other direction. Start at the dot.'
-      : short
-        ? 'A little longer. Keep dragging to the end of the stroke.'
-        : 'Not quite. Follow the faint stroke from the dot.';
+    const text = backwards ? words.backwards : short ? words.longer : words.notQuite;
     hint(text);
     announce(text);
     if (misses < 2) return;
@@ -203,9 +201,8 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     finish();
     for (const each of [again, skip]) spring(each, { o: 0, y: 20 }, 200, 22);
     void answer('written').then(() => ui.later(() => {
-      const count = `${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}, in the right order.`;
-      const title = phrase('That’s ', courseText('span', item.text, pack.manifest.lang), `, “${item.reading}”.`);
-      void ui.verdict(true, title, item.note ?? count);
+      const title = phrase(...words.thatIs(courseText('span', item.text, pack.manifest.lang), item.reading));
+      void ui.verdict(true, title, item.note ?? words.inOrder(strokes.length));
     }, VERDICT_AFTER_MS));
   }
 

@@ -3,8 +3,9 @@ import { courseText, h } from '../dom.ts';
 import { calm, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { punch } from '../ticket.ts';
+import { capital, t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, capital, deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 700;
 /** Time to see the last flap settle before the board is judged. */
@@ -66,12 +67,13 @@ export const build: Lesson = (step, pack, ui, answer) => {
   const { lang } = pack.manifest;
   const right = step.answer!;
   ui.scene.cruise(CRUISE);
-  ui.say(`Put “${item.meaning}” on the board.`, `It sounds like “${item.reading}”.`);
+  const words = t().build;
+  ui.say(words.put(item.meaning), words.soundsLike(item.reading));
 
   const buttons = right.map(() => h('button', { type: 'button', class: 'flap', lang }));
   const flaps = buttons.map((el) => flap(el, step.tiles!, ui.later));
   const row = h('div', { class: 'flaps' }, ...buttons);
-  const board = h('div', { class: 'flapboard', role: 'group', 'aria-label': 'Board' }, row, h('p', {}, h('span', {}, item.meaning), h('span', {}, item.reading)));
+  const board = h('div', { class: 'flapboard', role: 'group', 'aria-label': words.board }, row, h('p', {}, h('span', {}, item.meaning), h('span', {}, item.reading)));
   ui.win.append(board);
 
   /** The ticket on each flap. */
@@ -83,7 +85,7 @@ export const build: Lesson = (step, pack, ui, answer) => {
     word[i] = ticket;
     const text = ticket?.dataset.k ?? '';
     flaps[i]!.to(text);
-    buttons[i]!.setAttribute('aria-label', `Space ${i + 1}, ${text || 'empty'}`);
+    buttons[i]!.setAttribute('aria-label', text ? words.space(i + 1, text) : words.emptySpace(i + 1));
   };
   const free = (ticket: HTMLElement) => {
     ticket.classList.remove('used');
@@ -109,15 +111,15 @@ export const build: Lesson = (step, pack, ui, answer) => {
           board.classList.remove('no');
           right.forEach((tile, i) => {
             flaps[i]!.to(tile);
-            buttons[i]!.setAttribute('aria-label', `Space ${i + 1}, ${tile}`);
+            buttons[i]!.setAttribute('aria-label', words.space(i + 1, tile));
           });
         }, SHOW_RIGHT_AFTER_MS);
       }
       const spelled = courseText('span', right.join(''), lang);
       const title = correct
-        ? phrase(saidRight(), spelled, `. ${capital(item.meaning)}.`)
-        : phrase(`Not quite. “${item.meaning}” is `, spelled, '.');
-      const text = correct ? (item.note ?? 'Every flap is in its place.') : sentences(`You set ${set.join('')}.`, said(verdict), BACK_TOMORROW);
+        ? phrase(saidRight(), ...words.right(spelled, capital(item.meaning)))
+        : phrase(...words.wrong(spelled, item.meaning));
+      const text = correct ? (item.note ?? words.everyFlap) : sentences(words.youSet(set.join('')), said(verdict), t().lesson.backTomorrow);
       void ui.verdict(correct, title, text);
     });
   };
@@ -144,7 +146,7 @@ export const build: Lesson = (step, pack, ui, answer) => {
     return ticket;
   });
   buttons.forEach((el, i) => {
-    el.setAttribute('aria-label', `Space ${i + 1}, empty`);
+    el.setAttribute('aria-label', words.emptySpace(i + 1));
     el.onclick = () => {
       const ticket = word[i];
       if (sent || !ticket) return;

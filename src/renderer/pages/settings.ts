@@ -2,10 +2,11 @@
 import type { Credit } from '../../../tools/credits.ts';
 import type { Settings, Snapshot } from '../../shared/types.ts';
 import { app, notKept } from '../bridge.ts';
-import { lever, toggle, type Control } from '../controls.ts';
+import { languageChoice, lever, toggle, type Control } from '../controls.ts';
 import { announce, h } from '../dom.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { setMuted, snd } from '../sound.ts';
+import { LANGUAGE_CHOICE, t } from '../text/index.ts';
 
 /** Put in by the build. */
 declare const PACK_CREDITS: Credit[];
@@ -29,12 +30,14 @@ function sources(markdown: string): HTMLElement[] {
   });
 }
 
-function credit({ name, license, sources: from, text }: Credit): HTMLElement {
+/** The sources and the licence stay as they were written, which is in English. */
+function credit({ license, sources: from, text }: Credit, name: string): HTMLElement {
+  const words = t().settings;
   const sheets = [
-    { label: 'Sources', content: from === null ? [h('p', {}, 'This course pack came without a list of sources.')] : sources(from) },
-    { label: 'Licence', content: [h('p', { class: text === null ? undefined : 'quoted' }, text ?? 'This course pack came without a licence text.')] },
-  ].map(({ label, content }) => {
-    const paper = h('div', { class: 'paper', role: 'region', 'aria-label': `${label}, ${name}`, tabindex: 0 }, ...content);
+    { label: words.sources, named: words.sourcesOf(name), content: from === null ? [h('p', {}, words.noSources)] : [h('div', { lang: 'en' }, ...sources(from))] },
+    { label: words.licence, named: words.licenceOf(name), content: [text === null ? h('p', {}, words.noLicence) : h('p', { class: 'quoted', lang: 'en' }, text)] },
+  ].map(({ label, named, content }) => {
+    const paper = h('div', { class: 'paper', role: 'region', 'aria-label': named, tabindex: 0 }, ...content);
     paper.hidden = true;
     const button = h('button', { type: 'button', class: 'textbtn', 'aria-expanded': false }, label);
     return { button, paper };
@@ -50,7 +53,7 @@ function credit({ name, license, sources: from, text }: Credit): HTMLElement {
       if (open) sheet.paper.scrollIntoView({ block: 'nearest' });
     };
   }
-  const title = h('div', {}, h('h3', {}, name), h('p', {}, license));
+  const title = h('div', {}, h('h3', {}, name), h('p', { lang: 'en' }, license));
   const asks = h('div', { class: 'asks' }, ...sheets.map((sheet) => sheet.button));
   return h('div', { class: 'credit' }, h('div', { class: 'named' }, title, asks), ...sheets.map((sheet) => sheet.paper));
 }
@@ -61,6 +64,7 @@ function row(name: string, does: string, control: HTMLElement, trouble?: HTMLEle
 }
 
 export function settingsPage(s: Snapshot, context: ShellContext): Page {
+  const words = t().settings;
   /** A row whose control saves what it is set to, and goes back to what is saved when that fails. */
   const saving = <K extends keyof Settings>(
     key: K, name: string, does: string, make: (value: Settings[K], change: (value: Settings[K]) => void) => Control<Settings[K]>,
@@ -101,16 +105,16 @@ export function settingsPage(s: Snapshot, context: ShellContext): Page {
   };
 
   const { skipsLeft } = s;
-  const head = h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: -1 }, 'Settings'), h('p', {}, 'These are closed while your PC is locked.')));
+  const head = h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: -1 }, words.title), h('p', {}, words.closedWhileLocked)));
   const options = h('div', { class: 'options' },
-    saving('minutes', 'Ride length', 'The train always arrives on time, even mid-lesson.',
-      (value, change) => lever(value, () => {}, change)),
-    saving('startWithWindows', 'Start with Windows',
-      'Starts ForceLanguage when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
-      (value, change) => toggle('Start with Windows', value, change)),
-    saving('sounds', 'Sounds', 'Chimes, punches and the rails.', (value, change) => toggle('Sounds', value, change)),
-    row('Skips', 'Two full skips a week, back every Monday.', h('span', { class: 'value' }, `${skipsLeft} left this week`)),
+    saving('ui', LANGUAGE_CHOICE, words.language, (_, change) => languageChoice(change)),
+    saving('minutes', words.rideLength, words.rideLengthDoes, (value, change) => lever(value, () => {}, change)),
+    saving('startWithWindows', words.startWithWindows, words.startWithWindowsDoes, (value, change) => toggle(words.startWithWindows, value, change)),
+    saving('sounds', words.sounds, words.soundsDoes, (value, change) => toggle(words.sounds, value, change)),
+    row(words.skips, words.skipsDoes, h('span', { class: 'value' }, words.leftThisWeek(skipsLeft))),
   );
-  const credits = h('section', { class: 'credits' }, h('h2', {}, 'Sources and Licences'), ...PACK_CREDITS.map(credit));
+  // Each course is called what the line menu calls it.
+  const called = (each: Credit) => s.lines.find((line) => line.id === each.id)?.name ?? each.name;
+  const credits = h('section', { class: 'credits' }, h('h2', {}, words.credits), ...PACK_CREDITS.map((each) => credit(each, called(each))));
   return { content: [head, options, credits] };
 }

@@ -3,23 +3,25 @@ import type { Pack, RideStep, Verdict } from '../../shared/types.ts';
 import { courseText } from '../dom.ts';
 import { kick, spring } from '../motion.ts';
 import { choiceTickets, dropTicket, punch } from '../ticket.ts';
+import { capital, t } from '../text/index.ts';
 import type { Lesson, LessonUi } from './lesson.ts';
-import { BACK_TOMORROW, capital, deal, phrase, pullIn, sentences } from './parts.ts';
+import { deal, phrase, pullIn, sentences } from './parts.ts';
 
 /** Meanings longer than this are set smaller on their tickets. */
 const LONG_OPTION = 14;
 const HOP_MS = 420;
 
-export const QUESTIONS = {
-  reading: ['Which station is this?', 'Pick the ticket with the matching sound.'],
-  meaning: ['What does this sign say?', 'Pick the ticket with the matching meaning.'],
-} as const;
+/** The heading of a question of this kind, and what to do about it. */
+export function question(field: 'reading' | 'meaning'): [string, string] {
+  const words = t().choice;
+  return field === 'reading' ? [words.whichStation, words.pickSound] : [words.signSays, words.pickMeaning];
+}
 
 export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string) => Promise<Verdict>) {
   const item = pack.items[step.item]!;
   const { lang } = pack.manifest;
   pullIn(ui.win, ui.scene, pack, step.item);
-  ui.say(QUESTIONS[field][0], QUESTIONS[field][1]);
+  ui.say(...question(field));
   let picked = false;
   const tickets = choiceTickets(step.options ?? [], (option, ticket) => {
     if (picked) return;
@@ -34,10 +36,11 @@ export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack,
         dropTicket(ticket, ui.later);
         if (right) ui.later(() => kick(right, 'y', -300, 300, 13), HOP_MS);
       }
-      const start = correct ? (field === 'reading' ? 'Correct. This is ' : 'Correct. ') : 'Not this stop. ';
-      const title = phrase(start, courseText('span', item.text, lang), field === 'reading' && correct ? `, “${item[field]}”.` : ` is “${item[field]}”.`);
-      const known = field === 'reading' ? `${capital(item.meaning)}.` : `Reading: “${item.reading}”.`;
-      void ui.verdict(correct, title, correct ? (item.note ?? known) : sentences(reason ?? item.note, BACK_TOMORROW));
+      const words = t().choice;
+      const said = !correct ? words.wrong : field === 'reading' ? words.rightSound : words.rightMeaning;
+      const title = phrase(...said(courseText('span', item.text, lang), item[field]));
+      const known = field === 'reading' ? words.meaningAlone(capital(item.meaning)) : t().common.reading(item.reading);
+      void ui.verdict(correct, title, correct ? (item.note ?? known) : sentences(reason ?? item.note, t().lesson.backTomorrow));
     });
   });
   for (const ticket of tickets) if (ticket.textContent!.length > LONG_OPTION) ticket.classList.add('long');

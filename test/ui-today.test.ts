@@ -28,9 +28,9 @@ describe('the welcome', () => {
     assert.match(await app.js<string>(`getComputedStyle(document.querySelectorAll('.course')[1]).backgroundImage + getComputedStyle(document.querySelectorAll('.course')[1]).backgroundColor`), /rgb\(228, 238, 245\)/);
     // The arrows move between the lines.
     await app.key('ArrowDown');
-    await app.wait(`document.querySelector('[role=radio][aria-checked=true]').textContent.includes('Spanish Line')`);
+    await app.wait(`document.querySelector('.course[aria-checked=true]').textContent.includes('Spanish Line')`);
     await app.key('ArrowUp');
-    await app.wait(`document.querySelector('[role=radio][aria-checked=true]').textContent.includes('Japanese Line')`);
+    await app.wait(`document.querySelector('.course[aria-checked=true]').textContent.includes('Japanese Line')`);
     await choose(app, /^Continue$/);
 
     await heading(app, 'How Long Is a Ride?');

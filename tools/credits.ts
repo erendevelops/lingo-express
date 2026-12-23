@@ -3,7 +3,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export interface Credit { name: string; license: string; sources: string | null; text: string | null }
+export interface Credit { id?: string; name: string; license: string; sources: string | null; text: string | null }
 
 const read = (file: string) => readFile(file, 'utf8').then((text) => text.replaceAll('\r\n', '\n').trim() || null, () => null);
 
@@ -12,7 +12,7 @@ export async function packCredits(packs: string): Promise<Credit[]> {
   return Promise.all(folders.sort().map(async (folder) => {
     const file = (name: string) => join(packs, folder, name);
     // A byte order mark is dropped, as readPack does.
-    const manifest = JSON.parse((await readFile(file('pack.json'), 'utf8')).replace(/^\uFEFF/, '')) as { lineName: string; license: string };
-    return { name: manifest.lineName, license: manifest.license, sources: await read(file('SOURCES.md')), text: await read(file('LICENSE')) };
+    const manifest = JSON.parse((await readFile(file('pack.json'), 'utf8')).replace(/^\uFEFF/, '')) as { id?: string; lineName: string; license: string };
+    return { ...(manifest.id && { id: manifest.id }), name: manifest.lineName, license: manifest.license, sources: await read(file('SOURCES.md')), text: await read(file('LICENSE')) };
   }));
 }

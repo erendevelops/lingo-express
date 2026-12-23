@@ -10,6 +10,7 @@ import { todayPage } from './pages/today.ts';
 import { wordsPage } from './pages/words.ts';
 import type { Scene } from './scene.ts';
 import { isMuted, setMuted, snd } from './sound.ts';
+import { locale, t } from './text/index.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
 export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
@@ -31,11 +32,11 @@ export interface Page { content: HTMLElement[]; mounted?(): void }
 
 /** The distance between two stops of the sidebar. */
 const STOP_HEIGHT = 62;
-const PAGES: [PageId, string, (s: Snapshot, context: ShellContext) => Page][] = [
-  ['today', 'Today', todayPage],
-  ['map', 'Line Map', mapPage],
-  ['words', 'Words', wordsPage],
-  ['settings', 'Settings', settingsPage],
+const PAGES: [PageId, (s: Snapshot, context: ShellContext) => Page][] = [
+  ['today', todayPage],
+  ['map', mapPage],
+  ['words', wordsPage],
+  ['settings', settingsPage],
 ];
 
 let context: ShellContext;
@@ -110,7 +111,7 @@ function openMenu(s: Snapshot, box: HTMLElement, button: HTMLElement) {
     const chosen = line.id === s.line.manifest.id;
     const swatch = h('i');
     swatch.style.background = line.colour;
-    const name = h('span', {}, line.name, h('small', {}, `Ride ${line.rides + 1}`));
+    const name = h('span', {}, line.name, h('small', {}, t().shell.ride(line.rides + 1)));
     const tick = chosen ? svg(['M4 12.5l5 5L20 7'], { name: 'tick', width: 3.4 }) : null;
     const item = h('button', { type: 'button', role: 'menuitemradio', 'aria-checked': chosen }, swatch, name, tick);
     item.onclick = () => void chooseLine(line.id);
@@ -164,7 +165,7 @@ function turn(s: Snapshot, page: PageId, from?: PageId, still = false) {
   drive(at);
   const main = part('.page');
   main.classList.remove('welcome');
-  const { content, mounted } = PAGES[at]![2](s, context);
+  const { content, mounted } = PAGES[at]![1](s, context);
   main.replaceChildren(...content);
   main.scrollTop = 0;
   mounted?.();
@@ -185,11 +186,22 @@ export function openPage(page: PageId): void {
 /** Today and Settings show the settings. Either is drawn again in place, the focus and scroll kept. */
 export function redrawPage(): void {
   if (part('#dash').classList.contains('ride') || (current !== 'today' && current !== 'settings')) return;
+  inPlace(part('.page'), () => turn(latest, current, undefined, true));
+}
+
+/** Draws the sidebar and the page again in the language now chosen, the focus and scroll kept. */
+export function relabel(): void {
+  if (part('#dash').classList.contains('ride')) return;
+  inPlace(part('#dash'), () => showPages(latest, undefined, true));
+}
+
+/** Draws again, with the focus on the same control within `scope` and the page where it was scrolled to. */
+function inPlace(scope: HTMLElement, draw: () => void) {
   const main = part('.page');
-  const focusable = () => [...main.querySelectorAll<HTMLElement>('h1, button, [tabindex]')];
+  const focusable = () => [...scope.querySelectorAll<HTMLElement>('h1, button, [tabindex]')];
   const at = focusable().indexOf(document.activeElement as HTMLElement);
   const top = main.scrollTop;
-  turn(latest, current, undefined, true);
+  draw();
   main.scrollTop = top;
   if (at >= 0) focusable()[at]?.focus({ preventScroll: true });
 }
@@ -200,10 +212,10 @@ function focusPage() {
   (main.querySelector<HTMLElement>('.go button') ?? main.querySelector<HTMLElement>('h1'))?.focus({ preventScroll: true });
 }
 
-function stopButton(s: Snapshot, id: PageId, label: string): HTMLElement {
+function stopButton(s: Snapshot, id: PageId): HTMLElement {
   const shut = id === 'settings' && s.locked;
-  const note = shut ? h('span', { class: 'sr' }, ', open after your ride') : null;
-  const button = h('button', { type: 'button', 'data-page': id, 'aria-disabled': shut ? true : undefined }, label, note);
+  const note = shut ? h('span', { class: 'sr' }, t().shell.openAfterRide) : null;
+  const button = h('button', { type: 'button', 'data-page': id, 'aria-disabled': shut ? true : undefined }, t().shell.pages[id], note);
   button.onclick = () => {
     if (shut) {
       kick(button, 'x', 260, 700, 16);
@@ -233,16 +245,17 @@ async function close() {
   await context.refresh();
 }
 
-export function showPages(s: Snapshot, page?: PageId): void {
+/** With `still`, the page is put there without arriving, and nothing takes the focus. */
+export function showPages(s: Snapshot, page?: PageId, still = false): void {
   riding(false);
   let wanted = page ?? current;
   if (s.locked && wanted === 'settings') wanted = 'today';
   // Until the ride just ridden has opened the PC, its line stays.
   const opening = s.phase === 'arrived' && s.result!.opensPc;
-  const leave = s.locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), 'Close');
-  sidebar('Main', linePick(s, !s.locked && !opening), PAGES.map(([id, label]) => stopButton(s, id, label)), [leave]);
-  turn(s, wanted);
-  focusPage();
+  const leave = s.locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), t().shell.close);
+  sidebar(t().shell.main, linePick(s, !s.locked && !opening), PAGES.map(([id]) => stopButton(s, id)), [leave]);
+  turn(s, wanted, undefined, still);
+  if (!still) focusPage();
 }
 
 // Steps: a ride's, and the welcome's
@@ -265,7 +278,7 @@ function steps(labels: (string | HTMLElement)[]) {
 export function showSteps(s: Snapshot, labels: string[], place: number): void {
   riding(false);
   const line = steps(labels);
-  sidebar('Setting up', linePick(s, false), line.stops, []);
+  sidebar(t().shell.settingUp, linePick(s, false), line.stops, []);
   part('.stops').style.setProperty('--n', String(labels.length));
   line.at(place);
 }
@@ -278,7 +291,7 @@ function fitRide() {
 const SPEAKER = 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
 
 function muteButton(): HTMLElement {
-  const button = h('button', { type: 'button', class: 'icon', 'data-press': true, 'aria-label': 'Mute sounds' });
+  const button = h('button', { type: 'button', class: 'icon', 'data-press': true, 'aria-label': t().shell.muteSounds });
   const paint = () => {
     const waves = isMuted() ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11';
     button.replaceChildren(svg([SPEAKER, waves], { width: 2.4 }));
@@ -309,10 +322,10 @@ export function showRide(destination: string, locked: boolean): RideSidebar {
   let shown = '';
   const time = h('b');
   const eta = h('span');
-  const timer = h('div', { role: 'timer', 'aria-label': 'Time left' }, time, eta);
-  const end = locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => context.endRide() }, EXIT(), 'End Ride');
+  const timer = h('div', { role: 'timer', 'aria-label': t().shell.timeLeft }, time, eta);
+  const end = locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => context.endRide() }, EXIT(), t().shell.endRide);
   markY = 0;
-  sidebar('Today’s ride', linePick(latest, false), line.stops, [h('div', { class: 'clock' }, timer, muteButton()), end]);
+  sidebar(t().shell.todaysRide, linePick(latest, false), line.stops, [h('div', { class: 'clock' }, timer, muteButton()), end]);
   part('.stops').style.setProperty('--n', '1');
   return {
     at(groups, place) {
@@ -334,9 +347,9 @@ export function showRide(destination: string, locked: boolean): RideSidebar {
     time(secondsLeft, held) {
       const seconds = Math.max(0, Math.ceil(secondsLeft));
       time.textContent = clockTime(seconds);
-      const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      eta.textContent = held ? 'Waiting for you' : `${locked ? 'PC opens' : 'Arrives'} ${arrival}`;
+      const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+      eta.textContent = held ? t().shell.waiting : t().shell[locked ? 'pcOpens' : 'arrives'](arrival);
     },
-    arriving: () => void (eta.textContent = 'Arriving'),
+    arriving: () => void (eta.textContent = t().shell.arriving),
   };
 }

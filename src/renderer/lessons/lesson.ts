@@ -6,10 +6,11 @@ import { announce, button, courseText } from '../dom.ts';
 import { enterRide } from '../pages/ride.ts';
 import type { Scene } from '../scene.ts';
 import { snd } from '../sound.ts';
+import { capital, t } from '../text/index.ts';
 import { build } from './build.ts';
 import { meaning } from './meaning.ts';
 import { order } from './order.ts';
-import { capital, message, part, phrase, pullIn, sentences, spoken } from './parts.ts';
+import { message, part, phrase, pullIn, sentences, spoken } from './parts.ts';
 import { read } from './read.ts';
 import { recognise } from './recognise.ts';
 import { trace } from './trace.ts';
@@ -25,7 +26,6 @@ export interface LessonUi {
 export type Lesson = (step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string | string[]) => Promise<Verdict>) => { destroy(): void };
 
 const LESSONS: Record<StepType, Lesson> = { recognise, meaning, trace, build, read, order };
-const GROUP_NAMES: Record<RideStep['group'], string> = { review: 'Review', recognise: 'Recognise', trace: 'Write', build: 'Build', read: 'Read', meaning: 'Meaning', order: 'Word Order' };
 
 /** How long a new question or verdict takes no input, so that a double press counts once. */
 const GUARD_MS = 250;
@@ -127,7 +127,7 @@ export async function runRide(): Promise<Snapshot> {
         const now = await app.snapshot().catch(() => undefined);
         if (over) return undefined;
         if (now && now.phase !== 'riding') return void host.refresh(now);
-        await Promise.race([failure('The ride didn’t go on.', sentence), stopped]);
+        await Promise.race([failure(t().lesson.rideStuck, sentence), stopped]);
         if (over) return undefined;
       }
     }
@@ -135,7 +135,7 @@ export async function runRide(): Promise<Snapshot> {
 
   function failure(title: string, text: string): Promise<void> {
     return new Promise((resolve) => {
-      const again = button('Try Again', { main: true, glyph: 'forward', onclick: () => resolve() });
+      const again = button(t().lesson.tryAgain, { main: true, glyph: 'forward', onclick: () => resolve() });
       again.id = 'next';
       message(title, text, { lang, button: again });
       setState('failed');
@@ -171,7 +171,7 @@ export async function runRide(): Promise<Snapshot> {
         timers.add(timer);
       };
       const onward = () => {
-        const next = button('Continue', { main: true, glyph: 'forward', onclick: finish });
+        const next = button(t().common.continue, { main: true, glyph: 'forward', onclick: finish });
         next.id = 'next';
         return next;
       };
@@ -229,7 +229,7 @@ export async function runRide(): Promise<Snapshot> {
               const now = await app.snapshot().catch(() => undefined);
               if (gone) return;
               if (now && now.phase !== 'riding') return host.refresh(now);
-              await failure('Your answer didn’t get through.', sentence);
+              await failure(t().lesson.answerStuck, sentence);
               if (gone) return;
               setState('judging');
               void send();
@@ -245,9 +245,9 @@ export async function runRide(): Promise<Snapshot> {
         const { text, reading, meaning: means, kind, note } = pack.items[item]!;
         pullIn(win, host.scene, pack, item);
         host.scene.revealReading();
-        const title = phrase('Meet ', courseText('span', text, lang), '.');
+        const title = phrase(...t().lesson.meet(courseText('span', text, lang)));
         const next = onward();
-        ui.say(title, sentences(`Reading: “${reading}”.`, kind === 'character' ? undefined : `It means ${means}.`, note && capital(note)));
+        ui.say(title, sentences(t().common.reading(reading), kind === 'character' ? undefined : t().lesson.itMeans(means), note && capital(note)));
         tiles.append(next);
         setState('intro');
         next.focus({ preventScroll: true });
@@ -274,7 +274,7 @@ export async function runRide(): Promise<Snapshot> {
       if (i === 0 || steps[i]!.group !== steps[i - 1]!.group) run++;
       if (i < at) continue;
       const step = steps[i]!;
-      ride.at(groups.map((group) => GROUP_NAMES[group]), run);
+      ride.at(groups.map((group) => t().lesson.groups[group]), run);
       for (const item of step.introduce) {
         await Promise.race([show(step, item, true), stopped]);
         if (over) return app.snapshot();

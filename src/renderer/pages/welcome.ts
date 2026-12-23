@@ -2,19 +2,19 @@
 // whether to start with Windows. Nothing here locks.
 import type { Pack, RideStep, Snapshot } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
-import { lever, toggle } from '../controls.ts';
+import { languageChoice, lever, toggle } from '../controls.ts';
 import { announce, button, courseText, h } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
-import { signLabel } from '../lessons/parts.ts';
-import { QUESTIONS } from '../lessons/recognise.ts';
+import { question as questionFor } from '../lessons/recognise.ts';
 import type { Scene } from '../scene.ts';
 import { showSteps } from '../shell.ts';
 import { snd } from '../sound.ts';
+import { LANGUAGE_CHOICE, setUi, t } from '../text/index.ts';
+import type { Ui } from '../../shared/types.ts';
 import { choiceTickets } from '../ticket.ts';
 import { holes, stationAt } from './today.ts';
 
 type Step = 'line' | 'length' | 'check' | 'rules' | 'start';
-const LABELS: Record<Step, string> = { line: 'Line', length: 'Ride Length', check: 'What You Know', rules: 'Skips', start: 'Start' };
 
 export interface WelcomeContext {
   scene: Scene;
@@ -31,9 +31,10 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   /** The line whose check is to count, and how far it got. */
   let checked: { line: string; knownStops: number } | undefined;
 
-  const VIEW = 'The view from the train';
-  const canvas = h('canvas', { role: 'img', 'aria-label': VIEW }) as HTMLCanvasElement;
-  const signed = (text: string) => canvas.setAttribute('aria-label', signLabel(text));
+  const canvas = h('canvas', { role: 'img' }) as HTMLCanvasElement;
+  const signed = (text: string) => canvas.setAttribute('aria-label', t().lesson.sign(text));
+  /** How many choices of line or language have been asked for. Only the last has a say. */
+  let asked = 0;
   const hero = h('div', { class: 'hero' }, canvas);
   const page = () => document.querySelector<HTMLElement>('.page')!;
 
@@ -41,21 +42,22 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   /** A line not ridden before can be placed. */
   const isNew = () => chosen().rides === 0 && s.line.words.length === 0;
   const steps = (): Step[] => (isNew() ? ['line', 'length', 'check', 'rules', 'start'] : ['line', 'length', 'rules', 'start']);
-  const sidebar = (step: Step) => showSteps(s, steps().map((each) => LABELS[each]), steps().indexOf(step));
+  const sidebar = (step: Step) => showSteps(s, steps().map((each) => t().welcome.steps[each]), steps().indexOf(step));
   const after = (step: Step) => steps()[steps().indexOf(step) + 1]!;
   const before = (step: Step) => steps()[steps().indexOf(step) - 1]!;
 
-  const next = (step: Step, label = 'Continue') => button(label, { main: true, glyph: 'forward', onclick: () => go(after(step)) });
-  const back = (step: Step) => button('Back', { onclick: () => go(before(step)) });
+  const next = (step: Step) => button(t().common.continue, { main: true, glyph: 'forward', onclick: () => go(after(step)) });
+  const back = (step: Step) => button(t().common.back, { onclick: () => go(before(step)) });
   const actions = (...buttons: HTMLElement[]) => h('div', { class: 'row' }, ...buttons);
 
-  /** Puts a step on the page and gives focus to its first control. */
-  function show(step: Step, title: string, text: string, body: HTMLElement[], focus?: string) {
+  /** Puts a step on the page and gives focus to its first control. With `still`, nothing flies in. */
+  function show(step: Step, title: string, text: string, body: HTMLElement[], focus?: string, still = false) {
     sidebar(step);
     const heading = h('h1', { tabindex: -1 }, title);
     const head = h('div', { class: 'head' }, h('div', {}, heading, h('p', {}, text)));
-    canvas.setAttribute('aria-label', VIEW);
+    canvas.setAttribute('aria-label', t().welcome.view);
     const rest = body.map((el, i) => {
+      if (still) return el;
       set(el, { y: 30, o: 0 });
       setTimeout(() => spring(el, { y: 0, o: 1 }, 260, 25), calm.matches ? 0 : 40 + i * 45);
       return el;
@@ -74,12 +76,12 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
     ({ line, length, check, rules, start })[step]();
   }
 
-  function line() {
-    let asked = 0;
+  function line(focus = '.course[aria-checked=true]', still = false) {
+    const words = t().welcome;
     const cards = s.lines.map((each) => {
       const glyph = courseText('span', each.glyph, each.lang, { class: 'big' });
       glyph.style.setProperty('--own', each.colour);
-      const name = h('span', {}, h('strong', {}, each.name), h('small', {}, `${each.stops} ${each.stops === 1 ? 'stop' : 'stops'} ready`), h('span', { class: 'on' }, 'Chosen'));
+      const name = h('span', {}, h('strong', {}, each.name), h('small', {}, words.stopsReady(each.stops)), h('span', { class: 'on' }, words.chosen));
       const card = h('button', { type: 'button', class: 'tk course', role: 'radio', 'data-press': true }, glyph, name);
       card.style.setProperty('--paper', each.paper);
       card.style.setProperty('--hatch', each.hatch);
@@ -92,22 +94,35 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
         card.setAttribute('aria-checked', String(on));
         card.tabIndex = on ? 0 : -1;
       });
-    async function select(id: string) {
+    /**
+     * Takes in the answer to a choice. A change of language draws the step again, from the new snapshot,
+     * so that nothing of the course stays in the old one. The step may have been left meanwhile.
+     */
+    async function take(choose: () => Promise<Snapshot>, chosenLine: boolean) {
       const turnNumber = ++asked;
       let snapshot: Snapshot;
       try {
-        snapshot = await app.setLine(id);
+        snapshot = await choose();
       } catch (error) {
-        return void console.warn(error);
+        console.warn(error);
+        return tongue.show(s.settings.ui);
       }
       if (turnNumber !== asked) return;
       s = snapshot;
       context.theme(s);
+      const here = group.isConnected;
+      const spoke = setUi(s.settings.ui);
+      if (!here) return;
+      if (spoke) return line(tongue.contains(document.activeElement) ? '[data-ui][aria-checked=true]' : undefined, true);
       mark();
       sidebar('line');
-      scene.jolt(0.5);
+      if (chosenLine) scene.jolt(0.5);
     }
-    const group = h('div', { class: 'courses', role: 'radiogroup', 'aria-label': 'Line' }, ...cards);
+    const select = (id: string) => take(() => app.setLine(id), true);
+    const speak = (ui: Ui) => void take(() => app.setSettings({ ui }), false);
+    const tongue = languageChoice(speak);
+    const choice = h('div', { class: 'tongue' }, h('span', { 'aria-hidden': true }, LANGUAGE_CHOICE), tongue);
+    const group = h('div', { class: 'courses', role: 'radiogroup', 'aria-label': words.lines }, ...cards);
     group.onkeydown = (event) => {
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
       if (!step) return;
@@ -117,30 +132,30 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       void select(s.lines[at]!.id);
     };
     mark();
-    show('line', 'Choose Your Line', 'Each language is its own line. You can change later, and each keeps its own progress.',
-      [group, actions(next('line'))], '[role=radio][aria-checked=true]');
+    show('line', words.lineTitle, words.lineText, [choice, group, actions(next('line'))], focus, still);
   }
 
   function length() {
     const control = lever(minutes, (value) => void (minutes = value));
-    show('length', 'How Long Is a Ride?', 'Minutes of practice each day. The train always arrives on time, even mid-lesson.',
+    show('length', t().welcome.lengthTitle, t().welcome.lengthText,
       [h('div', { class: 'levered' }, control), actions(back('length'), next('length'))], '[role=slider]');
   }
 
   function check() {
     if (checked?.line === s.line.manifest.id) return result(checked.knownStops);
-    const skip = button('Start From the Beginning', {
+    const words = t().welcome;
+    const skip = button(words.fromStart, {
       onclick: () => {
         checked = undefined;
         go(after('check'));
       },
     });
-    const test = button('Check What I Know', { main: true, glyph: 'check', onclick: () => void begin() });
-    show('check', 'Do you know some already?', `A short check finds your place on the ${s.line.manifest.lineName}. It stops at your first miss.`,
+    const test = button(words.checkNow, { main: true, glyph: 'check', onclick: () => void begin() });
+    show('check', words.checkTitle, words.checkText(s.line.manifest.lineName),
       [actions(test, skip, back('check'))], '.btn.main');
   }
 
-  const stopped = (error: unknown) => show('check', 'The check stopped', plain(error), [actions(back('check'), next('check'))], '.btn.main');
+  const stopped = (error: unknown) => show('check', t().welcome.checkStopped, plain(error), [actions(back('check'), next('check'))], '.btn.main');
 
   async function begin() {
     const lineId = s.line.manifest.id;
@@ -168,11 +183,11 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       }
     };
     const tickets = choiceTickets(step.options ?? [], (option) => void answer(option));
-    const [title, sentence] = QUESTIONS[step.type === 'recognise' ? 'reading' : 'meaning'];
+    const [title, sentence] = questionFor(step.type === 'recognise' ? 'reading' : 'meaning');
     show('check', title, sentence,
       [
         h('div', { class: 'tickets' }, ...tickets),
-        actions(button('I Don’t Know This', { onclick: () => void answer(null) }), button('Start From the Beginning', {
+        actions(button(t().welcome.dontKnow, { onclick: () => void answer(null) }), button(t().welcome.fromStart, {
           onclick: () => {
             checked = undefined;
             go(after('check'));
@@ -191,10 +206,8 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   function result(knownStops: number) {
     const { stops } = s.line;
     const at = Math.min(knownStops, stops.length - 1);
-    const text = knownStops
-      ? `You know ${knownStops} ${knownStops === 1 ? 'stop' : 'stops'} already. You’ll start at ${stops[at]!.name}.`
-      : 'You’ll start at the beginning of the line.';
-    show('check', 'Your Place Is Marked', text, [actions(back('check'), next('check'))], '.btn.main');
+    const text = knownStops ? t().welcome.placeKnown(knownStops, stops[at]!.name) : t().welcome.placeStart;
+    show('check', t().welcome.placeTitle, text, [actions(back('check'), next('check'))], '.btn.main');
     signed(stops[at]!.name);
     scene.stopAt(stationAt(s.line, at));
   }
@@ -202,21 +215,23 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
   function rules() {
     const rule = (title: string, text: string, end?: HTMLElement) =>
       h('li', {}, h('div', {}, h('strong', {}, title), h('p', {}, text)), end ?? null);
+    const words = t().welcome;
     const card = h('div', { class: 'tk rules' },
       h('ul', {},
-        rule('Each morning', 'Your PC stays on this screen until your ride is done.'),
-        rule('Two skips a week', 'Back every Monday. A skipped day isn’t made up later.', holes(2)),
-        rule('The emergency exit', 'Ctrl+Alt+Del always works, even mid-ride. Ending the app from Task Manager frees your PC. If you then restart the PC, it can lock again that day.')),
-      h('strong', { class: 'plainly' }, 'This is a commitment tool, not security. Ctrl+Alt+Del always works.'));
-    show('rules', 'Skips and Emergencies', 'How a morning goes, in plain words.', [card, actions(back('rules'), next('rules'))], '.btn.main');
+        rule(words.morning, words.morningText),
+        rule(words.twoSkips, words.twoSkipsText, holes(2)),
+        rule(words.exit, words.exitText)),
+      h('strong', { class: 'plainly' }, words.plainly));
+    show('rules', words.rulesTitle, words.rulesText, [card, actions(back('rules'), next('rules'))], '.btn.main');
   }
 
   function start() {
+    const words = t().welcome;
     const row = h('div', { class: 'set' },
-      h('div', {}, h('strong', {}, 'Start with Windows'), h('p', {}, 'Appears the first time you use your PC each day.')),
-      toggle('Start with Windows', startWithWindows, (on) => void (startWithWindows = on)));
+      h('div', {}, h('strong', {}, words.startWithWindows), h('p', {}, words.startWithWindowsDoes)),
+      toggle(words.startWithWindows, startWithWindows, (on) => void (startWithWindows = on)));
     const trouble = h('p', { class: 'trouble', role: 'alert' });
-    const finish = button('Finish', {
+    const finish = button(words.finish, {
       main: true,
       glyph: 'check',
       onclick: () => void (async () => {
@@ -229,7 +244,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
         }
       })(),
     });
-    show('start', 'Before You Go', 'Your first morning ride is tomorrow. You can take one today whenever you like.',
+    show('start', words.startTitle, words.startText,
       [row, actions(back('start'), finish), trouble], '[role=switch]');
   }
 

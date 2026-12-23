@@ -8,8 +8,9 @@ import { arrive, tickRide } from './pages/ride.ts';
 import { startCountdown, stopCountdown } from './pages/today.ts';
 import { showWelcome } from './pages/welcome.ts';
 import { Scene } from './scene.ts';
-import { initShell, keepSnapshot, openPage, redrawPage, showPages, type ShellContext } from './shell.ts';
+import { initShell, keepSnapshot, openPage, redrawPage, relabel, showPages, type ShellContext } from './shell.ts';
 import { setMuted, snd } from './sound.ts';
+import { setUi } from './text/index.ts';
 
 const root = document.documentElement;
 
@@ -112,6 +113,7 @@ function today(s: Snapshot) {
 }
 
 function render(s: Snapshot) {
+  setUi(s.settings.ui);
   latest = s;
   keepSnapshot(s);
   theme(s);
@@ -142,6 +144,8 @@ function keep(s: Snapshot) {
   shown = JSON.stringify(s);
   keepSnapshot(s);
   setMuted(!s.settings.sounds);
+  // A change of language changes every word on screen, and what of the course the sidebar shows.
+  if (setUi(s.settings.ui)) relabel();
 }
 
 async function refresh(next?: Snapshot) {

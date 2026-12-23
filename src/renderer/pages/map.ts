@@ -5,6 +5,7 @@ import { courseText, h } from '../dom.ts';
 import { set, spring } from '../motion.ts';
 import type { Page } from '../shell.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 
 interface MapStop { name: string; title: string; summary: string; unit: string; state: 'did' | 'next' | 'later' | 'coming' }
 interface MapUnit { name: string; stops: MapStop[] }
@@ -17,7 +18,8 @@ const ROW = 100;
 const NAMED = 100;
 /** What a unit's name keeps between itself and the track of the unit before. */
 const UNIT_GAP = 56;
-const SAID = { did: ', passed', next: ', you are here', later: '', coming: ', not built yet' };
+/** What is read after a stop's name. */
+const said = (state: MapStop['state']) => (state === 'later' ? '' : t().map[({ did: 'passed', next: 'here', coming: 'coming' } as const)[state]]);
 
 /** The units in the order of the course: those that are built, then what is to come. */
 function units(line: LineInfo): MapUnit[] {
@@ -28,7 +30,7 @@ function units(line: LineInfo): MapUnit[] {
   };
   for (const stop of line.stops) unit(stop.unit).stops.push(stop);
   for (const later of line.manifest.comingLater) {
-    for (const name of later.stops) unit(later.unit).stops.push({ name, title: 'Not built yet', summary: '', unit: later.unit, state: 'coming' });
+    for (const name of later.stops) unit(later.unit).stops.push({ name, title: t().map.notBuilt, summary: '', unit: later.unit, state: 'coming' });
   }
   return all;
 }
@@ -57,7 +59,7 @@ function track(rows: Row[], width: number, last: number, x: number): string {
   return `${d}H${x * width}`;
 }
 
-/** Text of the course inside a sentence of English is marked as such. */
+/** Text of the course inside a sentence of the interface is marked as such. */
 function sentence(text: string, lang: string): (string | HTMLElement)[] {
   const course = /([^\u0000-\u024f\u2000-\u206f]+(?: +[^\u0000-\u024f\u2000-\u206f]+)*)/;
   return text.split(course).map((part, i) => (i % 2 ? courseText('span', part, lang) : part));
@@ -77,7 +79,7 @@ export function mapPage(s: Snapshot): Page {
   const buttons = stops.map((stop, i) => {
     const name = courseText('span', stop.name, lang, { class: 'label' });
     const props = { type: 'button', class: `mstop ${stop.state}`, 'data-stop': i, 'aria-pressed': false, tabindex: -1 };
-    const button = h('button', props, name, h('span', { class: 'sr' }, SAID[stop.state]));
+    const button = h('button', props, name, h('span', { class: 'sr' }, said(stop.state)));
     button.onclick = () => {
       snd.tap();
       pick(i);
@@ -91,8 +93,10 @@ export function mapPage(s: Snapshot): Page {
 
   const describe = () => {
     const stop = stops[picked]!;
-    const passed = stop.state === 'did' ? 'Passed. ' : stop.state === 'next' ? 'You are here. ' : '';
-    const text = stop.state === 'coming' ? [`${stop.unit}. This stop comes in a later version.`] : [passed, ...sentence(stop.summary, lang)];
+    const about = () => sentence(stop.summary, lang);
+    const text = stop.state === 'coming' ? [t().map.comingLater(stop.unit)]
+      : stop.state === 'did' ? t().map.didAbout(about())
+        : stop.state === 'next' ? t().map.nextAbout(about()) : about();
     const sign = courseText('span', stop.name, lang, { class: 'nm' });
     info.replaceChildren(sign, h('div', {}, h('strong', {}, stop.title), h('p', {}, ...text)));
     return sign;
@@ -131,7 +135,7 @@ export function mapPage(s: Snapshot): Page {
   // Each unit's name stands before its stops, as the line is read.
   let at = 0;
   const parts = course.flatMap((unit, i) => [names[i]!, ...buttons.slice(at, (at += unit.stops.length))]);
-  const map = h('div', { class: 'map', role: 'group', 'aria-label': 'Stops on the line' }, art as unknown as HTMLElement, ...parts);
+  const map = h('div', { class: 'map', role: 'group', 'aria-label': t().map.stopsOnLine }, art as unknown as HTMLElement, ...parts);
   map.onkeydown = (event) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     const to = step ? picked + step : event.key === 'Home' ? 0 : event.key === 'End' ? stops.length - 1 : undefined;
@@ -188,8 +192,8 @@ export function mapPage(s: Snapshot): Page {
 
   // Only what is built is promised.
   const built = s.line.stops.length;
-  const ready = `${built} ${built === 1 ? 'stop' : 'stops'} ready${comingLater.length ? ', more to come' : ''}. Pick a stop to see what it teaches.`;
-  const note = unreviewed ? h('p', { class: 'note' }, 'This course hasn’t been checked by a fluent speaker yet.') : null;
+  const ready = t().map.ready(built, comingLater.length > 0);
+  const note = unreviewed ? h('p', { class: 'note' }, t().map.unchecked) : null;
   const words = h('div', {}, h('h1', { tabindex: -1 }, lineName), h('p', {}, ready), note);
   return {
     content: [h('div', { class: 'head' }, words), map, info],

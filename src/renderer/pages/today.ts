@@ -7,22 +7,18 @@ import { calm, kick, set, spring } from '../motion.ts';
 import type { Station } from '../scene.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { snd } from '../sound.ts';
+import { t } from '../text/index.ts';
 
-const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
-const DAY_WORDS = { done: 'ridden', skipped: 'skipped', missed: 'missed', today: 'today', later: 'to come' };
-/** Monday first, as the snapshot's week is. */
-const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const COUNTDOWN_SECONDS = 12;
-const NOT_OPENED = 'Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.';
 
 // The countdown to the PC opening, which outlasts the page it is shown on.
 
-let countdown: { left: number; timer: ReturnType<typeof setInterval> | undefined; message?: string } | undefined;
+let countdown: { left: number; timer: ReturnType<typeof setInterval> | undefined; failed?: boolean } | undefined;
 
 function paintCountdown() {
   const label = document.getElementById('auto');
   if (!label || !countdown) return;
-  label.textContent = countdown.message ?? (countdown.timer ? `or it opens in ${countdown.left}` : '');
+  label.textContent = countdown.failed ? t().today.notOpened : countdown.timer ? t().today.opensIn(countdown.left) : '';
 }
 
 async function openNow(context: ShellContext) {
@@ -36,8 +32,8 @@ async function openNow(context: ShellContext) {
     await app.openPc();
   } catch (error) {
     console.warn(error);
-    if (countdown) countdown.message = NOT_OPENED;
-    announce(NOT_OPENED);
+    if (countdown) countdown.failed = true;
+    announce(t().today.notOpened);
     return paintCountdown();
   }
   await context.refresh();
@@ -90,39 +86,40 @@ const rideNumber = (s: Snapshot) => {
   return s.week[s.today]!.state === 'done' ? rides : rides + 1;
 };
 
-function headline(s: Snapshot): { title: (string | HTMLElement)[]; text: (string | HTMLElement)[] } {
+function headline(s: Snapshot): { title: (string | Node)[]; text: (string | Node)[] } {
   const { lang } = s.line.manifest;
   const named = (name: string) => courseText('span', name, lang);
+  const words = t().today;
   const next = nextStop(s.line)?.name;
   const result = s.phase === 'arrived' ? s.result : undefined;
   if (result) return arrivalHeadline(result, next === undefined ? undefined : named(next), named);
-  const title = next === undefined ? ['You’ve reached the end of the line.'] : ['Next stop: ', named(next)];
+  const title = next === undefined ? [words.endOfLine] : words.nextStop(named(next));
   const today = s.week[s.today]!.state;
-  if (s.phase === 'due') return { title, text: [`Your PC opens after a ${NUMBERS[s.settings.minutes]}-minute ride.`] };
+  if (s.phase === 'due') return { title, text: [words.due(s.settings.minutes)] };
   // With nothing learnt yet there is nothing to practise, and an extra ride teaches the next stop.
-  const extra = s.line.words.length > 0 ? ' Extra rides don’t use up tomorrow’s.' : '';
-  if (today === 'skipped') return { title, text: [`You skipped today.${extra}`] };
-  if (today === 'done' && next !== undefined) return { title, text: ['Tomorrow: ', named(next), `.${extra}`] };
+  const extra = s.line.words.length > 0;
+  if (today === 'skipped') return { title, text: [words.skipped(extra)] };
+  if (today === 'done' && next !== undefined) return { title, text: words.tomorrow(named(next), extra) };
   const last = s.line.stops.findLast((stop) => stop.state === 'did')?.name;
-  const where = last === undefined ? [] : [' You last stopped at ', named(last), '.'];
-  return { title, text: [`Ride ${rideNumber(s)}.`, ...where] };
+  return { title, text: last === undefined ? [words.rideAhead(rideNumber(s))] : words.rideAfter(rideNumber(s), named(last)) };
 }
 
 function arrivalHeadline(result: RideResult, next: HTMLElement | undefined, named: (name: string) => HTMLElement) {
-  if (result.early) return { title: ['Right on time.'], text: ['Your place is saved. Tomorrow picks up where you stopped.'] };
+  const words = t().today;
+  if (result.early) return { title: [words.onTime], text: [words.placeSavedEarly] };
   const reached = result.reached.at(-1);
-  if (reached === undefined) return { title: [result.opensPc ? 'You’ve arrived.' : 'Ride over.'], text: ['Your place is saved.'] };
-  const text = next ? [result.opensPc ? 'Tomorrow: ' : 'Next stop: ', next, '.'] : ['That was the last stop on the line.'];
-  return { title: ['You’re here: ', named(reached)], text };
+  if (reached === undefined) return { title: [result.opensPc ? words.arrived : words.rideOver], text: [words.placeSaved] };
+  const text = next ? words[result.opensPc ? 'tomorrowStop' : 'nextStopSentence'](next) : [words.lastStop];
+  return { title: words.youAreHere(named(reached)), text };
 }
 
 function head(s: Snapshot, context: ShellContext): HTMLElement {
   const { title, text } = headline(s);
   const go: HTMLElement[] = [];
   if (s.phase === 'arrived' && s.result!.opensPc) {
-    go.push(button('Open My PC', { main: true, glyph: 'door', onclick: () => void openNow(context) }), h('span', { id: 'auto', 'aria-live': 'off' }));
+    go.push(button(t().today.openPc, { main: true, glyph: 'door', onclick: () => void openNow(context) }), h('span', { id: 'auto', 'aria-live': 'off' }));
   } else {
-    const label = s.week[s.today]!.state === 'done' ? 'Ride Again' : 'Depart';
+    const label = t().today[s.week[s.today]!.state === 'done' ? 'rideAgain' : 'depart'];
     go.push(button(label, { main: true, glyph: 'forward', onclick: () => context.depart() }));
   }
   const words = h('div', {}, h('h1', { tabindex: -1 }, ...title), h('p', {}, ...text));
@@ -139,7 +136,7 @@ function strip(s: Snapshot): HTMLElement {
     return h('li', { class: state }, courseText('b', stop.text, manifest.lang), h('i'));
   });
   const long = longest > 3;
-  const list = h('ul', { class: long ? 'unit long' : 'unit', 'aria-label': 'Stops' }, ...items);
+  const list = h('ul', { class: long ? 'unit long' : 'unit', 'aria-label': t().today.stops }, ...items);
   list.style.setProperty('--n', String(stops.length));
   if (!long) list.style.setProperty('--cell', longest > 1 ? '56px' : '34px');
   const filled = (place: number) => Math.max(0, Math.min(1, (place - 0.5) / Math.max(1, stops.length - 1)));
@@ -153,20 +150,18 @@ function strip(s: Snapshot): HTMLElement {
   return list;
 }
 
-const skipsText = (left: number) => (left ? `${left} ${left === 1 ? 'skip' : 'skips'} left` : 'No skips until Monday');
-
 export function holes(left: number): HTMLElement {
   const hole = (gone: boolean) => h('i', { class: gone ? 'gone' : undefined });
   return h('span', { class: 'holes', 'aria-hidden': true }, hole(left < 2), hole(left < 1));
 }
 
-const skipsRow = (left: number, end: HTMLElement) => h('div', { class: 'skips' }, h('span', {}, skipsText(left)), end);
+const skipsRow = (left: number, end: HTMLElement) => h('div', { class: 'skips' }, h('span', {}, t().today.skipsLeft(left)), end);
 
 /** The last part of the weekly ticket: the skips, and the question before one is used. */
 function skips(s: Snapshot, context: ShellContext): HTMLElement {
   const left = s.skipsLeft;
   if (s.phase !== 'due' || left === 0) return skipsRow(left, holes(left));
-  const open = h('button', { type: 'button', class: 'textbtn' }, 'Skip Today');
+  const open = h('button', { type: 'button', class: 'textbtn' }, t().today.skipToday);
   const row = skipsRow(left, open);
   open.onclick = () => askSkip(context, row, open, left);
   return row;
@@ -174,7 +169,7 @@ function skips(s: Snapshot, context: ShellContext): HTMLElement {
 
 function askSkip(context: ShellContext, row: HTMLElement, open: HTMLElement, left: number) {
   const after = left - 1;
-  const text = h('p', {}, `It won’t be made up later. You’ll have ${after ? `${after} skip` : 'no skips'} left until Monday.`);
+  const text = h('p', {}, t().today.skipWarning(after));
   const keep = () => {
     ask.replaceWith(row);
     open.focus();
@@ -199,9 +194,9 @@ function askSkip(context: ShellContext, row: HTMLElement, open: HTMLElement, lef
     // Just after main has opened the PC, so that the punched hole stays in sight until then.
     setTimeout(() => void context.refresh(), 1000);
   };
-  const yes = button('Skip Today', { onclick: () => void take() });
-  const stay = button('Keep My Ride', { onclick: keep });
-  const ask = h('div', { class: 'ask' }, h('strong', {}, 'Skip today’s ride?'), text, yes, stay);
+  const yes = button(t().today.skipToday, { onclick: () => void take() });
+  const stay = button(t().today.keepRide, { onclick: keep });
+  const ask = h('div', { class: 'ask' }, h('strong', {}, t().today.skipQuestion), text, yes, stay);
   ask.onkeydown = (event) => {
     if (event.key === 'Escape' && stay.getAttribute('aria-disabled') !== 'true') keep();
   };
@@ -220,9 +215,9 @@ function pass(s: Snapshot, context: ShellContext): HTMLElement {
     // Today stays marked until it is ridden or skipped.
     const now = state === 'today' && i === s.today;
     const kind = state === 'done' ? 'did' : now ? 'now' : state === 'today' || state === 'later' ? undefined : state;
-    return h('span', { class: kind }, WEEK_LABELS[i]!, h('i'), h('span', { class: 'sr' }, DAY_WORDS[state]));
+    return h('span', { class: kind }, t().today.weekLabels[i]!, h('i'), h('span', { class: 'sr' }, t().today.dayStates[state]));
   });
-  const top = h('small', {}, h('span', {}, `Commuter pass, ${s.line.manifest.lineName}`), h('span', {}, `Ride ${rideNumber(s)}`));
+  const top = h('small', {}, h('span', {}, t().today.pass(s.line.manifest.lineName)), h('span', {}, t().shell.ride(rideNumber(s))));
   return h('div', { class: 'tk pass' }, top, h('div', { class: 'week' }, ...days), skips(s, context));
 }
 
@@ -231,26 +226,26 @@ function comingBack(s: Snapshot): HTMLElement {
   const soonest = [...s.line.words].sort((a, b) => a.comesBack.days - b.comesBack.days).slice(0, 4);
   const rows = soonest.map((word) =>
     h('li', {}, h('span', {}, courseText('b', word.text, lang), word.meaning), h('span', {}, backOn(word.comesBack))));
-  const list = rows.length ? h('ul', { class: 'due' }, ...rows) : h('p', {}, 'Nothing yet. What you meet on a ride comes back here.');
-  return h('section', {}, h('h2', {}, 'Coming Back Next'), list);
+  const list = rows.length ? h('ul', { class: 'due' }, ...rows) : h('p', {}, t().today.nothingYet);
+  return h('section', {}, h('h2', {}, t().today.comingBack), list);
 }
 
 function todaysTickets(s: Snapshot, result: RideResult): HTMLElement {
   const tickets = result.tickets.map(({ text, meaning, correct }) =>
-    h('li', { class: correct ? 'tk punched' : 'tk' }, courseText('strong', text, s.line.manifest.lang), h('small', {}, correct ? meaning : 'again tomorrow')));
-  return h('section', {}, h('h2', {}, 'Today’s Tickets'), h('ul', { class: 'got' }, ...tickets));
+    h('li', { class: correct ? 'tk punched' : 'tk' }, courseText('strong', text, s.line.manifest.lang), h('small', {}, correct ? meaning : t().today.againTomorrow)));
+  return h('section', {}, h('h2', {}, t().today.tickets), h('ul', { class: 'got' }, ...tickets));
 }
 
 export function todayPage(s: Snapshot, context: ShellContext): Page {
-  const canvas = h('canvas', { role: 'img', 'aria-label': `The view from the ${s.line.manifest.lineName}` }) as HTMLCanvasElement;
+  const canvas = h('canvas', { role: 'img', 'aria-label': t().today.view(s.line.manifest.lineName) }) as HTMLCanvasElement;
   const earned = s.phase === 'arrived' && s.result!.tickets.length > 0 ? todaysTickets(s, s.result!) : comingBack(s);
   const content = [
     head(s, context),
     h('div', { class: 'hero' }, canvas),
     strip(s),
-    h('div', { class: 'cols' }, h('section', {}, h('h2', {}, 'This Week'), pass(s, context)), earned),
+    h('div', { class: 'cols' }, h('section', {}, h('h2', {}, t().today.thisWeek), pass(s, context)), earned),
   ];
-  if (s.locked) content.push(h('p', { class: 'note' }, 'Emergency? Ctrl+Alt+Del always works, even mid-ride.'));
+  if (s.locked) content.push(h('p', { class: 'note' }, t().today.emergency));
   return {
     content,
     mounted() {
