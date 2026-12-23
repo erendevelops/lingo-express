@@ -17,7 +17,8 @@ export const NOW = '2027-01-06T09:00:00';
 export const TODAY = '2027-01-06';
 export const SIZES: [number, number][] = [[760, 760], [1440, 860], [1920, 1080]];
 
-before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+// `npm test` has built already, and a second build would pull the app from under the other files.
+if (!process.env.FORCELANGUAGE_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
 
 // State
 

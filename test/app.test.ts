@@ -13,7 +13,8 @@ import { launch, startApp, within } from '../tools/drive.ts';
 
 const root = join(import.meta.dirname, '..');
 
-before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+// `npm test` has built already, and a second build would pull the app from under the other files.
+if (!process.env.FORCELANGUAGE_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
 
 /** What each test has to close, and then remove. */
 const made = new WeakMap<TestContext, { closers: (() => unknown)[]; folders: string[] }>();

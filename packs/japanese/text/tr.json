@@ -1,0 +1,784 @@
+{
+ "lineName": "Japonca Hattı",
+ "language": "Japonca",
+ "comingLater": [
+  {
+   "unit": "Katakana",
+   "stops": [
+    "ア",
+    "カ",
+    "サ",
+    "タ",
+    "ナ",
+    "ハ",
+    "マ",
+    "ラ"
+   ]
+  },
+  {
+   "unit": "İlk Cümleler ve Günlük Hayat",
+   "stops": [
+    "です",
+    "の",
+    "を",
+    "に",
+    "Yemek",
+    "Seyahat"
+   ]
+  }
+ ],
+ "typing": {
+  "ssh": "şş",
+  "sh": "ş",
+  "ch": "ç",
+  "j": "c"
+ },
+ "units": {
+  "hiragana": "Hiragana"
+ },
+ "stops": {
+  "hiragana-a": {
+   "name": "あ",
+   "title": "Beş ünlü",
+   "summary": "あ い う え お: a, i, u, e, o."
+  },
+  "hiragana-ka": {
+   "name": "か",
+   "title": "K satırı",
+   "summary": "か き く け こ: ka, ki, ku, ke, ko."
+  },
+  "hiragana-sa": {
+   "name": "さ",
+   "title": "S satırı",
+   "summary": "さ し す せ そ: sa, shi, su, se, so."
+  },
+  "hiragana-ta": {
+   "name": "た",
+   "title": "T satırı",
+   "summary": "た ち つ て と: ta, chi, tsu, te, to."
+  },
+  "hiragana-na": {
+   "name": "な",
+   "title": "N satırı",
+   "summary": "な に ぬ ね の: na, ni, nu, ne, no."
+  },
+  "hiragana-ha": {
+   "name": "は",
+   "title": "H satırı",
+   "summary": "は ひ ふ へ ほ: ha, hi, fu, he, ho."
+  },
+  "hiragana-ma": {
+   "name": "ま",
+   "title": "M satırı",
+   "summary": "ま み む め も: ma, mi, mu, me, mo."
+  },
+  "hiragana-ya": {
+   "name": "や",
+   "title": "Y satırı",
+   "summary": "や ゆ よ: ya, yu, yo."
+  },
+  "hiragana-ra": {
+   "name": "ら",
+   "title": "R satırı",
+   "summary": "ら り る れ ろ: ra, ri, ru, re, ro."
+  },
+  "hiragana-wa": {
+   "name": "わ",
+   "title": "W satırı ve ん",
+   "summary": "わ を ん: wa, o, n."
+  },
+  "hiragana-ga": {
+   "name": "が",
+   "title": "Yumuşak sesler: G",
+   "summary": "が ぎ ぐ げ ご: ga, gi, gu, ge, go."
+  },
+  "hiragana-za": {
+   "name": "ざ",
+   "title": "Yumuşak sesler: Z",
+   "summary": "ざ じ ず ぜ ぞ: za, ji, zu, ze, zo."
+  },
+  "hiragana-da": {
+   "name": "だ",
+   "title": "Yumuşak sesler: D",
+   "summary": "だ ぢ づ で ど: da, ji, zu, de, do."
+  },
+  "hiragana-ba": {
+   "name": "ば",
+   "title": "B ve P",
+   "summary": "ば び ぶ べ ぼ ぱ ぴ ぷ ぺ ぽ: ba, bi, bu, be, bo, pa, pi, pu, pe, po."
+  },
+  "hiragana-kya": {
+   "name": "きゃ",
+   "title": "Birleşik sesler 1",
+   "summary": "きゃ きゅ きょ しゃ しゅ しょ ちゃ ちゅ ちょ: kya, kyu, kyo, sha, shu, sho, cha, chu, cho."
+  },
+  "hiragana-nya": {
+   "name": "にゃ",
+   "title": "Birleşik sesler 2",
+   "summary": "にゃ にゅ にょ ひゃ ひゅ ひょ みゃ みゅ みょ りゃ りゅ りょ: nya, nyu, nyo, hya, hyu, hyo, mya, myu, myo, rya, ryu, ryo."
+  },
+  "hiragana-gya": {
+   "name": "ぎゃ",
+   "title": "Birleşik sesler 3",
+   "summary": "ぎゃ ぎゅ ぎょ じゃ じゅ じょ びゃ びゅ びょ ぴゃ ぴゅ ぴょ: gya, gyu, gyo, ja, ju, jo, bya, byu, byo, pya, pyu, pyo."
+  },
+  "hiragana-small-tsu": {
+   "name": "っ",
+   "title": "Küçük tsu",
+   "summary": "っ: sonraki sesi ikileyen küçük tsu."
+  }
+ },
+ "items": {
+  "あ": {
+   "meaning": "a sesi",
+   "confuse": {
+    "o": "“O” sesi お ile yazılır. Onun sağ üstünde ayrı bir kısa çizgi vardır, あ harfinde yoktur."
+   }
+  },
+  "い": {
+   "meaning": "i sesi",
+   "confuse": {
+    "ri": "“Ri” sesi り ile yazılır, onda uzun olan sağdaki çizgidir. い harfinde soldaki çizgi daha uzundur.",
+    "ko": "“Ko” sesi こ ile yazılır, iki çizgisi de yataydır."
+   }
+  },
+  "う": {
+   "meaning": "u sesi",
+   "confuse": {
+    "ra": "“Ra” sesi ら ile yazılır. Onun alt çizgisi önce aşağı iner, sonra yuvarlanır. う harfinin alt çizgisi ise önce yana gider."
+   }
+  },
+  "え": {
+   "meaning": "e sesi"
+  },
+  "お": {
+   "meaning": "o sesi",
+   "confuse": {
+    "a": "“A” sesi あ ile yazılır. Onun sağ üstünde ayrı bir çizgi yoktur, お harfinde vardır."
+   }
+  },
+  "あお": {
+   "meaning": "mavi"
+  },
+  "いえ": {
+   "meaning": "ev"
+  },
+  "うえ": {
+   "meaning": "üst, yukarı"
+  },
+  "あう": {
+   "meaning": "buluşmak"
+  },
+  "いい": {
+   "meaning": "iyi"
+  },
+  "か": {
+   "meaning": "ka sesi"
+  },
+  "き": {
+   "meaning": "ki sesi",
+   "confuse": {
+    "sa": "“Sa” sesi さ ile yazılır. Onun üstünde tek çizgi, き harfinde iki çizgi vardır."
+   }
+  },
+  "く": {
+   "meaning": "ku sesi"
+  },
+  "け": {
+   "meaning": "ke sesi",
+   "confuse": {
+    "ha": "“Ha” sesi は ile yazılır. Onun sağ tarafı küçük bir halkayla biter, け harfinde halka yoktur."
+   }
+  },
+  "こ": {
+   "meaning": "ko sesi",
+   "confuse": {
+    "i": "“İ” sesi い ile yazılır, iki çizgisi yan yana durur. こ harfinin iki çizgisi ise yataydır."
+   }
+  },
+  "あか": {
+   "meaning": "kırmızı"
+  },
+  "かお": {
+   "meaning": "yüz (surat)"
+  },
+  "えき": {
+   "meaning": "istasyon"
+  },
+  "いけ": {
+   "meaning": "gölet"
+  },
+  "ここ": {
+   "meaning": "burası"
+  },
+  "かく": {
+   "meaning": "yazmak"
+  },
+  "さ": {
+   "meaning": "sa sesi",
+   "confuse": {
+    "ki": "“Ki” sesi き ile yazılır. Onun üstünde iki çizgi, さ harfinde tek çizgi vardır.",
+    "chi": "“Chi” sesi ち ile yazılır. Onun uzun çizgisi sola doğru, さ harfininki sağa doğru iner."
+   }
+  },
+  "し": {
+   "meaning": "shi sesi",
+   "confuse": {
+    "tsu": "“Tsu” sesi つ ile yazılır, yana gidip kıvrılır. し ise dümdüz iner ve sağa yukarı kıvrılır."
+   }
+  },
+  "す": {
+   "meaning": "su sesi"
+  },
+  "せ": {
+   "meaning": "se sesi"
+  },
+  "そ": {
+   "meaning": "so sesi"
+  },
+  "すし": {
+   "meaning": "suşi"
+  },
+  "あさ": {
+   "meaning": "sabah"
+  },
+  "かさ": {
+   "meaning": "şemsiye"
+  },
+  "いす": {
+   "meaning": "sandalye"
+  },
+  "せき": {
+   "meaning": "oturma yeri"
+  },
+  "しお": {
+   "meaning": "tuz"
+  },
+  "た": {
+   "meaning": "ta sesi"
+  },
+  "ち": {
+   "meaning": "chi sesi",
+   "confuse": {
+    "sa": "“Sa” sesi さ ile yazılır. Onun uzun çizgisi sağa doğru, ち harfininki sola doğru iner."
+   }
+  },
+  "つ": {
+   "meaning": "tsu sesi",
+   "confuse": {
+    "shi": "“Shi” sesi し ile yazılır, dümdüz iner ve sağa yukarı kıvrılır. つ ise yana gidip kıvrılır."
+   }
+  },
+  "て": {
+   "meaning": "te sesi"
+  },
+  "と": {
+   "meaning": "to sesi"
+  },
+  "した": {
+   "meaning": "alt, aşağı"
+  },
+  "くち": {
+   "meaning": "ağız"
+  },
+  "つくえ": {
+   "meaning": "çalışma masası"
+  },
+  "そと": {
+   "meaning": "dışarı"
+  },
+  "たかい": {
+   "meaning": "yüksek, pahalı"
+  },
+  "とけい": {
+   "meaning": "saat"
+  },
+  "な": {
+   "meaning": "na sesi"
+  },
+  "に": {
+   "meaning": "ni sesi"
+  },
+  "ぬ": {
+   "meaning": "nu sesi",
+   "confuse": {
+    "me": "“Me” sesi め ile yazılır ve açık bir kavisle biter. ぬ ise küçük bir halkayla biter."
+   }
+  },
+  "ね": {
+   "meaning": "ne sesi",
+   "confuse": {
+    "re": "“Re” sesi れ ile yazılır, son çizgisi dışarı doğru açılır. ね ise küçük bir halkayla biter."
+   }
+  },
+  "の": {
+   "meaning": "no sesi"
+  },
+  "ねこ": {
+   "meaning": "kedi"
+  },
+  "いぬ": {
+   "meaning": "köpek"
+  },
+  "なつ": {
+   "meaning": "yaz mevsimi"
+  },
+  "にく": {
+   "meaning": "et"
+  },
+  "おかね": {
+   "meaning": "para"
+  },
+  "なに": {
+   "meaning": "ne"
+  },
+  "は": {
+   "meaning": "ha sesi",
+   "confuse": {
+    "ho": "“Ho” sesi ほ ile yazılır. Onun sağında iki yatay çizgi vardır ve üsttekinin üzerine çıkan bir şey yoktur. は harfinde tek yatay çizgi vardır, dikey çizgi onu aşar.",
+    "ke": "“Ke” sesi け ile yazılır. Onun sağdaki uzun çizgisi halkasız iner, は ise bir halkayla biter."
+   }
+  },
+  "ひ": {
+   "meaning": "hi sesi"
+  },
+  "ふ": {
+   "meaning": "fu sesi"
+  },
+  "へ": {
+   "meaning": "he sesi"
+  },
+  "ほ": {
+   "meaning": "ho sesi",
+   "confuse": {
+    "ha": "“Ha” sesi は ile yazılır. Onun sağında tek yatay çizgi vardır ve dikey çizgi onu aşar. ほ harfinde iki yatay çizgi vardır."
+   }
+  },
+  "はな": {
+   "meaning": "çiçek"
+  },
+  "ひと": {
+   "meaning": "insan, kişi"
+  },
+  "ふね": {
+   "meaning": "gemi, tekne"
+  },
+  "はこ": {
+   "meaning": "kutu"
+  },
+  "ほし": {
+   "meaning": "yıldız"
+  },
+  "ま": {
+   "meaning": "ma sesi",
+   "confuse": {
+    "mo": "“Mo” sesi も ile yazılır. Onun dikey çizgisi altta kıvrılıp yukarı çıkar, ま ise küçük bir halkayla biter."
+   }
+  },
+  "み": {
+   "meaning": "mi sesi"
+  },
+  "む": {
+   "meaning": "mu sesi"
+  },
+  "め": {
+   "meaning": "me sesi",
+   "confuse": {
+    "nu": "“Nu” sesi ぬ ile yazılır ve küçük bir halkayla biter. め harfinin sonunda halka yoktur."
+   }
+  },
+  "も": {
+   "meaning": "mo sesi",
+   "confuse": {
+    "ma": "“Ma” sesi ま ile yazılır ve küçük bir halkayla biter. も ise halka yapmadan kıvrılıp yukarı çıkar."
+   }
+  },
+  "まち": {
+   "meaning": "kasaba"
+  },
+  "みみ": {
+   "meaning": "kulak"
+  },
+  "むし": {
+   "meaning": "böcek"
+  },
+  "うみ": {
+   "meaning": "deniz"
+  },
+  "もの": {
+   "meaning": "şey, nesne"
+  },
+  "や": {
+   "meaning": "ya sesi"
+  },
+  "ゆ": {
+   "meaning": "yu sesi"
+  },
+  "よ": {
+   "meaning": "yo sesi"
+  },
+  "やま": {
+   "meaning": "dağ"
+  },
+  "ゆき": {
+   "meaning": "kar"
+  },
+  "よむ": {
+   "meaning": "okumak"
+  },
+  "ふゆ": {
+   "meaning": "kış"
+  },
+  "やすみ": {
+   "meaning": "dinlenme, tatil"
+  },
+  "ら": {
+   "meaning": "ra sesi",
+   "confuse": {
+    "u": "“U” sesi う ile yazılır. Onun alt çizgisi önce yana gider, sonra aşağı kıvrılır. ら harfininki ise önce aşağı iner."
+   }
+  },
+  "り": {
+   "meaning": "ri sesi",
+   "confuse": {
+    "i": "い harfinde uzun olan soldaki çizgidir, り harfinde ise sağdaki."
+   }
+  },
+  "る": {
+   "meaning": "ru sesi",
+   "confuse": {
+    "ro": "“Ro” sesi ろ ile yazılır ve açık bir kavisle biter. る ise küçük bir halkayla biter."
+   }
+  },
+  "れ": {
+   "meaning": "re sesi",
+   "confuse": {
+    "ne": "“Ne” sesi ね ile yazılır ve küçük bir halkayla biter. れ ise dışarı doğru açılarak biter.",
+    "wa": "“Wa” sesi わ ile yazılır. Onun sağ tarafı içe dönen tek bir kavistir, れ ise dışarı doğru açılarak biter."
+   }
+  },
+  "ろ": {
+   "meaning": "ro sesi",
+   "confuse": {
+    "ru": "“Ru” sesi る ile yazılır ve küçük bir halkayla biter. ろ ise açık kalır."
+   }
+  },
+  "そら": {
+   "meaning": "gökyüzü"
+  },
+  "とり": {
+   "meaning": "kuş"
+  },
+  "はる": {
+   "meaning": "ilkbahar"
+  },
+  "これ": {
+   "meaning": "bu"
+  },
+  "いろ": {
+   "meaning": "renk"
+  },
+  "くるま": {
+   "meaning": "araba"
+  },
+  "あめ": {
+   "meaning": "yağmur"
+  },
+  "わ": {
+   "meaning": "wa sesi",
+   "confuse": {
+    "re": "“Re” sesi れ ile yazılır ve dışarı doğru açılarak biter. わ ise yuvarlanıp içe döner."
+   }
+  },
+  "を": {
+   "meaning": "o sesi, fiilin nesnesini gösterir",
+   "note": "お gibi okunur ve fiilin nesnesini gösterir."
+  },
+  "ん": {
+   "meaning": "n sesi"
+  },
+  "わたし": {
+   "meaning": "ben"
+  },
+  "かわ": {
+   "meaning": "nehir"
+  },
+  "にわ": {
+   "meaning": "bahçe"
+  },
+  "ほん": {
+   "meaning": "kitap"
+  },
+  "てんき": {
+   "meaning": "hava durumu"
+  },
+  "みかん": {
+   "meaning": "mandalina"
+  },
+  "が": {
+   "meaning": "ga sesi"
+  },
+  "ぎ": {
+   "meaning": "gi sesi"
+  },
+  "ぐ": {
+   "meaning": "gu sesi"
+  },
+  "げ": {
+   "meaning": "ge sesi"
+  },
+  "ご": {
+   "meaning": "go sesi"
+  },
+  "かぎ": {
+   "meaning": "anahtar"
+  },
+  "ごご": {
+   "meaning": "öğleden sonra"
+  },
+  "げんき": {
+   "meaning": "sağlıklı, keyfi yerinde"
+  },
+  "みぎ": {
+   "meaning": "sağ taraf"
+  },
+  "ざ": {
+   "meaning": "za sesi"
+  },
+  "じ": {
+   "meaning": "ji sesi"
+  },
+  "ず": {
+   "meaning": "zu sesi"
+  },
+  "ぜ": {
+   "meaning": "ze sesi"
+  },
+  "ぞ": {
+   "meaning": "zo sesi"
+  },
+  "かぜ": {
+   "meaning": "rüzgâr"
+  },
+  "みず": {
+   "meaning": "su"
+  },
+  "かぞく": {
+   "meaning": "aile"
+  },
+  "ひざ": {
+   "meaning": "diz"
+  },
+  "じかん": {
+   "meaning": "zaman"
+  },
+  "だ": {
+   "meaning": "da sesi"
+  },
+  "ぢ": {
+   "meaning": "ji sesi",
+   "note": "じ ile aynı okunur ve nadir kullanılır."
+  },
+  "づ": {
+   "meaning": "zu sesi",
+   "note": "ず ile aynı okunur ve nadir kullanılır."
+  },
+  "で": {
+   "meaning": "de sesi"
+  },
+  "ど": {
+   "meaning": "do sesi"
+  },
+  "だれ": {
+   "meaning": "kim"
+  },
+  "でんわ": {
+   "meaning": "telefon"
+  },
+  "まど": {
+   "meaning": "pencere"
+  },
+  "ともだち": {
+   "meaning": "arkadaş"
+  },
+  "ば": {
+   "meaning": "ba sesi"
+  },
+  "び": {
+   "meaning": "bi sesi"
+  },
+  "ぶ": {
+   "meaning": "bu sesi"
+  },
+  "べ": {
+   "meaning": "be sesi"
+  },
+  "ぼ": {
+   "meaning": "bo sesi"
+  },
+  "ぱ": {
+   "meaning": "pa sesi"
+  },
+  "ぴ": {
+   "meaning": "pi sesi"
+  },
+  "ぷ": {
+   "meaning": "pu sesi"
+  },
+  "ぺ": {
+   "meaning": "pe sesi"
+  },
+  "ぽ": {
+   "meaning": "po sesi"
+  },
+  "たべる": {
+   "meaning": "yemek yemek"
+  },
+  "かばん": {
+   "meaning": "çanta"
+  },
+  "えんぴつ": {
+   "meaning": "kurşun kalem"
+  },
+  "さんぽ": {
+   "meaning": "yürüyüş"
+  },
+  "きゃ": {
+   "meaning": "kya sesi"
+  },
+  "きゅ": {
+   "meaning": "kyu sesi"
+  },
+  "きょ": {
+   "meaning": "kyo sesi"
+  },
+  "しゃ": {
+   "meaning": "sha sesi"
+  },
+  "しゅ": {
+   "meaning": "shu sesi"
+  },
+  "しょ": {
+   "meaning": "sho sesi"
+  },
+  "ちゃ": {
+   "meaning": "cha sesi"
+  },
+  "ちゅ": {
+   "meaning": "chu sesi"
+  },
+  "ちょ": {
+   "meaning": "cho sesi"
+  },
+  "おちゃ": {
+   "meaning": "çay"
+  },
+  "きょう": {
+   "meaning": "bugün"
+  },
+  "しゃしん": {
+   "meaning": "fotoğraf"
+  },
+  "にゃ": {
+   "meaning": "nya sesi"
+  },
+  "にゅ": {
+   "meaning": "nyu sesi"
+  },
+  "にょ": {
+   "meaning": "nyo sesi"
+  },
+  "ひゃ": {
+   "meaning": "hya sesi"
+  },
+  "ひゅ": {
+   "meaning": "hyu sesi"
+  },
+  "ひょ": {
+   "meaning": "hyo sesi"
+  },
+  "みゃ": {
+   "meaning": "mya sesi"
+  },
+  "みゅ": {
+   "meaning": "myu sesi"
+  },
+  "みょ": {
+   "meaning": "myo sesi"
+  },
+  "りゃ": {
+   "meaning": "rya sesi"
+  },
+  "りゅ": {
+   "meaning": "ryu sesi"
+  },
+  "りょ": {
+   "meaning": "ryo sesi"
+  },
+  "りょこう": {
+   "meaning": "seyahat"
+  },
+  "ひゃく": {
+   "meaning": "yüz (100)"
+  },
+  "ぎゃ": {
+   "meaning": "gya sesi"
+  },
+  "ぎゅ": {
+   "meaning": "gyu sesi"
+  },
+  "ぎょ": {
+   "meaning": "gyo sesi"
+  },
+  "じゃ": {
+   "meaning": "ja sesi"
+  },
+  "じゅ": {
+   "meaning": "ju sesi"
+  },
+  "じょ": {
+   "meaning": "jo sesi"
+  },
+  "びゃ": {
+   "meaning": "bya sesi"
+  },
+  "びゅ": {
+   "meaning": "byu sesi"
+  },
+  "びょ": {
+   "meaning": "byo sesi"
+  },
+  "ぴゃ": {
+   "meaning": "pya sesi"
+  },
+  "ぴゅ": {
+   "meaning": "pyu sesi"
+  },
+  "ぴょ": {
+   "meaning": "pyo sesi"
+  },
+  "ぎゅうにゅう": {
+   "meaning": "süt"
+  },
+  "びょういん": {
+   "meaning": "hastane"
+  },
+  "じゅう": {
+   "meaning": "on (10)"
+  },
+  "っ": {
+   "meaning": "küçük tsu, sonraki sesi ikiler",
+   "note": "Küçük っ kendi başına okunmaz. Ondan sonra gelen sesi ikiler."
+  },
+  "きって": {
+   "meaning": "posta pulu"
+  },
+  "がっこう": {
+   "meaning": "okul"
+  },
+  "ざっし": {
+   "meaning": "dergi"
+  }
+ },
+ "steps": {}
+}

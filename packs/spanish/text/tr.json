@@ -1,0 +1,224 @@
+{
+ "lineName": "İspanyolca Hattı",
+ "language": "İspanyolca",
+ "comingLater": [
+  {
+   "unit": "İnsanlar ve Yemek",
+   "stops": [
+    "Ser",
+    "Estar",
+    "Aile",
+    "Yemek"
+   ]
+  },
+  {
+   "unit": "Şehirde Gezinmek",
+   "stops": [
+    "Sokaklar",
+    "Biletler",
+    "Günler"
+   ]
+  }
+ ],
+ "units": {
+  "first-words": "İlk Kelimeler"
+ },
+ "stops": {
+  "vowels": {
+   "name": "Ünlüler",
+   "title": "Beş net ses",
+   "summary": "A, e, i, o, u. Her biri hep aynı okunur."
+  },
+  "enye-ll": {
+   "name": "ñ · ll",
+   "title": "Yeni harfler ve ikililer",
+   "summary": "España ve calle kelimelerindeki gibi."
+  },
+  "hola": {
+   "name": "Hola",
+   "title": "Selamlaşma",
+   "summary": "Merhaba, hoşça kal, lütfen ve teşekkürler."
+  },
+  "names": {
+   "name": "İsimler",
+   "title": "Kendini tanıtmak",
+   "summary": "Me llamo… ve karşındakine adını sormak."
+  },
+  "el-la": {
+   "name": "el · la",
+   "title": "İsimlerin önündeki iki tanımlık",
+   "summary": "Türkçede karşılığı yoktur. Çoğu isim birini alır, renkler de isme uyar."
+  }
+ },
+ "items": {
+  "casa": {
+   "reading": "KA-sa",
+   "meaning": "ev"
+  },
+  "mesa": {
+   "reading": "ME-sa",
+   "meaning": "masa"
+  },
+  "libro": {
+   "reading": "Lİ-bro",
+   "meaning": "kitap"
+  },
+  "sol": {
+   "reading": "sol",
+   "meaning": "güneş"
+  },
+  "luna": {
+   "reading": "LU-na",
+   "meaning": "ay (gökteki)"
+  },
+  "niño": {
+   "reading": "Nİ-nyo",
+   "meaning": "erkek çocuk"
+  },
+  "año": {
+   "reading": "A-nyo",
+   "meaning": "yıl"
+  },
+  "calle": {
+   "reading": "KA-ye",
+   "meaning": "sokak"
+  },
+  "llave": {
+   "reading": "YA-be",
+   "meaning": "anahtar"
+  },
+  "España": {
+   "reading": "es-PA-nya",
+   "meaning": "İspanya"
+  },
+  "hola": {
+   "reading": "O-la",
+   "meaning": "merhaba"
+  },
+  "adiós": {
+   "reading": "a-DYOS",
+   "meaning": "hoşça kal"
+  },
+  "por favor": {
+   "reading": "por fa-VOR",
+   "meaning": "lütfen"
+  },
+  "gracias": {
+   "reading": "GRA-syas",
+   "meaning": "teşekkürler"
+  },
+  "buenos días": {
+   "reading": "BUE-nos Dİ-as",
+   "meaning": "günaydın"
+  },
+  "me llamo": {
+   "reading": "me YA-mo",
+   "meaning": "benim adım"
+  },
+  "Me llamo Ana": {
+   "reading": "me YA-mo A-na",
+   "meaning": "benim adım Ana"
+  },
+  "mucho gusto": {
+   "reading": "MU-ço GUS-to",
+   "meaning": "memnun oldum"
+  },
+  "¿y tú?": {
+   "reading": "i TU",
+   "meaning": "ya sen?"
+  },
+  "¿cómo te llamas?": {
+   "reading": "KO-mo te YA-mas",
+   "meaning": "adın ne?"
+  },
+  "la casa": {
+   "reading": "la KA-sa",
+   "meaning": "(belirli) ev"
+  },
+  "el libro": {
+   "reading": "el Lİ-bro",
+   "meaning": "(belirli) kitap"
+  },
+  "el gato": {
+   "reading": "el GA-to",
+   "meaning": "(belirli) kedi"
+  },
+  "la mesa": {
+   "reading": "la ME-sa",
+   "meaning": "(belirli) masa"
+  },
+  "la casa roja": {
+   "reading": "la KA-sa RO-ha",
+   "meaning": "kırmızı ev",
+   "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."
+  },
+  "el gato negro": {
+   "reading": "el GA-to NE-gro",
+   "meaning": "siyah kedi"
+  },
+  "el libro rojo": {
+   "reading": "el Lİ-bro RO-ho",
+   "meaning": "kırmızı kitap",
+   "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."
+  },
+  "la mesa negra": {
+   "reading": "la ME-sa NE-gra",
+   "meaning": "siyah masa"
+  }
+ },
+ "steps": {
+  "hola:10": {
+   "hint": "Día, a ile bitse de eril bir kelimedir.",
+   "why": [
+    "Día eril bir kelimedir. Bu yüzden “buenas” değil, “buenos” alır."
+   ],
+   "otherwise": "Önce “buenos” (iyi), sonra “días” (günler) gelir."
+  },
+  "names:10": {
+   "hint": "“Me” “kendimi” demektir: “me llamo” kelimesi kelimesine “kendimi çağırıyorum” anlamına gelir.",
+   "why": [
+    "“Te” “kendini” demektir. Kendi adını söylerken “me” kullanılır."
+   ],
+   "otherwise": "Önce “me”, sonra “llamo”, sonra isim gelir."
+  },
+  "names:11": {
+   "hint": "“Te” “kendini” demektir: “te llamas” kelimesi kelimesine “kendini çağırıyorsun” anlamına gelir.",
+   "why": [
+    "“Me” “kendimi” demektir. Karşındakine sorarken “te” kullanılır."
+   ],
+   "otherwise": "Önce “cómo”, sonra “te”, sonra “llamas” gelir."
+  },
+  "el-la:16": {
+   "hint": "Casa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+   "why": [
+    "Casa bir “la” kelimesidir, “el” onu çekemez.",
+    "Casa bir “la” kelimesidir. Bağlanabilmesi için “rojo” yerine “roja” gerekir."
+   ],
+   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+  },
+  "el-la:17": {
+   "hint": "Gato bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+   "why": [
+    "Gato bir “el” kelimesidir, “la” onu çekemez.",
+    "Gato bir “el” kelimesidir. Bağlanabilmesi için “negra” yerine “negro” gerekir."
+   ],
+   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+  },
+  "el-la:18": {
+   "hint": "Libro bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+   "why": [
+    "Libro bir “el” kelimesidir, “la” onu çekemez.",
+    "Libro bir “el” kelimesidir. Bağlanabilmesi için “roja” yerine “rojo” gerekir."
+   ],
+   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+  },
+  "el-la:19": {
+   "hint": "Mesa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+   "why": [
+    "Mesa bir “la” kelimesidir, “el” onu çekemez.",
+    "Mesa bir “la” kelimesidir. Bağlanabilmesi için “negro” yerine “negra” gerekir."
+   ],
+   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+  }
+ }
+}

@@ -13,7 +13,8 @@ const ADDRESS = /https?:\/\/[^\s"'`<>()\\]+/g;
 /** Ways a page can ask the network for something. */
 const REQUEST = /\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|EventSource|sendBeacon|\bimport\s*\(|importScripts/;
 
-before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+// `npm test` has built already, and a second build would pull the app from under the other files.
+if (!process.env.FORCELANGUAGE_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
 
 async function files(...path: string[]): Promise<{ name: string; text: string }[]> {
   const entries = await readdir(join(root, ...path), { withFileTypes: true, recursive: true });
