@@ -33,6 +33,7 @@ export const CALLS: Record<string, Check[]> = {
   endRide: [],
   skip: [],
   openPc: [],
+  close: [],
   setSettings: [fields({ minutes, startWithWindows: flag, sounds: flag }, false)],
   setLine: [text],
   placementStart: [text],

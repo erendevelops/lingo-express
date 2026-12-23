@@ -20,10 +20,10 @@ export interface RideStep extends Step { key: string; group: string; review: boo
 export interface Verdict { correct: boolean; wrongAt?: number; reason?: string }
 
 export interface WordRow { id: string; text: string; reading: string; meaning: string; kind: ItemKind; strength: 1 | 2 | 3; comesBack: string; reviewed: boolean }
-export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later' }[]; strip: { text: string; state: 'did' | 'next' | 'later' }[]; words: WordRow[]; rides: number }
+export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later' }[]; strip: { text: string; state: 'did' | 'next' | 'later' }[]; words: WordRow[]; rides: number; unreviewed: boolean }
 export type Phase = 'welcome' | 'due' | 'riding' | 'arrived' | 'free';
 export interface RideResult { early: boolean; reached: string[]; tickets: { text: string; meaning: string; correct: boolean }[]; opensPc: boolean }
-export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number }[]; result?: RideResult }
+export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; /** Which of the week's days is today. */ today: number; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number }[]; result?: RideResult }
 
 /** What the screens can ask of the app. */
 export interface AppBridge {
@@ -36,6 +36,8 @@ export interface AppBridge {
   endRide(): Promise<Snapshot>;
   skip(): Promise<Snapshot>;
   openPc(): Promise<void>;
+  /** Puts the app out of the way. Refused while locked. */
+  close(): Promise<void>;
   setSettings(s: Partial<Settings>): Promise<Snapshot>;
   setLine(id: string): Promise<Snapshot>;
   placementStart(line: string): Promise<{ step: RideStep | null; pack: Pack }>;
@@ -44,4 +46,6 @@ export interface AppBridge {
   activity(): void;
   alive(): void;
   on(event: 'tick' | 'time-up' | 'changed', fn: (data: { secondsLeft: number; held: boolean }) => void): void;
+  /** Whether the window can be seen at all. */
+  on(event: 'shown', fn: (data: { shown: boolean }) => void): void;
 }

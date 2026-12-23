@@ -2,9 +2,9 @@
 // A sandboxed preload script is CommonJS and can only require Electron.
 {
   const { contextBridge, ipcRenderer } = require('electron') as typeof import('electron');
-  const EVENTS = ['tick', 'time-up', 'changed'];
+  const EVENTS = ['tick', 'time-up', 'changed', 'shown'];
   const calls = [
-    'snapshot', 'startRide', 'answer', 'traced', 'more', 'endRide', 'skip', 'openPc',
+    'snapshot', 'startRide', 'answer', 'traced', 'more', 'endRide', 'skip', 'openPc', 'close',
     'setSettings', 'setLine', 'placementStart', 'placementAnswer', 'finishWelcome', 'activity', 'alive',
   ];
   const bridge: Record<string, (...args: any[]) => unknown> = Object.fromEntries(

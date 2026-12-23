@@ -1,0 +1,94 @@
+// The app's own controls: the driver's lever and the switch with a train. No default browser controls.
+import { h, svg } from './dom.ts';
+import { set, spring } from './motion.ts';
+import { snd } from './sound.ts';
+
+const LOWEST = 5;
+const HIGHEST = 10;
+const clampMinutes = (n: number) => Math.max(LOWEST, Math.min(HIGHEST, n));
+/** The angle of the lever at so many minutes. */
+const angle = (n: number) => -55 + (n - LOWEST) * 22;
+
+/** The ride length, clicking into each minute. */
+export function lever(minutes: number, onchange: (minutes: number) => void): HTMLElement {
+  let value = clampMinutes(minutes);
+  const space = 'http://www.w3.org/2000/svg';
+  const arc = svg([], { box: '0 0 300 156', name: 'arc' });
+  for (const [d, stroke, width] of [['M62 72A112 112 0 0 1 238 72', '#b5c2bb', '10'], ['M96 142h108', '#0d1a16', '12']] as const) {
+    const path = document.createElementNS(space, 'path');
+    for (const [name, each] of Object.entries({ d, stroke, 'stroke-width': width })) path.setAttribute(name, each);
+    arc.append(path);
+  }
+  const arm = h('span', { class: 'arm' });
+  const numbers = Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => {
+    const n = LOWEST + i;
+    const a = (angle(n) * Math.PI) / 180;
+    const label = h('b', { 'data-n': n }, String(n));
+    label.style.left = `${150 + Math.sin(a) * 134}px`;
+    label.style.top = `${136 - Math.cos(a) * 122}px`;
+    return label;
+  });
+  const el = h('div', { class: 'lever', role: 'slider', tabindex: 0, 'aria-label': 'Ride length', 'aria-valuemin': LOWEST, 'aria-valuemax': HIGHEST }, arc, arm, ...numbers);
+
+  const paint = (first: boolean) => {
+    el.setAttribute('aria-valuenow', String(value));
+    el.setAttribute('aria-valuetext', `${value} minutes`);
+    for (const label of numbers) label.classList.toggle('on', Number(label.dataset.n) === value);
+    if (first) set(arm, { r: angle(value) });
+    else spring(arm, { r: angle(value) }, 520, 21);
+  };
+  const aim = (n: number) => {
+    if (n === value) return;
+    value = n;
+    paint(false);
+    snd.punch();
+    onchange(value);
+  };
+  paint(true);
+
+  let holding = false;
+  const at = (event: PointerEvent) => {
+    const box = el.getBoundingClientRect();
+    const degrees = (Math.atan2(event.clientX - box.left - 150, box.top + 136 - event.clientY) * 180) / Math.PI;
+    aim(clampMinutes(Math.round((degrees + 55) / 22) + LOWEST));
+  };
+  el.onpointerdown = (event) => {
+    holding = true;
+    el.setPointerCapture(event.pointerId);
+    at(event);
+  };
+  el.onpointermove = (event) => {
+    if (holding) at(event);
+  };
+  el.onpointerup = el.onpointercancel = () => void (holding = false);
+  el.onkeydown = (event) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+    if (!step && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    aim(step ? clampMinutes(value + step) : event.key === 'Home' ? LOWEST : HIGHEST);
+  };
+  return el;
+}
+
+/** A train running between two stops, with On or Off in words. */
+export function toggle(label: string, on: boolean, onchange: (on: boolean) => void): HTMLElement {
+  let value = on;
+  const knob = h('span', { class: 'kn' });
+  const word = h('span', { class: 'tx' });
+  const el = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-label': label }, h('span', { class: 'tr' }, knob), word);
+  const paint = (first: boolean) => {
+    el.setAttribute('aria-checked', String(value));
+    word.textContent = value ? 'On' : 'Off';
+    const x = value ? 62 : 0;
+    if (first) set(knob, { x });
+    else spring(knob, { x }, 210, 17);
+  };
+  paint(true);
+  el.onclick = () => {
+    value = !value;
+    onchange(value);
+    paint(false);
+    snd.clack(1.4);
+  };
+  return el;
+}

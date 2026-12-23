@@ -21,6 +21,12 @@ export function weekView(days: AppState['days'], now: Date): Snapshot['week'] {
   });
 }
 
+/** The place of today in the week, Monday first. */
+export function weekday(now: Date): number {
+  const [year, month, day] = dayKey(now).split('-').map(Number) as [number, number, number];
+  return (new Date(year, month - 1, day).getDay() + 6) % 7;
+}
+
 export function lineView(pack: Pack, progress: LineProgress, now: Date): LineInfo {
   const state = (stop: number): 'did' | 'next' | 'later' => (stop < progress.stop ? 'did' : stop === progress.stop ? 'next' : 'later');
   const stops = pack.units.flatMap((unit) => unit.stops.map((stop) => ({ unit: unit.name, stop })));
@@ -48,5 +54,6 @@ export function lineView(pack: Pack, progress: LineProgress, now: Date): LineInf
     strip: strip.slice(from, from + STRIP_LENGTH).map(({ text, state }) => ({ text, state })),
     words,
     rides: progress.rides,
+    unreviewed: Object.values(pack.items).some((item) => !item.reviewed),
   };
 }

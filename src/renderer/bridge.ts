@@ -1,0 +1,18 @@
+// The page's way to main, and plain words for what goes wrong there.
+import type { AppBridge } from '../shared/types.ts';
+
+export const app = (window as unknown as { app: AppBridge }).app;
+
+const SENTENCES: [RegExp, string][] = [
+  [/Open the PC first/, 'Open your PC first, then ride again.'],
+  [/No skips left/, 'No skips left until Monday.'],
+  [/already settled|no ride waiting/, 'There is no ride to skip any more.'],
+];
+const OTHERWISE = 'That didn’t work. Try once more, and if it still doesn’t, restart the app. Ctrl+Alt+Del always works.';
+
+/** Main's own error text is for the log, never for the screen. */
+export function plain(error: unknown): string {
+  console.warn(error);
+  const message = String((error as Error)?.message ?? error);
+  return SENTENCES.find(([pattern]) => pattern.test(message))?.[1] ?? OTHERWISE;
+}

@@ -153,6 +153,12 @@ function mainWindow(): BrowserWindow {
     if (!fromOwnPage(event.url, page)) event.preventDefault();
   });
   contents.on('will-attach-webview', (event) => event.preventDefault());
+  // With background throttling off the page cannot tell that nobody sees it, so it is told.
+  const report = () => {
+    if (!contents.isDestroyed()) contents.send('event:shown', { shown: window.isVisible() && !window.isMinimized() });
+  };
+  contents.on('did-finish-load', report);
+  for (const change of ['show', 'hide', 'minimize', 'restore'] as const) window.on(change as 'show', report);
   window.on('close', (event) => {
     if (quitting) return;
     event.preventDefault();

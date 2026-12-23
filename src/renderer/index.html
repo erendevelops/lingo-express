@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
   <title>ForceLanguage</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center;
-      background: #edf2ee; color: #1d2b26; font: 18px 'Segoe UI', sans-serif; }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>ForceLanguage</h1>
-    <p id="phase"></p>
-  </main>
+  <canvas id="scene" aria-hidden="true" hidden></canvas>
+  <div id="ui" hidden>
+    <div id="win"></div>
+    <section class="msg" id="msg"></section>
+    <div id="sill"></div>
+  </div>
+  <div id="dash">
+    <nav class="side"></nav>
+    <main class="page"></main>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

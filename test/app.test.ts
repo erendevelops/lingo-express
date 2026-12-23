@@ -89,12 +89,12 @@ function assertOutOfSight(text: string) {
 test('the app starts at the welcome, and its page can reach nothing but the bridge', async (t) => {
   const data = await folder(t);
   const app = await start(t, { data });
-  await app.wait(`document.getElementById('phase').textContent === 'welcome'`);
+  await app.wait(`document.documentElement.dataset.phase === 'welcome'`);
   assert.equal(await app.js(`app.snapshot().then((s) => s.phase)`), 'welcome');
   assert.deepEqual(await app.js(`[typeof require, typeof process, typeof module, typeof ipcRenderer]`), ['undefined', 'undefined', 'undefined', 'undefined']);
   assert.deepEqual(
     await app.js(`Object.keys(window.app).sort()`),
-    ['activity', 'alive', 'answer', 'endRide', 'finishWelcome', 'more', 'on', 'openPc', 'placementAnswer', 'placementStart', 'setLine', 'setSettings', 'skip', 'snapshot', 'startRide', 'traced'],
+    ['activity', 'alive', 'answer', 'close', 'endRide', 'finishWelcome', 'more', 'on', 'openPc', 'placementAnswer', 'placementStart', 'setLine', 'setSettings', 'skip', 'snapshot', 'startRide', 'traced'],
   );
   assert.equal(await app.js(`window.open('https://example.com')`), null);
   await app.js(`location.href = 'https://example.com/'`);
@@ -104,7 +104,7 @@ test('the app starts at the welcome, and its page can reach nothing but the brid
   assert.match(await app.js<string>(`location.href`), /^file:.*renderer\/index\.html$/);
 
   await app.js(`window.before = true; location.reload()`);
-  await app.wait(`!window.before && document.getElementById('phase')?.textContent === 'welcome'`);
+  await app.wait(`!window.before && document.documentElement.dataset.phase === 'welcome'`);
 
   assert.deepEqual(await app.js(`[innerWidth, innerHeight]`), [1440, 860]);
   await app.shot(join(data, 'shot.png'));

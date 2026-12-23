@@ -9,7 +9,7 @@ import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday 
 import type { AppBridge, AppState, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
 import { RideClock } from './clock.ts';
 import { clampMinutes, type Store } from './store.ts';
-import { lineView, weekView } from './view.ts';
+import { lineView, weekday, weekView } from './view.ts';
 
 export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
 
@@ -228,6 +228,13 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#requireUnlocked();
     this.#result = undefined;
     if (this.#opening) this.#open();
+  }
+
+  /** The dashboard's Close: out of the way, whether or not an opening was still to come. */
+  async close(): Promise<void> {
+    this.#requireUnlocked();
+    this.#result = undefined;
+    this.#open();
   }
 
   /** The record is on disk before this returns: Windows may end the process as soon as it does. */
@@ -526,6 +533,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
         settings: this.#state.settings,
         skipsLeft: skipsLeft(this.#state, now),
         week: weekView(this.#state.days, now),
+        today: weekday(now),
         line: lineView(this.#packs.get(lineId)!, this.#progress(lineId), now),
         lines,
         ...(phase === 'arrived' && { result: this.#result }),

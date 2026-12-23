@@ -235,6 +235,7 @@ test('while locked, settings, the line and Close wait', async (t) => {
     await assert.rejects(app.setSettings({ minutes: 5 }), during);
     await assert.rejects(app.setLine('spanish'), during);
     await assert.rejects(app.openPc(), during);
+    await assert.rejects(app.close(), during);
     await assert.rejects(app.endRide(), during);
     if (during === 'due') await app.startRide();
   }
@@ -277,6 +278,12 @@ test('Open My PC opens it once, and the fallback then does nothing', async (t) =
   pass(30);
   assert.equal(opened(), 1);
   assert.equal((await app.snapshot()).phase, 'free');
+});
+
+test('Close puts an unlocked app out of the way, with no opening to come', async (t) => {
+  const { app, opened } = await setup(t);
+  await app.close();
+  assert.equal(opened(), 1);
 });
 
 test('a clock set back after time-up still opens the PC', async (t) => {
