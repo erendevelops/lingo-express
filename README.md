@@ -63,7 +63,7 @@ npm start
 
 The first time, the app asks you to:
 
-1. Choose a language (each one is called a line).
+1. Choose the language to learn (each one is called a line). The same screen lets you choose the language of the app.
 2. Choose the ride length: 5 to 10 minutes. It is 7 unless you change it.
 3. Say what you already know, if you like. A short check finds your starting place.
 4. Read the rules about skips and emergencies.
@@ -71,13 +71,17 @@ The first time, the app asks you to:
 
 Nothing is locked on the day you set it up. You can take a ride straight away if you want to.
 
-Once a day’s ride is done or skipped, extra rides practise what you have met and do not move you along the line, so tomorrow’s lesson stays for tomorrow.
+Once a day’s ride is done or skipped, and once you have learnt something, extra rides practise what you have met and do not move you along the line, so tomorrow’s lesson stays for tomorrow. Before you have learnt anything, such a ride teaches the next stop instead.
 
 **Turn on Start with Windows if you want the lock to come by itself.** With it off, the lock only comes while the app is already running.
 
 The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar. If it is not there, run `npm start` again.
 
 Until there is an installer, keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, turn the setting off and on again.
+
+### The language of the app
+
+The app is in English or Turkish. A new install starts in Turkish if Windows is in Turkish, and in English otherwise. You can change it on the first screen, or later under **Settings**. Your progress stays as it is.
 
 ### Looking around without any lock
 
@@ -101,6 +105,8 @@ A new day starts at 04:00, not at midnight. If you are already working at 04:00,
 **What it does.** It fills the screen, stays on top, and covers your other monitors. It steps out of the way while Task Manager is open, and comes back a few seconds after you close it. It looks for Task Manager every few seconds, so give it a moment to notice. If Task Manager is already open, the lock stays out of the way until you close it. If Windows cannot say whether it is still open, the lock comes back after about half a minute.
 
 **How it ends.** Press **Depart** and do your ride. When the ride is over, press **Open My PC**, or wait and it opens by itself.
+
+**What you see afterwards.** The app says what you did: the stops you finished or got further in, what you got right first time, and what you missed. What you missed comes back for review. The stops of your unit are shown as a line, with the finished ones ticked and a ring that fills as you get through the one you are at.
 
 The ride clock only runs while you are using the app. After 45 seconds with no mouse or keyboard input, it waits for you. So the PC does **not** open just because you walked away.
 
@@ -153,7 +159,7 @@ The data folder holds your progress and settings (`state.json`, with a backup) a
 
 ## What the course contains today
 
-The course is small and unfinished.
+The course is small and unfinished. Both lines can be studied with the meanings and explanations in English or in Turkish.
 
 **Japanese Line: hiragana only.** 18 stops, with 105 characters and combinations and 85 words. It covers the basic characters, the voiced ones, the joined sounds and the small tsu. You trace most characters, recognise them, and build and read words. Tracing can be skipped. There is no katakana, no kanji and no sentences yet.
 
@@ -191,6 +197,7 @@ A pack is a folder in `packs/`. It holds data only, never code. The easiest way 
 | `items.json` | A list. Each item has `id`, `kind`, `text`, `reading`, `meaning`, `source` and `reviewed` |
 | `strokes.json` | Only for tracing: the stroke paths for each traced text |
 | `SOURCES.md`, `LICENSE` | Where the content came from, and its licence text. Shown in Settings |
+| `text/tr.json` | Optional: the pack’s own texts in Turkish |
 
 The main rules:
 
@@ -209,3 +216,27 @@ npm run validate
 ```
 
 A good pack prints a line such as `spanish: ok (28 items, 5 stops)`. A bad one prints a list of what to fix. Then end the app if it is running, and run `npm start` to build the pack into it. Only add content that you are allowed to share.
+
+### A pack in another language
+
+A pack’s own texts are in English. To add Turkish, put them again in `text/tr.json` in the pack’s folder; `packs/spanish/text/tr.json` is an example. Turkish is the only other language the app has so far.
+
+| Part | What it holds |
+| --- | --- |
+| `lineName`, `language` | The names of the line and of the language it teaches |
+| `comingLater` | The same units and stops as in `pack.json`, as `unit` and `stops` |
+| `units` | For each unit id, its name |
+| `stops` | For each stop id, its `name`, `title` and `summary` |
+| `items` | For each item id, its `meaning`, its `note` and `confuse` if it has them, and a `reading` if it is written differently |
+| `steps` | For each step that has a `hint`, `why` or `otherwise`, those texts. The key is the stop id and the step’s place, counted from 0, such as `hola:10` |
+| `typing` | Optional: other ways a reading may be typed |
+
+The file has to be complete and hold nothing extra. If it is not, the app leaves it out and shows that pack in English. `npm run validate` says what is wrong.
+
+## Tests
+
+```
+npm test
+```
+
+This builds the app and runs every test. Many of them start the app with its window off every screen, in development mode and with a temporary data folder, so they do not lock your PC or touch your progress. They take several minutes. `npm run check` checks the types.
