@@ -288,6 +288,11 @@ Rules:
 - `week`: Monday to Sunday labels; `missed` for past days with no record since first use, otherwise `later`.
 - `strip`: characters or items of the current stop, padded with neighbouring stops to at most 10.
 
+- [ ] **Step 0:** Engine follow-ups, tests first, committed separately as `fix: engine edge cases from review`:
+  - `daysAway` ignores `done` days later than today, so a clock error cannot hide the real last ride.
+  - `grade`: after a wrong answer, a right answer on the same day (04:00 day) leaves the card unchanged, so the item still comes back tomorrow. A wrong answer always counts.
+  - `firstSteps`/`moreSteps`: a long absence means reviews only when at least 2 items are known; otherwise the stop is taught, so one item never repeats back to back.
+  - Spanish `hola` stop: put the `read` step of `buenos días` first among the reads, so it is not asked twice running. The simulation test checks that no item is asked twice running anywhere.
 - [ ] **Step 1:** Write failing tests with a fake host and controllable `now`, one per rule above, plus: damaged JSON loads the backup; both damaged gives fresh state; two `save` calls at once leave valid JSON; 7-minute ride with constant activity ends at 420 s; answering with an unknown key rejects and changes nothing; answering the same key twice counts once.
 - [ ] **Step 2:** Run, see failures. **Step 3:** Implement. **Step 4:** `npm test`, `npm run check` pass. **Step 5:** Commit `feat: saved state, ride clock and app service`.
 
