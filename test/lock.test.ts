@@ -36,6 +36,8 @@ function screenAndWindow() {
     ...listen('window'),
     setKiosk: note('kiosk'), setAlwaysOnTop: note('onTop'), focus: note('focus'), moveTop: note('moveTop'),
     restore: () => { state.minimised = false; calls.push('restore'); },
+    // As on Windows, minimising tells whoever listens, at once.
+    minimize: () => { state.minimised = true; calls.push('minimize'); handlers.get('window minimize')?.(); },
     isMinimized: () => state.minimised, isDestroyed: () => false,
     setBounds: note('bounds'), getBounds: () => displays[0]!.bounds,
   };
@@ -45,6 +47,7 @@ function screenAndWindow() {
     setBounds = note('coverBounds');
     setAlwaysOnTop = note('coverOnTop');
     showInactive = note('coverShow');
+    hide = note('coverHide');
     destroy = note('coverDestroy');
     isDestroyed = () => false;
   };
@@ -120,41 +123,91 @@ test('locked, the window is a kiosk on top, the other screen is covered and focu
   assert.equal(handlers.size, 0);
 });
 
-test('while Task Manager runs the lock steps back, and takes its place again when it closes', async (t) => {
+/** What would show the lock or raise it. */
+const RAISES = /^(kiosk true|onTop true|coverOnTop true|coverShow|cover |focus|moveTop|restore)/;
+
+test('while Task Manager runs the lock is out of the way altogether, and comes back when it closes', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { calls, handlers, state, electron } = screenAndWindow();
   const taking = takeover(modeFrom({}), electron);
   taking.apply();
   await settle();
+  assert.equal(taking.aside, false);
 
   calls.length = 0;
   state.taskManager = true;
   handlers.get('window blur')!();
   assert.equal(calls.length, 0, 'nothing before the check answers');
   await settle();
-  assert.deepEqual(calls, ['onTop false', 'coverOnTop false']);
+  assert.deepEqual(calls, ['kiosk false', 'onTop false', 'minimize', 'coverHide']);
+  assert.equal(taking.aside, true);
 
-  // It stays back, checking every 2 s, whatever else happens to the window.
+  // It stays away, looking every 2 s, and minimising brings nothing back.
   calls.length = 0;
   const before = state.checks;
   handlers.get('window minimize')!();
-  handlers.get('screen display-added')!();
   await settle();
-  t.mock.timers.tick(2000);
-  await settle();
-  t.mock.timers.tick(2000);
-  await settle();
+  assert.equal(state.checks, before, 'its own minimising asks nothing');
+  for (let n = 0; n < 2; n++) {
+    t.mock.timers.tick(2000);
+    await settle();
+  }
   assert.ok(state.checks >= before + 2);
-  assert.deepEqual(calls.filter((call) => /focus|moveTop|restore|onTop true|OnTop true/.test(call)), []);
+  assert.equal(calls.length, 0);
 
-  calls.length = 0;
   state.taskManager = false;
   t.mock.timers.tick(2000);
   await settle();
-  assert.ok(calls.includes('onTop true "screen-saver"'));
-  assert.ok(calls.includes('coverOnTop true "screen-saver"'));
-  assert.ok(calls.includes('focus'));
+  // The order of apply().
+  assert.deepEqual(calls, ['restore', 'kiosk true', 'onTop true "screen-saver"', 'coverShow', 'coverOnTop true "screen-saver"', 'focus', 'moveTop']);
+  assert.equal(taking.aside, false);
   taking.undo();
+});
+
+test('a screen that changes while the lock is out of the way is covered only when it returns', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { calls, handlers, displays, state, electron } = screenAndWindow();
+  state.taskManager = true;
+  const taking = takeover(modeFrom({}), electron);
+  taking.apply();
+  await settle();
+
+  calls.length = 0;
+  displays.push({ id: 3, bounds: { x: -800, y: 0, width: 800, height: 600 } });
+  handlers.get('screen display-added')!();
+  handlers.get('screen display-metrics-changed')!();
+  await settle();
+  assert.equal(calls.length, 0);
+
+  state.taskManager = false;
+  t.mock.timers.tick(2000);
+  await settle();
+  assert.equal(calls.filter((call) => call.startsWith('cover ')).length, 2);
+  assert.equal(calls.filter((call) => call === 'coverDestroy').length, 1);
+  assert.equal(calls.filter((call) => call === 'coverOnTop true "screen-saver"').length, 2);
+  assert.ok(calls.indexOf('kiosk true') < calls.findIndex((call) => call.startsWith('cover ')));
+  taking.undo();
+});
+
+test('undone while out of the way, everything stays released', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { calls, handlers, state, electron } = screenAndWindow();
+  state.taskManager = true;
+  const taking = takeover(modeFrom({}), electron);
+  taking.apply();
+  await settle();
+
+  calls.length = 0;
+  taking.undo();
+  assert.ok(calls.includes('kiosk false') && calls.includes('onTop false') && calls.includes('coverDestroy'));
+  assert.deepEqual(calls.filter((call) => RAISES.test(call)), []);
+  assert.equal(handlers.size, 0);
+  assert.equal(taking.aside, false);
+  calls.length = 0;
+  state.taskManager = false;
+  t.mock.timers.tick(10_000);
+  await settle();
+  assert.equal(calls.length, 0);
 });
 
 test('a Task Manager that starts late is seen 1 s or 3 s after the focus is lost', async (t) => {
@@ -174,7 +227,7 @@ test('a Task Manager that starts late is seen 1 s or 3 s after the focus is lost
     calls.length = 0;
     t.mock.timers.tick(after === 1000 ? 1000 : 2000);
     await settle();
-    assert.ok(calls.includes('onTop false'), `${after}`);
+    assert.ok(calls.includes('minimize'), `${after}`);
     taking.undo();
   }
 });

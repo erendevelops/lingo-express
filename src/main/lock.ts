@@ -58,7 +58,12 @@ export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSett
   app.setLoginItemSettings({ openAtLogin: on, args: [`"${appPath}"`, '--background'] });
 }
 
-export interface Takeover { apply(): void; undo(): void }
+export interface Takeover {
+  apply(): void;
+  undo(): void;
+  /** Out of the way for Task Manager: nothing may show or raise the window now. */
+  readonly aside?: boolean;
+}
 
 /**
  * Whether a program with this image name runs. A search that fails or takes too long says no, so that
@@ -85,16 +90,18 @@ export function each(...steps: (() => void)[]) {
 
 /**
  * The window part of the lock. Task Manager is the way out in an emergency, so while it runs the lock
- * stops being on top and leaves the focus alone.
+ * gets out of the way altogether, whatever Windows would make of the order of the windows.
  */
 export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; taskManagerOpen(): Promise<boolean> }): Takeover {
-  if (!mode.takeOver) return { apply() {}, undo() {} };
+  if (!mode.takeOver) return { apply() {}, undo() {}, aside: false };
   const { win, screen, Cover } = o;
   let covers: BrowserWindow[] = [];
   let applied = false;
   /** On top and holding the focus: not before the first look for Task Manager, and not while it runs. */
   let onTop = false;
   let steppedBack = false;
+  /** The screens changed while the covers were hidden. */
+  let outdated = false;
   /** Changes with every apply and undo, so that an answer from before is not used. */
   let turn = 0;
   let looking = false;
@@ -128,17 +135,26 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
     win.focus();
     win.moveTop();
   };
+  /** On top with the focus, after the first look or coming back, in the order of `apply`. */
   const takePlace = () => {
+    const returning = steppedBack;
     onTop = true;
     steppedBack = false;
     clearTimeout(again);
-    each(restore, () => win.setAlwaysOnTop(true, 'screen-saver'), ...covers.map((c) => () => c.setAlwaysOnTop(true, 'screen-saver')), hold);
+    const coverAgain = () => {
+      if (returning && outdated) return cover();
+      for (const blank of covers) {
+        each(() => void (returning && blank.showInactive()), () => blank.setAlwaysOnTop(true, 'screen-saver'));
+      }
+    };
+    each(restore, () => void (returning && win.setKiosk(true)), () => win.setAlwaysOnTop(true, 'screen-saver'), coverAgain, hold);
   };
   const stepBack = () => {
     if (!steppedBack) {
       onTop = false;
+      // Set first: minimising is heard at once, and must not be undone.
       steppedBack = true;
-      each(() => win.setAlwaysOnTop(false), ...covers.map((c) => () => c.setAlwaysOnTop(false)));
+      each(() => win.setKiosk(false), () => win.setAlwaysOnTop(false), () => win.minimize(), ...covers.map((blank) => () => blank.hide()));
     }
     clearTimeout(again);
     again = setTimeout(look, STEPPED_BACK_MS);
@@ -171,8 +187,12 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       soon.add(timer);
     }
   };
-  const onMinimize = () => void look();
+  const onMinimize = () => void (steppedBack || look());
   const onScreens = () => {
+    if (steppedBack) {
+      outdated = true;
+      return;
+    }
     each(() => win.setKiosk(false), () => win.setKiosk(true), cover);
     if (onTop) each(hold);
   };
@@ -182,9 +202,12 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
   };
 
   return {
+    get aside() {
+      return steppedBack;
+    },
     apply() {
       applied = true;
-      onTop = steppedBack = false;
+      onTop = steppedBack = outdated = false;
       turn++;
       restore();
       win.setKiosk(true);
@@ -199,6 +222,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
     undo() {
       if (!applied) return;
       applied = false;
+      steppedBack = false;
       turn++;
       clearTimeout(again);
       for (const timer of soon) clearTimeout(timer);
@@ -296,6 +320,10 @@ export class Lock {
   /** True from the moment the lock is asked for until it is released. */
   get locked() {
     return this.#locked;
+  }
+
+  get aside() {
+    return this.#parts.takeover.aside ?? false;
   }
 
   async engage(): Promise<void> {

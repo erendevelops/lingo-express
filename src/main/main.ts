@@ -94,7 +94,8 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', (_event, argv) => {
     const window = failure ?? win;
-    if (!window || argv.includes('--background')) return;
+    // While the lock is out of the way for Task Manager, nothing brings its window up.
+    if (!window || argv.includes('--background') || (window === win && lock?.aside)) return;
     revive(window);
     reveal(mode, window);
   });
@@ -178,7 +179,7 @@ const host: Host = {
     if (!win || !lock || !pageLoaded) throw new Error('There is no page to lock on');
     console.log('locking');
     revive(win);
-    reveal(mode, win);
+    if (!lock.aside) reveal(mode, win);
     void lock.engage();
   },
   openPc() {
