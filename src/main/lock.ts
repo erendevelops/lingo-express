@@ -68,8 +68,8 @@ export function setAside(mode: Mode, win: BrowserWindow) {
 
 export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSettings'>, on: boolean, appPath: string) {
   if (!mode.takeOver) return;
-  // Windows splits the command line at spaces, so the path is quoted.
-  app.setLoginItemSettings({ openAtLogin: on, args: [`"${appPath}"`, '--background'] });
+  // Electron quotes each of these itself. Quoted here as well, the path would not be found.
+  app.setLoginItemSettings({ openAtLogin: on, args: [appPath, '--background'] });
 }
 
 export interface Takeover {

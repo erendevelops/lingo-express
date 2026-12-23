@@ -449,7 +449,7 @@ test('a running program is found by its image name, and a broken search tells no
 test('the startup entry starts this app in the background', () => {
   const { calls, app } = screenAndWindow();
   setStartup(modeFrom({}), app, true, 'C:\\a b\\app');
-  assert.deepEqual(calls, ['login {"openAtLogin":true,"args":["\\"C:\\\\a b\\\\app\\"","--background"]}']);
+  assert.deepEqual(calls, ['login {"openAtLogin":true,"args":["C:\\\\a b\\\\app","--background"]}']);
 });
 
 /** A lock over a watchdog and a window that only write down what they are asked. */
