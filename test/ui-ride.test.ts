@@ -266,6 +266,32 @@ describe('a wrong answer shows its reason, the right answer and that it comes ba
   });
 });
 
+describe('leaving a board while its flaps still turn', () => {
+  test('leaves the right letters on them, not what they were turning through', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'build')) });
+    await ready(app);
+    // Right after the right letters are asked of the flaps, and well before they have all turned.
+    await app.js(`window.left = new Promise((resolve) => {
+      const board = window.board = document.querySelector('.flapboard');
+      let wrong = false;
+      new MutationObserver((_, watch) => {
+        if (board.classList.contains('no')) return void (wrong = true);
+        if (!wrong) return;
+        watch.disconnect();
+        setTimeout(() => { document.getElementById('next').click(); resolve(); }, 100);
+      }).observe(board, { attributes: true, attributeFilter: ['class'] });
+    }); true`);
+    await answer(app, 'japanese', false);
+    await app.js(`window.left`);
+    await app.wait(`!window.board.isConnected`);
+    await sleep(600);
+    const flaps = await app.js<[string, string[]][]>(`[...window.board.querySelectorAll('.flap')].map((flap) => [flap.getAttribute('aria-label').split(', ')[1], [...flap.children].map((leaf) => leaf.dataset.k)])`);
+    assert.ok(flaps.length > 0);
+    for (const [letter, leaves] of flaps) assert.deepEqual(leaves, [letter, letter, letter, letter]);
+    assert.deepEqual(app.errors, []);
+  });
+});
+
 describe('a right answer is announced as right', () => {
   const cases: [Line, string, Step['type']][] = [
     ['japanese', 'hiragana-a', 'build'],

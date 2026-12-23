@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { allStops, checkPack, readPack, toPack, type RawPack } from '../src/engine/pack.ts';
+import { packCredits } from '../tools/credits.ts';
 
 /** A small pack with every step type. Loosely typed so that tests can break it. */
 function goodPack(): any {
@@ -320,4 +321,13 @@ test('validate-packs fails clearly when there are no packs', async () => {
     assert.equal(run.status, 1);
     assert.match(run.stderr, /No packs found/);
   }
+});
+
+test('the credits are read from a pack that starts with a byte order mark', async (t) => {
+  const packs = await mkdtemp(join(tmpdir(), 'fl-credits-'));
+  t.after(() => rm(packs, { recursive: true, force: true }));
+  await mkdir(join(packs, 'marked'));
+  await writeFile(join(packs, 'marked', 'pack.json'), '\uFEFF{"lineName":"Marked Line","license":"CC0-1.0"}');
+  await writeFile(join(packs, 'marked', 'SOURCES.md'), '\uFEFFOwn words.\n');
+  assert.deepEqual(await packCredits(packs), [{ name: 'Marked Line', license: 'CC0-1.0', sources: 'Own words.', text: null }]);
 });

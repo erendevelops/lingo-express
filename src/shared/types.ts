@@ -23,7 +23,7 @@ export interface WordRow { id: string; text: string; reading: string; meaning: s
 export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later'; /** When the stop is named after a single sign. */ reading?: string }[]; strip: { text: string; state: 'did' | 'next' | 'later' }[]; words: WordRow[]; rides: number; unreviewed: boolean }
 export type Phase = 'welcome' | 'due' | 'riding' | 'arrived' | 'free';
 export interface RideResult { early: boolean; reached: string[]; tickets: { text: string; meaning: string; correct: boolean }[]; opensPc: boolean }
-export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; /** Which of the week's days is today. */ today: number; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number; /** How many stops are built. */ stops: number; paper: string; hatch: string }[]; result?: RideResult }
+export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; /** Which of the week's days is today. */ today: number; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number; /** How many stops are built. */ stops: number; paper: string; hatch: string }[]; /** The ride now running only practises, with no new stop ahead. */ practice?: boolean; result?: RideResult }
 
 /** What the screens can ask of the app. */
 export interface AppBridge {

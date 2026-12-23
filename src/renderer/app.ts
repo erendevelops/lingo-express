@@ -44,7 +44,10 @@ async function reload() {
   sessionStorage.setItem('reloaded', String(Date.now()));
   location.reload();
 }
-addEventListener('error', broke);
+addEventListener('error', (event) => {
+  // The browser saying that a resize observer will hear of a change at the next frame: nothing is broken.
+  if (event.message !== 'ResizeObserver loop completed with undelivered notifications.') broke();
+});
 addEventListener('unhandledrejection', broke);
 void app.alive();
 

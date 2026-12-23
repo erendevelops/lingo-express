@@ -2,6 +2,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { mkdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { AppState } from '../src/shared/types.ts';
 import { startApp, within, type Driver } from '../tools/drive.ts';
@@ -49,6 +51,7 @@ describe('the welcome', () => {
 
     await heading(app, 'Skips and Emergencies');
     assert.match(await text(app, '.page'), /This is a commitment tool, not security\. Ctrl\+Alt\+Del always works\./);
+    assert.match(await text(app, '.rules'), /Ending the app from Task Manager frees your PC\. If you then restart the PC, it can lock again that day\./);
     assert.ok(await app.js(`(() => { const card = document.querySelector('.rules'); return card.scrollHeight <= card.clientHeight + 1; })()`), 'the rules are all on their card');
     await choose(app, /^Continue$/);
 
@@ -70,6 +73,35 @@ describe('the welcome', () => {
     const state = await saved(data);
     assert.deepEqual([state.firstRunDone, state.line, state.settings.minutes, state.settings.startWithWindows], [true, 'japanese', 8, false]);
     assert.deepEqual(app.errors, []);
+  });
+
+  test('a welcome that cannot be saved says so, keeps the choices and the check, and can be finished again', async (t) => {
+    const { app, data } = await start(t);
+    await heading(app, 'Choose Your Line');
+    await choose(app, /^Continue$/);
+    await heading(app, 'How Long Is a Ride?');
+    await tabTo(app, /^5678910$/);
+    await app.key('ArrowRight');
+    await choose(app, /^Continue$/);
+    await choose(app, /^Check What I Know$/);
+    await app.wait(`document.querySelectorAll('.choice').length >= 2`);
+    for (let tries = 0; tries < 30 && !(await app.js(`/Your Place/.test(document.querySelector('h1')?.textContent)`)); tries++) {
+      await app.js(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'I Don’t Know This')?.click()`);
+      await sleep(200);
+    }
+    await choose(app, /^Continue$/);
+    await choose(app, /^Continue$/);
+    await heading(app, 'Before You Go');
+    // A folder where the new state is written first makes every save fail.
+    await mkdir(join(data, 'state.tmp.json'));
+    await choose(app, /^Finish$/);
+    await app.wait(`/couldn’t be saved/.test(document.querySelector('.trouble').textContent)`, 10_000);
+    assert.equal(await app.js(phase('welcome')), true);
+    await rm(join(data, 'state.tmp.json'), { recursive: true });
+    await choose(app, /^Finish$/);
+    await app.wait(phase('free'));
+    const state = await saved(data);
+    assert.deepEqual([state.firstRunDone, state.settings.minutes, state.lines.japanese!.placed], [true, 8, true]);
   });
 
   test('checks what is known with a station sign and four tickets', async (t) => {
@@ -389,6 +421,8 @@ describe('a ride', () => {
     await app.wait(phase('riding'));
     await app.wait(`[...document.querySelectorAll('.leave')].some((each) => each.textContent === 'End Ride')`);
     await sleep(800);
+    // Practice only: the line ends at the stop last passed, not at tomorrow's.
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.step')].map((each) => each.textContent)`), ['Review', 'あ']);
     assert.deepEqual(app.errors, []);
     await choose(app, /^End Ride$/);
     await app.wait(phase('arrived'), 10_000);
@@ -412,6 +446,20 @@ describe('the page and main', () => {
       await logged(data, /lock released: the screen stopped responding/, 12_000);
     });
   }
+
+  test('a resize observer that could not tell of every change is not a broken page', async (t) => {
+    const { app } = await start(t, { state: learner() });
+    await app.wait(phase('due'));
+    // An observer that changes the size of what it observes makes the browser raise this error.
+    await app.js(`window.seen = []; addEventListener('error', (event) => seen.push(event.message));
+      const box = document.body.appendChild(document.createElement('div'));
+      let times = 0;
+      new ResizeObserver(() => { if (times < 3) box.style.height = ++times * 10 + 'px'; }).observe(box);
+      true`);
+    await app.wait(`window.seen.length > 0`);
+    assert.match(await app.js<string>(`window.seen[0]`), /^ResizeObserver loop/);
+    assert.equal(await app.js(`document.documentElement.dataset.broken ?? 'no'`), 'no');
+  });
 
   test('loads itself again after an error while unlocked, once a minute at most', async (t) => {
     const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });

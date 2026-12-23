@@ -9,6 +9,7 @@ import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday 
 import type { AppBridge, AppState, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
 import { RideClock } from './clock.ts';
 import { clampMinutes, type Store } from './store.ts';
+import { AWAY_SECONDS } from './triggers.ts';
 import { lineView, weekday, weekView } from './view.ts';
 
 export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
@@ -34,6 +35,11 @@ interface Ride {
   /** The time left as it was last written down. */
   savedSeconds: number;
   daysAway: number;
+  /** Begun after the day's ride or skip. */
+  extra: boolean;
+  /** When there was last input, and whether a long wait for it ended on a later day than the lock's. */
+  usedAt: number;
+  leftOvernight: boolean;
   /** Every step handed out, of which the first `next` are answered. */
   steps: RideStep[];
   next: number;
@@ -126,6 +132,9 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const now = this.#now();
     if (!isRideDue(this.#state, now)) return;
     if (this.#lockedAt && dayKey(this.#lockedAt) === dayKey(now)) return;
+    // A locked ride that someone is at stays: the PC may only have been locked for a moment around 04:00.
+    const ride = this.#running();
+    if (ride?.locked && !ride.leftOvernight && now.getTime() - ride.usedAt < AWAY_SECONDS * 1000) return;
     this.#lock(now);
   }
 
@@ -280,7 +289,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
 
   #rideContext(ride: Ride) {
     const { minutes } = this.#state.settings;
-    return { pack: ride.pack, progress: this.#progress(ride.lineId), minutes, daysAway: ride.daysAway, at: this.#now() };
+    return { pack: ride.pack, progress: this.#progress(ride.lineId), minutes, daysAway: ride.daysAway, at: this.#now(), extra: ride.extra };
   }
 
   async startRide(): Promise<{ steps: RideStep[]; pack: Pack; secondsLeft: number }> {
@@ -300,8 +309,11 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     clock.activity(now.getTime());
     clock.tick(now.getTime());
     const lineId = this.#lineId();
+    const today = this.#state.days[dayKey(now)]?.status;
     const ride: Ride = {
       locked, lineId, pack: this.#packs.get(lineId)!, clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now),
+      // Extra rides do not use up tomorrow's lesson.
+      extra: !locked && (today === 'done' || today === 'skipped'), usedAt: now.getTime(), leftOvernight: false,
       steps: [], next: 0, verdicts: new Map(), reached: [], tickets: new Map(), noMore: false, over: false,
     };
     ride.steps = firstSteps(this.#rideContext(ride));
@@ -311,7 +323,13 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   }
 
   activity(): void {
-    this.#running()?.clock.activity(this.#now().getTime());
+    const ride = this.#running();
+    if (!ride) return;
+    const now = this.#now();
+    // Noted here because, after a night away, input can come before the wake.
+    if (ride.locked && now.getTime() - ride.usedAt >= AWAY_SECONDS * 1000 && dayKey(now) !== dayKey(this.#lockedAt!)) ride.leftOvernight = true;
+    ride.usedAt = now.getTime();
+    ride.clock.activity(now.getTime());
   }
 
   tick(): void {
@@ -532,22 +550,34 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     return structuredClone({ step: done ? null : asked.at(-1)!, knownStops });
   }
 
+  /** Refused, like a setting, when it cannot be saved. It waits in the same line, so that a second try starts clean. */
   async finishWelcome(s: { minutes: number; startWithWindows: boolean; place: boolean }): Promise<Snapshot> {
+    const turn = this.#choices.then(() => this.#keepWelcome(s));
+    this.#choices = turn.catch(() => {});
+    return turn;
+  }
+
+  async #keepWelcome(s: { minutes: number; startWithWindows: boolean; place: boolean }): Promise<Snapshot> {
     if (this.#state.firstRunDone) throw new Error('The app is already set up');
     const now = this.#now();
+    const before = this.#state;
     this.#applySettings(s);
-    attempt(() => this.#host.setStartup(this.#state.settings.startWithWindows));
     if (s.place && this.#placement) {
       const { lineId, pack, state } = this.#placement;
       this.#state = { ...this.#state, line: lineId };
       // Progress that survived a damaged state file is worth more than a new check.
       if (Object.keys(this.#progress(lineId).cards).length === 0) this.#setProgress(lineId, applyPlacement(state, pack, now));
     }
-    this.#placement = undefined;
     // Today is neither due nor done: the first locked ride comes tomorrow.
     if (isRideDue({ ...this.#state, firstRunDone: true }, now)) this.#state = settleDay(this.#state, now, { status: 'welcome' });
     this.#state = { ...this.#state, firstRunDone: true };
-    await this.#save();
+    if (!(await this.#save())) {
+      this.#state = before;
+      throw new Error('The setup could not be saved');
+    }
+    this.#placement = undefined;
+    // Windows is told only of what was kept.
+    attempt(() => this.#host.setStartup(this.#state.settings.startWithWindows));
     return this.snapshot();
   }
 
@@ -578,6 +608,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
         today: weekday(now),
         line: lineView(this.#packs.get(lineId)!, this.#progress(lineId), now),
         lines,
+        // A ride with a stop's steps in it moves on, whenever it was begun.
+        ...(phase === 'riding' && this.#ride!.extra && this.#ride!.steps.every((step) => step.review) && { practice: true }),
         ...(phase === 'arrived' && { result: this.#result }),
       });
     });

@@ -200,11 +200,16 @@ export function mapPage(s: Snapshot): Page {
       describe();
       reveal(buttons[picked]!);
       // A page that grows a scrollbar, or a window that changes size, is placed again.
+      // Placing changes the size of what is watched, so it waits for the next frame.
+      let frame = 0;
       const watch = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
         if (!map.isConnected) return watch.disconnect();
-        if (map.clientWidth === width) return;
-        layout();
-        reveal(buttons[picked]!);
+        frame = requestAnimationFrame(() => {
+          if (!map.isConnected || map.clientWidth === width) return;
+          layout();
+          reveal(buttons[picked]!);
+        });
       });
       watch.observe(map);
     },

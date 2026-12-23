@@ -337,3 +337,15 @@ for (const [name, pack] of Object.entries(PACKS)) {
     assert.equal(Object.keys(progress.cards).length, Object.keys(pack.items).filter((id) => id !== 'っ').length);
   });
 }
+
+test('an extra ride is reviews and practice only, from the first step on', () => {
+  for (const cards of [cardsFor(['あ']), freshFor(['あ', 'い'])]) {
+    const c = context(japanese, { cards, stop: 1 }, { extra: true });
+    for (const steps of [firstSteps(c), moreSteps(c)]) assert.ok(steps.length > 0 && steps.every((step) => step.review));
+  }
+});
+
+test('an extra ride with nothing to practise teaches the stop, so that it is not empty', () => {
+  const c = context(japanese, {}, { extra: true });
+  for (const steps of [firstSteps(c), moreSteps(c)]) assert.equal(steps.filter((step) => !step.review).length, allStops(japanese)[0]!.steps.length);
+});

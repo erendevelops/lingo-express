@@ -181,16 +181,36 @@ test('closing the app leaves no watchdog behind', async (t) => {
   assert.ok(!running(pid));
 });
 
-test('the lock test releases and quits after 20 seconds, whatever else happens', async (t) => {
+test('the lock test releases and quits after 30 seconds, whatever else happens', async (t) => {
   const data = await folder(t, true);
   const started = Date.now();
   const { exited } = run(t, { data, env: { FORCELANGUAGE_LOCK_TEST: '1' } });
-  await within(exited, 'the lock test to end', 30_000);
-  assert.ok(Date.now() - started >= 19_000);
+  await within(exited, 'the lock test to end', 45_000);
+  assert.ok(Date.now() - started >= 29_000);
   const text = await log(data);
   assert.match(text, / locked\n/);
   assert.match(text, /lock released: the lock test is over/);
   assert.match(text, /lock test over/);
+});
+
+test('started in the background, an app that cannot start still shows why, and never locks', async (t) => {
+  const data = await folder(t);
+  await mkdir(join(data, 'state.json'));
+  const app = await start(t, { data, args: ['--background'] });
+  await app.wait(`/Cannot read state\\.json/.test(document.body.textContent)`);
+  const text = await logged(data, /window shown/, 5000);
+  assert.doesNotMatch(text, /locking/);
+  assertOutOfSight(text);
+});
+
+test('the page is granted no permission', async (t) => {
+  const app = await start(t, { data: await folder(t) });
+  await app.wait(`document.documentElement.dataset.phase === 'welcome'`);
+  assert.deepEqual(
+    await app.js(`Promise.all(['notifications', 'geolocation', 'camera', 'microphone'].map((name) => navigator.permissions.query({ name }).then((each) => each.state)))`),
+    ['denied', 'denied', 'denied', 'denied'],
+  );
+  assert.equal(await app.js(`Notification.requestPermission()`), 'denied');
 });
 
 test('when the app cannot start it says why in a plain window that never locks', async (t) => {

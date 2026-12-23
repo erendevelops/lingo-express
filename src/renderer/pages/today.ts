@@ -98,8 +98,10 @@ function headline(s: Snapshot): { title: (string | HTMLElement)[]; text: (string
   const title = next === undefined ? ['You’ve reached the end of the line.'] : ['Next stop: ', named(next)];
   const today = s.week[s.today]!.state;
   if (s.phase === 'due') return { title, text: [`Your PC opens after a ${NUMBERS[s.settings.minutes]}-minute ride.`] };
-  if (today === 'skipped') return { title, text: ['You skipped today. Extra rides don’t use up tomorrow’s.'] };
-  if (today === 'done' && next !== undefined) return { title, text: ['Tomorrow: ', named(next), '. Extra rides don’t use up tomorrow’s.'] };
+  // With nothing learnt yet there is nothing to practise, and an extra ride teaches the next stop.
+  const extra = s.line.words.length > 0 ? ' Extra rides don’t use up tomorrow’s.' : '';
+  if (today === 'skipped') return { title, text: [`You skipped today.${extra}`] };
+  if (today === 'done' && next !== undefined) return { title, text: ['Tomorrow: ', named(next), `.${extra}`] };
   const last = s.line.stops.findLast((stop) => stop.state === 'did')?.name;
   const where = last === undefined ? [] : [' You last stopped at ', named(last), '.'];
   return { title, text: [`Ride ${rideNumber(s)}.`, ...where] };

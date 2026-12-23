@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CALLS, checkCall, fromOwnPage } from '../src/main/ipc.ts';
-import { Lock, modeFrom, processRunning, reveal, setStartup, startWatchdog, takeover, type Guard } from '../src/main/lock.ts';
+import { secondLaunch } from '../src/main/events.ts';
+import { Lock, modeFrom, processRunning, reveal, revealUnlessAside, setStartup, startWatchdog, takeover, type Guard } from '../src/main/lock.ts';
 import { AppService } from '../src/main/service.ts';
 import { pathToFileURL } from 'node:url';
 
@@ -31,13 +32,16 @@ function screenAndWindow() {
   });
   const note = (name: string) => (...args: unknown[]) => void calls.push([name, ...args.map((arg) => JSON.stringify(arg))].join(' '));
   const displays = [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } }, { id: 2, bounds: { x: 1920, y: 0, width: 1280, height: 720 } }];
-  const state = { minimised: false, taskManager: false, checks: 0 };
+  /** `taskManager` is what a search says: undefined is a search that tells nothing. */
+  const state = { minimised: false, focused: false, taskManager: false as boolean | undefined, checks: 0 };
   const win = {
     ...listen('window'),
-    setKiosk: note('kiosk'), setAlwaysOnTop: note('onTop'), focus: note('focus'), moveTop: note('moveTop'),
+    setKiosk: note('kiosk'), setAlwaysOnTop: note('onTop'), moveTop: note('moveTop'),
+    focus: () => { state.focused = true; calls.push('focus'); },
+    isFocused: () => state.focused,
     restore: () => { state.minimised = false; calls.push('restore'); },
     // As on Windows, minimising tells whoever listens, at once.
-    minimize: () => { state.minimised = true; calls.push('minimize'); handlers.get('window minimize')?.(); },
+    minimize: () => { state.minimised = true; state.focused = false; calls.push('minimize'); handlers.get('window minimize')?.(); },
     isMinimized: () => state.minimised, isDestroyed: () => false,
     setBounds: note('bounds'), getBounds: () => displays[0]!.bounds,
   };
@@ -101,11 +105,13 @@ test('locked, the window is a kiosk on top, the other screen is covered and focu
   assert.equal(calls.filter((call) => call.startsWith('cover ')).length, 1);
 
   calls.length = 0;
+  state.focused = false;
   handlers.get('window blur')!();
   await settle();
   assert.ok(calls.includes('focus'));
   calls.length = 0;
   state.minimised = true;
+  state.focused = false;
   handlers.get('window minimize')!();
   await settle();
   assert.deepEqual(calls.filter((call) => /focus|restore/.test(call)), ['restore', 'focus']);
@@ -158,6 +164,9 @@ test('while Task Manager runs the lock is out of the way altogether, and comes b
   state.taskManager = false;
   t.mock.timers.tick(2000);
   await settle();
+  assert.equal(calls.length, 0, 'one answer is not enough');
+  t.mock.timers.tick(2000);
+  await settle();
   // The order of apply().
   assert.deepEqual(calls, ['restore', 'kiosk true', 'onTop true "screen-saver"', 'coverShow', 'coverOnTop true "screen-saver"', 'focus', 'moveTop']);
   assert.equal(taking.aside, false);
@@ -180,8 +189,10 @@ test('a screen that changes while the lock is out of the way is covered only whe
   assert.equal(calls.length, 0);
 
   state.taskManager = false;
-  t.mock.timers.tick(2000);
-  await settle();
+  for (let n = 0; n < 2; n++) {
+    t.mock.timers.tick(2000);
+    await settle();
+  }
   assert.equal(calls.filter((call) => call.startsWith('cover ')).length, 2);
   assert.equal(calls.filter((call) => call === 'coverDestroy').length, 1);
   assert.equal(calls.filter((call) => call === 'coverOnTop true "screen-saver"').length, 2);
@@ -276,6 +287,149 @@ test('one check at a time, and nothing from a check or a timer once the lock is 
   taking.undo();
 });
 
+/** A lock in place over the stand-ins, with timers that the test moves. */
+async function inPlace(t: TestContext) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const made = screenAndWindow();
+  const taking = takeover(modeFrom({}), made.electron);
+  t.after(() => taking.undo());
+  taking.apply();
+  await settle();
+  made.calls.length = 0;
+  const pass = async (ms: number) => {
+    t.mock.timers.tick(ms);
+    await settle();
+  };
+  return { ...made, taking, pass };
+}
+
+test('a Task Manager that opens without a blur is still seen, within 5 s, for as long as the lock is on', async (t) => {
+  const { calls, state, taking, pass } = await inPlace(t);
+  for (let n = 0; n < 20; n++) await pass(5000);
+  assert.equal(taking.aside, false);
+  state.taskManager = true;
+  await pass(5000);
+  assert.equal(taking.aside, true);
+  assert.ok(calls.includes('minimize'));
+  taking.undo();
+  const checks = state.checks;
+  for (let n = 0; n < 5; n++) await pass(5000);
+  assert.equal(state.checks, checks, 'nothing looks once the lock is off');
+});
+
+test('a periodic look that finds nothing leaves a lock that has the focus alone, and takes the focus back when it has not', async (t) => {
+  const { calls, state, pass } = await inPlace(t);
+  for (const answer of [false, undefined]) {
+    state.taskManager = answer;
+    const checks = state.checks;
+    await pass(5000);
+    await pass(5000);
+    assert.equal(state.checks, checks + 2);
+    assert.deepEqual(calls, []);
+  }
+  // The Start menu kept it, say.
+  state.focused = false;
+  await pass(5000);
+  assert.ok(calls.includes('focus') && calls.includes('onTop true "screen-saver"'), calls.join());
+});
+
+test('out of the way, a search that tells nothing is not taken to say that Task Manager is gone', async (t) => {
+  const { state, taking, pass } = await inPlace(t);
+  const answers = async (...said: (boolean | undefined)[]) => {
+    for (const answer of said) {
+      state.taskManager = answer;
+      await pass(2000);
+    }
+  };
+  await pass(5000);
+  state.taskManager = true;
+  await pass(5000);
+  assert.equal(taking.aside, true);
+  await answers(undefined, undefined, undefined);
+  assert.equal(taking.aside, true);
+  await answers(false, true, false);
+  assert.equal(taking.aside, true, '"running" starts the count again');
+  await answers(undefined);
+  assert.equal(taking.aside, true);
+  await answers(false);
+  assert.equal(taking.aside, false, 'two "not running", a failed search between them');
+});
+
+test('searches that keep failing cannot keep the lock out of the way for ever: it returns after ten in a row', async (t) => {
+  const { state, taking, pass } = await inPlace(t);
+  state.taskManager = true;
+  await pass(5000);
+  state.taskManager = undefined;
+  for (let n = 0; n < 9; n++) await pass(2000);
+  assert.equal(taking.aside, true);
+  await pass(2000);
+  assert.equal(taking.aside, false);
+});
+
+test('covers rebuilt on the way back are not rebuilt again the next time', async (t) => {
+  const { calls, handlers, state, pass } = await inPlace(t);
+  const away = async (change: boolean) => {
+    state.taskManager = true;
+    handlers.get('window blur')!();
+    await settle();
+    if (change) handlers.get('screen display-added')!();
+    state.taskManager = false;
+    calls.length = 0;
+    for (let n = 0; n < 2; n++) await pass(2000);
+    return calls.filter((call) => call.startsWith('cover ')).length;
+  };
+  assert.equal(await away(true), 1);
+  assert.equal(await away(false), 0);
+  assert.ok(calls.includes('coverShow'));
+});
+
+test('while the lock is out of the way, neither the lock coming again nor a second launch brings the window up', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { calls, state, electron } = screenAndWindow();
+  state.taskManager = true;
+  const guard: Guard = { arm() {}, beat() {}, disarm() {}, stop() {}, onDeath() {} };
+  const lock = new Lock({ start: async () => guard, takeover: takeover(modeFrom({}), electron), letGo() {} });
+  t.after(() => lock.release());
+  await lock.engage();
+  await settle();
+  assert.equal(lock.aside, true);
+
+  const win = (electron as { win: never }).win;
+  const shown: string[] = [];
+  const launch = () => secondLaunch([], { window: win, aside: lock.aside, show: () => void shown.push('shown') });
+  calls.length = 0;
+  revealUnlessAside(modeFrom({}), win, lock.aside);
+  await lock.engage();
+  launch();
+  assert.deepEqual([calls, shown], [[], []]);
+
+  lock.release();
+  launch();
+  secondLaunch(['--background'], { window: win, aside: false, show: () => void shown.push('background') });
+  secondLaunch([], { window: undefined, aside: false, show: () => void shown.push('no window') });
+  assert.deepEqual(shown, ['shown']);
+  const open: string[] = [];
+  const note = (name: string) => () => void open.push(name);
+  revealUnlessAside(modeFrom({}), { show: note('show'), focus: note('focus'), isMinimized: () => false } as never, false);
+  assert.deepEqual(open, ['show', 'focus']);
+});
+
+test('the lock test has Electron before its countdown, and gives the lock 30 s with 33 s and 40 s behind it', async () => {
+  const tool = await readFile(join(root, 'tools', 'lock-test.ts'), 'utf8');
+  const before = (first: string, then: string) => {
+    assert.ok(tool.includes(first) && tool.includes(then), `${first}, ${then}`);
+    assert.ok(tool.indexOf(first) < tool.indexOf(then), `${first} comes before ${then}`);
+  };
+  before("'build.mjs'", "require(import.meta.url)('electron')".replace('require', 'createRequire'));
+  before("createRequire(import.meta.url)('electron')", 'It starts in 8 seconds');
+  before('It starts in 8 seconds', 'await sleep(8000)');
+  assert.match(tool, /app\.kill\(\), 40_000\)/);
+  assert.doesNotMatch(tool, /20 seconds|23 seconds/);
+  const main = await readFile(join(root, 'src', 'main', 'main.ts'), 'utf8');
+  assert.match(main, /LOCK_TEST_MS = 30_000;/);
+  assert.match(main, /LOCK_TEST_HARD_MS = 33_000;/);
+});
+
 test('a check that fails counts as not running', async () => {
   const { calls, electron } = screenAndWindow();
   Object.assign(electron, { taskManagerOpen: () => Promise.reject(new Error('no tasklist')) });
@@ -286,10 +440,10 @@ test('a check that fails counts as not running', async () => {
   taking.undo();
 });
 
-test('a running program is found by its image name, and a broken search finds nothing', async () => {
+test('a running program is found by its image name, and a broken search tells nothing', async () => {
   assert.equal(await processRunning('node.exe'), true);
   assert.equal(await processRunning('no-such-program.exe'), false);
-  assert.equal(await processRunning('node.exe', join(root, 'missing.exe')), false);
+  assert.equal(await processRunning('node.exe', join(root, 'missing.exe')), undefined);
 });
 
 test('the startup entry starts this app in the background', () => {

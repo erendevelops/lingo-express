@@ -20,6 +20,8 @@ function flap(el: HTMLElement, others: string[], later: (fn: () => void, ms: num
   const [top, bottom, falling, landing] = leaves as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   el.append(...leaves);
   let shown = '';
+  /** What the flap was last asked to show. */
+  let wanted = '';
   let run = 0;
   const put = (leaf: HTMLElement, text: string) => {
     leaf.dataset.k = text;
@@ -37,8 +39,15 @@ function flap(el: HTMLElement, others: string[], later: (fn: () => void, ms: num
     snd.flap();
   };
   return {
+    /** Shows at once what it was turning to. */
+    settle() {
+      run++;
+      for (const leaf of leaves) put(leaf, wanted);
+      shown = wanted;
+    },
     to(text: string) {
       const id = ++run;
+      wanted = text;
       if (calm.matches) {
         for (const leaf of leaves) put(leaf, text);
         shown = text;
@@ -160,7 +169,8 @@ export const build: Lesson = (step, pack, ui, answer) => {
     destroy() {
       clearTimeout(checking);
       fit.disconnect();
-      for (const turning of board.getAnimations({ subtree: true })) turning.cancel();
+      // The board can stay on screen after this, and must not be left on a letter it was only passing.
+      for (const each of flaps) each.settle();
     },
   };
 };

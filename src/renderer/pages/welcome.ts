@@ -206,7 +206,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       h('ul', {},
         rule('Each morning', 'Your PC stays on this screen until your ride is done.'),
         rule('Two skips a week', 'Back every Monday. A skipped day isn’t made up later.', holes(2)),
-        rule('The emergency exit', 'Ctrl+Alt+Del always works, even mid-ride. Ending the app from Task Manager ends it for that day.')),
+        rule('The emergency exit', 'Ctrl+Alt+Del always works, even mid-ride. Ending the app from Task Manager frees your PC. If you then restart the PC, it can lock again that day.')),
       h('strong', { class: 'plainly' }, 'This is a commitment tool, not security. Ctrl+Alt+Del always works.'));
     show('rules', 'Skips and Emergencies', 'How a morning goes, in plain words.', [card, actions(back('rules'), next('rules'))], '.btn.main');
   }

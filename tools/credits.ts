@@ -11,7 +11,8 @@ export async function packCredits(packs: string): Promise<Credit[]> {
   const folders = (await readdir(packs, { withFileTypes: true })).filter((each) => each.isDirectory()).map((each) => each.name);
   return Promise.all(folders.sort().map(async (folder) => {
     const file = (name: string) => join(packs, folder, name);
-    const manifest = JSON.parse(await readFile(file('pack.json'), 'utf8')) as { lineName: string; license: string };
+    // A byte order mark is dropped, as readPack does.
+    const manifest = JSON.parse((await readFile(file('pack.json'), 'utf8')).replace(/^\uFEFF/, '')) as { lineName: string; license: string };
     return { name: manifest.lineName, license: manifest.license, sources: await read(file('SOURCES.md')), text: await read(file('LICENSE')) };
   }));
 }

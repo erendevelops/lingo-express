@@ -21,6 +21,15 @@ const SEARCH_MS = 1500;
 const LOOK_AGAIN_MS = [1000, 3000];
 /** How often the lock looks, while it has stepped back, whether Task Manager is still there. */
 const STEPPED_BACK_MS = 2000;
+/** For as long as the lock is on it also looks this often: Task Manager can open without a blur, or late. */
+const PATROL_MS = 5000;
+/** Stepped back, the lock comes back after this many searches that say Task Manager is gone, */
+const GONE_ANSWERS = 2;
+/**
+ * or after this many in a row that tell nothing, which is 20 to 35 s: a search can fail for a while on a
+ * busy PC, which is when Task Manager is wanted, and one that never works again must not keep the lock away.
+ */
+const FAILED_ANSWERS = 10;
 
 export interface Mode {
   dev: boolean;
@@ -46,6 +55,11 @@ export function reveal(mode: Mode, win: BrowserWindow) {
   win.focus();
 }
 
+/** Shows the window, unless the lock has stepped back for Task Manager: then nothing may bring it up. */
+export function revealUnlessAside(mode: Mode, win: BrowserWindow, aside: boolean | undefined) {
+  if (!aside) reveal(mode, win);
+}
+
 /** Puts the window out of the way once the PC is open. */
 export function setAside(mode: Mode, win: BrowserWindow) {
   // Off-screen it has no taskbar button, and Windows would draw a minimised stub on the screen.
@@ -65,14 +79,11 @@ export interface Takeover {
   readonly aside?: boolean;
 }
 
-/**
- * Whether a program with this image name runs. A search that fails or takes too long says no, so that
- * nothing wrong here can keep the lock stepped back.
- */
-export function processRunning(image: string, tool = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tasklist.exe')): Promise<boolean> {
+/** Whether a program with this image name runs. A search that fails or takes too long tells nothing. */
+export function processRunning(image: string, tool = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tasklist.exe')): Promise<boolean | undefined> {
   return new Promise((resolve) => {
     execFile(tool, ['/FI', `IMAGENAME eq ${image}`, '/NH'], { windowsHide: true, timeout: SEARCH_MS }, (error, stdout) => {
-      resolve(!error && stdout.toLowerCase().includes(image.toLowerCase()));
+      resolve(error ? undefined : stdout.toLowerCase().includes(image.toLowerCase()));
     });
   });
 }
@@ -92,7 +103,7 @@ export function each(...steps: (() => void)[]) {
  * The window part of the lock. Task Manager is the way out in an emergency, so while it runs the lock
  * gets out of the way altogether, whatever Windows would make of the order of the windows.
  */
-export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; taskManagerOpen(): Promise<boolean> }): Takeover {
+export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; taskManagerOpen(): Promise<boolean | undefined> }): Takeover {
   if (!mode.takeOver) return { apply() {}, undo() {}, aside: false };
   const { win, screen, Cover } = o;
   let covers: BrowserWindow[] = [];
@@ -107,6 +118,10 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
   let looking = false;
   let again: ReturnType<typeof setTimeout> | undefined;
   const soon = new Set<ReturnType<typeof setTimeout>>();
+  let patrol: ReturnType<typeof setInterval> | undefined;
+  /** Since it was last seen: the searches that said Task Manager is gone, and those in a row that told nothing. */
+  let gone = 0;
+  let failed = 0;
 
   const uncover = () => {
     for (const cover of covers.splice(0)) each(() => cover.isDestroyed() || cover.destroy());
@@ -127,6 +142,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       if (onTop) blank.setAlwaysOnTop(true, 'screen-saver');
       blank.showInactive();
     }
+    outdated = false;
   };
   const restore = () => {
     if (win.isMinimized()) win.restore();
@@ -137,6 +153,8 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
   };
   /** On top with the focus, after the first look or coming back, in the order of `apply`. */
   const takePlace = () => {
+    // A lock that holds its place is left alone, so that nothing disturbs what is being typed.
+    if (onTop && win.isFocused()) return;
     const returning = steppedBack;
     onTop = true;
     steppedBack = false;
@@ -149,22 +167,26 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
     };
     each(restore, () => void (returning && win.setKiosk(true)), () => win.setAlwaysOnTop(true, 'screen-saver'), coverAgain, hold);
   };
+  const lookLater = () => {
+    clearTimeout(again);
+    again = setTimeout(look, STEPPED_BACK_MS);
+  };
   const stepBack = () => {
+    gone = failed = 0;
     if (!steppedBack) {
       onTop = false;
       // Set first: minimising is heard at once, and must not be undone.
       steppedBack = true;
       each(() => win.setKiosk(false), () => win.setAlwaysOnTop(false), () => win.minimize(), ...covers.map((blank) => () => blank.hide()));
     }
-    clearTimeout(again);
-    again = setTimeout(look, STEPPED_BACK_MS);
+    lookLater();
   };
   /** Looks for Task Manager, then takes the lock's place or steps back from it. One look at a time. */
   async function look() {
     if (looking || !applied) return;
     looking = true;
     const asked = turn;
-    let running = false;
+    let running: boolean | undefined;
     try {
       running = await o.taskManagerOpen();
     } catch (error) {
@@ -173,8 +195,15 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
     looking = false;
     // The lock was taken off meanwhile, and perhaps put on again, which needs an answer of its own.
     if (asked !== turn) return void look();
-    if (running) stepBack();
-    else takePlace();
+    if (running) return stepBack();
+    if (steppedBack) {
+      if (running === false) {
+        gone++;
+        failed = 0;
+      } else failed++;
+      if (gone < GONE_ANSWERS && failed < FAILED_ANSWERS) return lookLater();
+    }
+    takePlace();
   }
 
   const onBlur = () => {
@@ -217,6 +246,8 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       screen.on('display-added', onScreens);
       screen.on('display-removed', onScreens);
       screen.on('display-metrics-changed', onMetrics);
+      // Stepped back, the lock already looks more often than this.
+      patrol = setInterval(() => void (steppedBack || look()), PATROL_MS);
       void look();
     },
     undo() {
@@ -225,6 +256,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       steppedBack = false;
       turn++;
       clearTimeout(again);
+      clearInterval(patrol);
       for (const timer of soon) clearTimeout(timer);
       soon.clear();
       each(

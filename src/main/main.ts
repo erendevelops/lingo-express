@@ -1,5 +1,5 @@
 // The Windows shell: the window, the triggers and the wiring between the service and the lock.
-import { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, type BrowserWindowConstructorOptions } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, session, type BrowserWindowConstructorOptions } from 'electron';
 import { appendFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { uptime } from 'node:os';
@@ -8,16 +8,16 @@ import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
 import { readPack } from '../engine/pack.ts';
 import type { Pack } from '../shared/types.ts';
-import { dataDir, letGo, startSafely, watchPage, watchPower, watchSession } from './events.ts';
+import { dataDir, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
-import { Lock, modeFrom, PAPER, processRunning, reveal, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
+import { Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
 import { Store } from './store.ts';
 import { serviceClock } from './triggers.ts';
 
 const WATCHDOG_MS = 10_000;
-const LOCK_TEST_MS = 20_000;
-const LOCK_TEST_HARD_MS = 23_000;
+const LOCK_TEST_MS = 30_000;
+const LOCK_TEST_HARD_MS = 33_000;
 const LOG_LIMIT = 1_000_000;
 
 const mode = modeFrom(process.env);
@@ -93,11 +93,15 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
-    const window = failure ?? win;
-    // While the lock is out of the way for Task Manager, nothing brings its window up.
-    if (!window || argv.includes('--background') || (window === win && lock?.aside)) return;
-    revive(window);
-    reveal(mode, window);
+    secondLaunch(argv, {
+      window: failure ?? win,
+      // The failure window is never locked, so nothing keeps it down.
+      aside: !failure && (lock?.aside ?? false),
+      show(window) {
+        revive(window);
+        reveal(mode, window);
+      },
+    });
   });
   app.on('before-quit', () => {
     quitting = true;
@@ -185,7 +189,7 @@ const host: Host = {
     if (!win || !lock || !pageLoaded) throw new Error('There is no page to lock on');
     console.log('locking');
     revive(win);
-    if (!lock.aside) reveal(mode, win);
+    revealUnlessAside(mode, win, lock.aside);
     void lock.engage();
   },
   openPc() {
@@ -217,6 +221,9 @@ async function loadPacks(): Promise<Pack[]> {
 
 async function start() {
   Menu.setApplicationMenu(null);
+  // Nothing the app uses needs a permission.
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
+  session.defaultSession.setPermissionCheckHandler(() => false);
   const clock = serviceClock(process.env, mode.dev);
   const boot = mode.dev ? Number(process.env.FORCELANGUAGE_BOOT) : 0;
   try {
@@ -302,7 +309,10 @@ function answerCalls(window: BrowserWindow, service: AppService) {
 
 const escape = (text: string) => text.replace(/[&<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
-/** A plain window with the reason and a way out. Nothing here ever locks. */
+/**
+ * A plain window with the reason and a way out. Nothing here ever locks. It is shown also when the app
+ * was started in the background: unseen, the process would stay and keep its single-instance lock.
+ */
 function showFailure(error: Error) {
   console.error('ForceLanguage could not start:', error);
   failure = newWindow({ webPreferences: { sandbox: true, backgroundThrottling: false } });
@@ -312,5 +322,5 @@ function showFailure(error: Error) {
 <h1>ForceLanguage could not start</h1><p>${escape(error.message)}</p>
 <button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">Close</button>`;
   void failure.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-  if (!background) reveal(mode, failure);
+  reveal(mode, failure);
 }

@@ -194,6 +194,21 @@ async function longNames(t: TestContext) {
 }
 
 describe('the Line Map, further', () => {
+  test('a window that changes size places the map again without an error', async (t) => {
+    const { app } = await start(t, { state: free(), reducedMotion: true });
+    await open(app, 'map');
+    await app.js(`window.seen = []; addEventListener('error', (event) => seen.push(event.message))`);
+    for (const width of [760, 1200, 800, 1440]) {
+      const before = await app.js<string>(`document.querySelector('.map .track').getAttribute('d')`);
+      await app.protocol('Emulation.setDeviceMetricsOverride', { width, height: 860, deviceScaleFactor: 1, mobile: false });
+      await app.wait(`document.querySelector('.map .track').getAttribute('d') !== ${JSON.stringify(before)}`);
+      await sleep(200);
+      assert.deepEqual(await app.js(CLASHES), [], String(width));
+    }
+    assert.deepEqual(await app.js(`window.seen`), []);
+    assert.deepEqual(app.errors, []);
+  });
+
   /** A learner at the last stop that is built, far down the line. */
   const late = () => {
     const state = learner();

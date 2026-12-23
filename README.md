@@ -6,7 +6,7 @@ A free Windows app that makes time for language practice. The first time you use
 
 **This is an early version.** The lock has not yet been tried on a real desktop.
 
-**Run `npm run lock-test` before your first `npm start`.** It tries the real lock for 20 seconds and then lets go. You find out how it behaves on your PC before it matters.
+**Run `npm run lock-test` before your first `npm start`.** It tries the real lock for 30 seconds and then lets go. You find out how it behaves on your PC before it matters.
 
 **Your way out is Ctrl+Alt+Del.** It always works, and from there you can open Task Manager. ForceLanguage is a tool for keeping a promise to yourself. It is not a security lock, and you can always get past it.
 
@@ -39,15 +39,15 @@ Open a terminal (for example PowerShell) in the project folder.
 
 ### What the lock test does
 
-It prints what is about to happen and waits 8 seconds. Press Ctrl+C during that time to stop it. The first time, it may then need to download Electron (the program the app runs on), so the lock can take longer to appear.
+It prints what is about to happen and gets ready. The first time, that may include downloading Electron (the program the app runs on). Then it counts down 8 seconds. Press Ctrl+C during that time to stop it.
 
-Then it locks your screen for 20 seconds, as a real morning would. It uses a temporary data folder, so your own progress is not touched, and it does not set the app to start with Windows.
+Then it locks your screen for 30 seconds, as a real morning would. It uses a temporary data folder, so your own progress is not touched, and it does not set the app to start with Windows.
 
 What you should see:
 
 - The app fills your screen. Any other monitors are covered with a plain colour.
 - Alt+F4 does not close it.
-- After 20 seconds it lets go by itself. If it has not, a second process ends the app after 23 seconds.
+- After 30 seconds it lets go by itself. If it has not, a second process ends the app after 33 seconds.
 
 While it is locked, try Alt+Tab, the Windows key and Alt+F4. Then press Ctrl+Alt+Del and open Task Manager. The lock should step out of the way: its window is minimised and your other screens are uncovered. Keep Task Manager open for about 10 seconds, then close it. The lock should come back within a few seconds. Try Ctrl+Shift+Esc too.
 
@@ -70,6 +70,8 @@ The first time, the app asks you to:
 5. Choose whether to **Start with Windows**. This is off unless you turn it on.
 
 Nothing is locked on the day you set it up. You can take a ride straight away if you want to.
+
+Once a day’s ride is done or skipped, extra rides practise what you have met and do not move you along the line, so tomorrow’s lesson stays for tomorrow.
 
 **Turn on Start with Windows if you want the lock to come by itself.** With it off, the lock only comes while the app is already running.
 
@@ -94,9 +96,9 @@ This opens the app in a normal window that never locks your PC and never changes
 - your PC wakes from sleep,
 - you come back after an hour or more without touching it.
 
-A new day starts at 04:00, not at midnight. If you are already working at 04:00, it does not interrupt you until one of the things above happens.
+A new day starts at 04:00, not at midnight. If you are already working at 04:00, it does not interrupt you until one of the things above happens. A ride you are in the middle of then is not thrown away: you can finish it.
 
-**What it does.** It fills the screen, stays on top, and covers your other monitors. It steps out of the way while Task Manager is open. If Task Manager is already open, the lock stays out of the way until you close it.
+**What it does.** It fills the screen, stays on top, and covers your other monitors. It steps out of the way while Task Manager is open, and comes back a few seconds after you close it. It looks for Task Manager every few seconds, so give it a moment to notice. If Task Manager is already open, the lock stays out of the way until you close it. If Windows cannot say whether it is still open, the lock comes back after about half a minute.
 
 **How it ends.** Press **Depart** and do your ride. When the ride is over, press **Open My PC**, or wait and it opens by itself.
 
@@ -180,7 +182,7 @@ The app also uses [Electron](https://www.electronjs.org) and [ts-fsrs](https://w
 
 ## How to add a course pack
 
-A pack is a folder in `packs/`. It holds data only, never code. The easiest way to start is to copy `packs/spanish`, give the copy a new `id`, and change it. Save the files as UTF-8 without a byte order mark.
+A pack is a folder in `packs/`. It holds data only, never code. The easiest way to start is to copy `packs/spanish`, give the copy a new `id`, and change it. Save the files as UTF-8.
 
 | File | What it holds |
 | --- | --- |

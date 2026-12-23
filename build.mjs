@@ -28,7 +28,8 @@ const copies = [
   ['packs', 'packs'],
 ];
 
-rmSync(output(), { recursive: true, force: true });
+// OneDrive can hold a file for a moment.
+rmSync(output(), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 mkdirSync(output(), { recursive: true });
 
 // Files that do not exist yet are left out.

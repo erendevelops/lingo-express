@@ -1,7 +1,7 @@
 // The timing rules behind the app's triggers and checks. No Electron here: main and the watchdog call in.
 
 /** Idle this long, the PC counts as left alone. */
-const AWAY_SECONDS = 3600;
+export const AWAY_SECONDS = 3600;
 /** Idle for less than this, someone is at the keyboard. */
 const HERE_SECONDS = 5;
 const MAX_SPEED = 50;

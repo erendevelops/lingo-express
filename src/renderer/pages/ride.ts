@@ -28,7 +28,8 @@ function leavePage() {
 /** Shows the ride's screen, for the lessons to fill. `from` is the small window on Today, which grows into the large one. */
 export function enterRide(s: Snapshot, start: Start, o: { scene: Scene; endRide(): void; from?: DOMRect }): { at(groups: string[], place: number): void } {
   const { scene, from } = o;
-  const destination = nextStop(s.line)?.name ?? s.line.stops.at(-1)!.name;
+  // A ride of practice arrives where the line was last left.
+  const destination = s.practice ? arrivalStation(s).text : (nextStop(s.line)?.name ?? s.line.stops.at(-1)!.name);
   const total = s.settings.minutes * 60;
   const sidebar = showRide(destination, s.locked);
   ride = { sidebar, groups: [], total };

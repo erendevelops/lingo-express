@@ -952,3 +952,141 @@ test('a tick that fails opens the PC and throws nothing', async (t) => {
     app.tick();
   }
 });
+
+/** Three characters' worth of progress, part way through the second stop. */
+const partWay = (days: AppState['days']): AppState =>
+  ready({ days, lines: { japanese: { cards: Object.fromEntries(['あ', 'い', 'う'].map((id) => [id, markKnown(new Date(2026, 11, 1))])), stop: 1, step: 2, rides: 3, placed: false } } });
+const place = (state: AppState) => [state.lines.japanese!.stop, state.lines.japanese!.step];
+
+for (const status of ['done', 'skipped'] as const) {
+  test(`an extra ride on a ${status} day grades reviews and practice, and never moves the course on`, async (t) => {
+    const { app, time, saved } = await setup(t, { state: partWay({ [TODAY]: { status } }) });
+    const before = (await saved()).lines.japanese!.cards['あ'];
+    const { steps, pack } = await app.startRide();
+    assert.ok(steps.length > 0 && steps.every((step) => step.review), JSON.stringify(steps));
+    assert.equal((await app.snapshot()).practice, true);
+    await finishSteps(app, pack, steps);
+    for (let call = 0; call < 3; call++) {
+      const more = await app.more();
+      assert.ok(more.length > 0 && more.every((step) => step.review), JSON.stringify(more));
+      await finishSteps(app, pack, more);
+      time.ms += 1000;
+    }
+    const snapshot = await app.endRide();
+    assert.deepEqual(snapshot.result!.reached, []);
+    const extra = await saved();
+    assert.deepEqual(place(extra), [1, 2]);
+    assert.notDeepEqual(extra.lines.japanese!.cards['あ'], before);
+
+    // The next morning's locked ride starts where the course was.
+    time.ms += 86_400_000;
+    app.wake();
+    const next = await app.startRide();
+    assert.equal(next.steps.find((step) => !step.review)!.key, `stop:${allStops(japanese)[1]!.id}:2`);
+    assert.equal((await app.snapshot()).practice, undefined);
+  });
+}
+
+test('an extra ride after a skip taken today leaves the course where it was', async (t) => {
+  const { app, saved } = await locked(t, { state: partWay({}) });
+  await app.skip();
+  await app.openPc();
+  const { steps, pack } = await app.startRide();
+  assert.ok(steps.every((step) => step.review));
+  await finishSteps(app, pack, steps);
+  await finishSteps(app, pack, await app.more());
+  assert.deepEqual(place(await saved()), [1, 2]);
+});
+
+for (const status of ['welcome', 'left-early'] as const) {
+  test(`a free ride on a ${status} day still moves on`, async (t) => {
+    const { app, saved } = await setup(t, { state: partWay({ [TODAY]: { status } }) });
+    const { steps, pack } = await app.startRide();
+    assert.equal((await app.snapshot()).practice, undefined);
+    await finishSteps(app, pack, steps);
+    assert.deepEqual(place(await saved()), [2, 0]);
+  });
+}
+
+test('with nothing to practise yet, an extra ride gives the stop rather than nothing', async (t) => {
+  const { app } = await setup(t, { state: ready({ days: { [TODAY]: { status: 'skipped' } } }) });
+  const { steps } = await app.startRide();
+  assert.equal(steps.length, allStops(japanese)[0]!.steps.length);
+  assert.equal((await app.snapshot()).practice, undefined);
+});
+
+/** A locked ride begun at this hour and minute of 23 December, or of the small hours before it. */
+async function rideAt(t: TestContext, hours: number, minutes: number) {
+  const made = await setup(t, { state: ready() });
+  made.time.ms = new Date(2026, 11, 23, hours, minutes).getTime();
+  made.app.wake();
+  await made.app.startRide();
+  made.pass(60);
+  made.calls.length = 0;
+  return made;
+}
+
+test('a locked ride someone is at stays when the PC is unlocked just after 04:00', async (t) => {
+  const { app, time, pass, saved, calls } = await rideAt(t, 3, 57);
+  time.ms = new Date(2026, 11, 23, 4, 1).getTime();
+  app.wake();
+  app.activity();
+  app.wake();
+  assert.deepEqual(calls, []);
+  assert.equal((await app.snapshot()).phase, 'riding');
+  pass(361);
+  const { days } = await saved();
+  assert.deepEqual([days['2026-12-22']!.status, days[TODAY]], ['done', undefined]);
+});
+
+test('a ride left alone for hours and taken up again before 04:00 is still in use after it', async (t) => {
+  const { app, time, calls } = await rideAt(t, 1, 0);
+  time.ms = new Date(2026, 11, 23, 3, 55).getTime();
+  app.activity();
+  time.ms = new Date(2026, 11, 23, 4, 1).getTime();
+  app.wake();
+  assert.deepEqual(calls, []);
+});
+
+for (const [what, inputFirst] of [['the wake comes first', false], ['input comes before the wake', true]] as const) {
+  test(`a locked ride left overnight makes way for the new day’s lock, also when ${what}`, async (t) => {
+    const { app, time, saved, calls } = await rideAt(t, 23, 0);
+    time.ms = new Date(2026, 11, 24, 8).getTime();
+    if (inputFirst) app.activity();
+    app.wake();
+    assert.deepEqual(calls, ['lock', 'changed']);
+    assert.equal((await app.snapshot()).phase, 'due');
+    assert.equal((await saved()).days['2026-12-24']!.status, 'partial');
+  });
+}
+
+test('a welcome that cannot be saved is refused, sets no startup entry, and can be finished again', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { app, store, calls, saved } = await setup(t);
+  let { step, pack } = await app.placementStart('spanish');
+  for (let asked = 0; step; asked++) ({ step } = await app.placementAnswer(asked < 2 ? (rightAnswer(pack, step) as string) : null));
+  const save = store.save;
+  store.save = () => Promise.reject(new Error('the disk is full'));
+  const choices = { minutes: 9, startWithWindows: true, place: true };
+  await assert.rejects(app.finishWelcome(choices), /could not be saved/);
+  const snapshot = await app.snapshot();
+  assert.deepEqual([snapshot.phase, snapshot.settings.minutes, snapshot.settings.startWithWindows], ['welcome', 7, false]);
+  assert.deepEqual(calls, []);
+
+  store.save = save;
+  await app.finishWelcome(choices);
+  assert.deepEqual(calls, ['startup true']);
+  const state = await saved();
+  assert.deepEqual([state.line, state.lines.spanish!.stop, state.settings.minutes, state.days], ['spanish', 1, 9, { [TODAY]: { status: 'welcome' } }]);
+});
+
+test('the welcome sets the startup entry only once it is saved', async (t) => {
+  const { app, store, calls } = await setup(t);
+  const disk = gated(store);
+  const done = app.finishWelcome({ minutes: 7, startWithWindows: true, place: false });
+  await setImmediate();
+  assert.deepEqual(calls, []);
+  await disk.answer(true);
+  await done;
+  assert.deepEqual(calls, ['startup true']);
+});

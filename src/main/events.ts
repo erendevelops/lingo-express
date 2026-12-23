@@ -69,6 +69,12 @@ export function watchPower(powerMonitor: PowerMonitor, lock: Pick<Lock, 'pause' 
   }, IDLE_POLL_MS);
 }
 
+/** The app was started again while it runs. */
+export function secondLaunch(argv: string[], o: { window: BrowserWindow | undefined; aside: boolean; show(window: BrowserWindow): void }): void {
+  // While the lock is out of the way for Task Manager, nothing brings its window up.
+  if (o.window && !o.aside && !argv.includes('--background')) o.show(o.window);
+}
+
 export interface StartFailure { background: boolean; cleanup(): void; showFailure(error: Error): void; quit(): void }
 
 /**

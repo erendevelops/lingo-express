@@ -3,7 +3,8 @@ import type { Item, LineProgress, Pack, RideStep, Step, StepType, Stop } from '.
 import { allStops } from './pack.ts';
 import { dueItems, retrievability } from './reviews.ts';
 
-export interface RideContext { pack: Pack; progress: LineProgress; minutes: number; daysAway: number; at: Date }
+/** `extra` marks a ride after the day's own: it practises, and leaves the course where it is. */
+export interface RideContext { pack: Pack; progress: LineProgress; minutes: number; daysAway: number; at: Date; extra?: boolean }
 
 const SECONDS_PER_REVIEW = 15;
 const LONG_ABSENCE_DAYS = 4;
@@ -171,7 +172,13 @@ function reviewsOnly(c: RideContext, course: Course): boolean {
   return c.daysAway >= LONG_ABSENCE_DAYS && weakest(c, course, 2).length === 2;
 }
 
-/** Due reviews, then the current stop from its saved step. After a long absence, reviews only. */
+/** Practice, or the stop when nothing has been learnt to practise, so that a ride is never empty. */
+function practiceOrStop(c: RideContext, course: Course, last?: string): RideStep[] {
+  const steps = practice(c, course, last);
+  return steps.length > 0 ? steps : complete(c, course, stopDrafts(c, course));
+}
+
+/** Due reviews, then the current stop from its saved step. After a long absence or in an extra ride, reviews only. */
 export function firstSteps(c: RideContext): RideStep[] {
   const course = courseOf(c.pack);
   const away = reviewsOnly(c, course);
@@ -179,7 +186,7 @@ export function firstSteps(c: RideContext): RideStep[] {
     .filter((id) => Object.hasOwn(c.pack.items, id) && course.askable(id))
     .slice(0, reviewCap(c.minutes) * (away ? 2 : 1));
   if (away && ids.length === 0) ids = weakest(c, course, RUSTY_COUNT);
-  const stop = away && ids.length > 0 ? [] : stopDrafts(c, course);
+  const stop = c.extra || (away && ids.length > 0) ? [] : stopDrafts(c, course);
 
   // The last review must not ask what the stop asks first.
   if (ids.length > 0 && ids.at(-1) === stop[0]?.step.item) {
@@ -187,12 +194,12 @@ export function firstSteps(c: RideContext): RideStep[] {
     if (ids.length > 0) ids.splice(-1, 0, clash);
   }
   const drafts = [...reviewDrafts(c, course, ids, (id) => `review:${id}`), ...stop];
-  return drafts.length > 0 ? complete(c, course, drafts) : practice(c, course);
+  return drafts.length > 0 ? complete(c, course, drafts) : practiceOrStop(c, course);
 }
 
-/** The stop that progress now points at, or practice when there is none or after a long absence. */
+/** The stop that progress now points at, or practice when there is none, after a long absence or in an extra ride. */
 export function moreSteps(c: RideContext, last?: string): RideStep[] {
   const course = courseOf(c.pack);
-  const drafts = reviewsOnly(c, course) ? [] : stopDrafts(c, course);
-  return drafts.length > 0 ? complete(c, course, drafts) : practice(c, course, last);
+  const drafts = c.extra || reviewsOnly(c, course) ? [] : stopDrafts(c, course);
+  return drafts.length > 0 ? complete(c, course, drafts) : practiceOrStop(c, course, last);
 }
