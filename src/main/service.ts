@@ -3,12 +3,13 @@
 import { judge } from '../engine/answers.ts';
 import { allStops, checkPack } from '../engine/pack.ts';
 import { answerPlacement, applyPlacement, startPlacement, type PlacementState } from '../engine/placement.ts';
-import { comesBack, grade, strength } from '../engine/reviews.ts';
+import { grade } from '../engine/reviews.ts';
 import { firstSteps, moreSteps, newProgress } from '../engine/ride.ts';
-import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday, weekKey } from '../engine/schedule.ts';
-import type { AppBridge, AppState, LineInfo, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
+import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday } from '../engine/schedule.ts';
+import type { AppBridge, AppState, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
 import { RideClock } from './clock.ts';
 import { clampMinutes, type Store } from './store.ts';
+import { lineView, weekView } from './view.ts';
 
 export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
 
@@ -20,9 +21,7 @@ const MORE_SECONDS = 90;
 const SAME_BOOT_MS = 60_000;
 /** The time left is written down whenever this much more of it has gone. */
 const SAVE_EVERY_SECONDS = 5;
-const STRIP_LENGTH = 10;
 const TICKETS = 8;
-const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 interface Ride {
   locked: boolean;
@@ -470,6 +469,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     return this.#guard(() => {
       const now = this.#now();
       const phase = this.#phase();
+      const lineId = this.#lineId();
       const lines = [...this.#packs.values()].map(({ manifest }) => ({
         id: manifest.id, name: manifest.lineName, glyph: manifest.glyph, lang: manifest.lang,
         colour: manifest.theme.colour, rides: this.#progress(manifest.id).rides, plannedRides: manifest.plannedRides,
@@ -479,60 +479,12 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
         locked: this.#lockedAt !== undefined,
         settings: this.#state.settings,
         skipsLeft: skipsLeft(this.#state, now),
-        week: this.#week(now),
-        line: this.#lineInfo(now),
+        week: weekView(this.#state.days, now),
+        line: lineView(this.#packs.get(lineId)!, this.#progress(lineId), now),
         lines,
         ...(phase === 'arrived' && { result: this.#result }),
       });
     });
-  }
-
-  #week(now: Date): Snapshot['week'] {
-    const today = dayKey(now);
-    const [year, month, monday] = weekKey(now).split('-').map(Number) as [number, number, number];
-    const firstUse = Object.keys(this.#state.days).sort()[0];
-    return WEEK.map((label, index) => {
-      const key = dayKey(new Date(year, month - 1, monday + index, 12));
-      const status = this.#state.days[key]?.status;
-      if (status === 'done' || status === 'skipped') return { label, state: status };
-      if (key === today && status !== 'left-early') return { label, state: 'today' as const };
-      const unused = status === undefined && firstUse !== undefined && key > firstUse;
-      const missed = key <= today && (status === 'partial' || status === 'left-early' || unused);
-      return { label, state: missed ? ('missed' as const) : ('later' as const) };
-    });
-  }
-
-  #lineInfo(now: Date): LineInfo {
-    const lineId = this.#lineId();
-    const pack = this.#packs.get(lineId)!;
-    const progress = this.#progress(lineId);
-    const state = (stop: number): 'did' | 'next' | 'later' => (stop < progress.stop ? 'did' : stop === progress.stop ? 'next' : 'later');
-    const stops = pack.units.flatMap((unit) => unit.stops.map((stop) => ({ unit: unit.name, stop })));
-
-    // A stop is pictured by its characters, or by all its items when it teaches none.
-    const strip = stops.flatMap(({ stop }, at) => {
-      const characters = stop.items.filter((id) => pack.items[id]!.kind === 'character');
-      return (characters.length > 0 ? characters : stop.items).map((id) => ({ at, text: pack.items[id]!.text, state: state(at) }));
-    });
-    // The current stop sits in the middle, with its neighbours either side.
-    const current = Math.min(progress.stop, stops.length - 1);
-    const first = strip.findIndex((each) => each.at === current);
-    const size = strip.filter((each) => each.at === current).length;
-    const from = Math.max(0, Math.min(first - Math.max(0, Math.floor((STRIP_LENGTH - size) / 2)), strip.length - STRIP_LENGTH));
-
-    const words = Object.values(pack.items).filter((item) => Object.hasOwn(progress.cards, item.id)).map((item) => {
-      const card = progress.cards[item.id]!;
-      const { id, text, reading, meaning, kind, reviewed } = item;
-      return { id, text, reading, meaning, kind, strength: strength(card, now), comesBack: comesBack(card, now), reviewed };
-    });
-
-    return {
-      manifest: pack.manifest,
-      stops: stops.map(({ unit, stop: { id, name, title, summary } }, at) => ({ id, unit, name, title, summary, state: state(at) })),
-      strip: strip.slice(from, from + STRIP_LENGTH).map(({ text, state }) => ({ text, state })),
-      words,
-      rides: progress.rides,
-    };
   }
 
   #send(event: 'tick' | 'time-up' | 'changed', data?: unknown) {
