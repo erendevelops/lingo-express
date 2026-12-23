@@ -182,8 +182,9 @@ export const tr: Texts = {
 
   lesson: {
     groups: { review: 'Tekrar', recognise: 'Tanıma', trace: 'Yazma', build: 'Kurma', read: 'Okuma', meaning: 'Anlam', order: 'Kelime Sırası' },
-    meet: (word: Node): (string | Node)[] => ['Yeni: ', word, '.'],
-    itMeans: (meaning: string): string => `Anlamı: ${meaning}.`,
+    newItem: { character: 'Yeni harf', word: 'Yeni kelime', phrase: 'Yeni ifade' },
+    sayAloud: 'Sesli oku, sonra devam et. Birazdan soracağım.',
+    gotIt: 'Anladım',
     rideStuck: 'Yolculuk devam edemedi.',
     answerStuck: 'Cevabın ulaşmadı.',
     tryAgain: 'Yeniden Dene',

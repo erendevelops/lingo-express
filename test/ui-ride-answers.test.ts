@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Step } from '../src/shared/types.ts';
 import { assertSound, choose, focused, text } from './ui-common.ts';
-import { packs, type Line, stepAt, at, UI, screen, ready, after, ride, strokePoints, hint, write, type, answer, progress } from './ride-common.ts';
+import { packs, type Line, stepAt, at, UI, screen, ready, after, ride, introducing, plate, strokePoints, hint, write, type, answer, progress } from './ride-common.ts';
 
 describe('a wrong answer shows its reason, the right answer and that it comes back, and stays', () => {
   const cases: [string, Line, string, Step['type'], RegExp[]][] = [
@@ -111,11 +111,13 @@ describe('a right answer is announced as right', () => {
 
 describe('the word in the tunnel', () => {
   test('is never lit before the dark is behind it', async (t) => {
-    const state = at('japanese', 'hiragana-ka', stepAt('japanese', 'hiragana-ka', 'read'), { fresh: true });
-    const { app } = await ride(t, { state });
-    // The introduction leaves the train standing at its sign.
-    await ready(app, 'intro');
-    await sleep(5000);
+    // The last meaning question before the first word in the dark.
+    const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'read') - 1) });
+    await ready(app);
+    await answer(app, 'spanish');
+    await ready(app, 'right');
+    // The question leaves the train standing at its sign.
+    await sleep(1500);
     // Looks at the canvas under the word's left edge in every frame in which the word can be seen.
     await app.js(`(() => {
       window.lit = { seen: 0, bright: 0 };
@@ -146,7 +148,7 @@ describe('a held key', () => {
     const enter = { key: 'Enter', windowsVirtualKeyCode: 13 };
     const down = (autoRepeat: boolean) => app.protocol('Input.dispatchKeyEvent', { type: 'keyDown', ...enter, text: '\r', autoRepeat });
     await down(false);
-    await ready(app, 'intro', `/きって/.test(document.getElementById('msg').textContent)`);
+    await ready(app, 'intro', introducing('きって'));
     for (let i = 0; i < 10; i++) {
       await down(true);
       await sleep(60);
@@ -154,7 +156,7 @@ describe('a held key', () => {
     await app.protocol('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
     await sleep(500);
     assert.equal((await screen(app)).state, 'intro');
-    assert.match(await text(app, '#msg'), /きって/);
+    assert.equal(await app.js(introducing('きって')), true);
   });
 });
 
@@ -162,13 +164,14 @@ describe('introductions', () => {
   test('a small tsu is explained by its note before its first word', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }) });
     await ready(app, 'intro');
-    assert.match(await text(app, '#msg'), /Meet っ\..*A small っ is silent\. It doubles the sound that comes after it\./);
-    assert.equal(await app.js(`document.getElementById('win').getAttribute('aria-label')`), 'A station sign reading っ');
-    assert.equal(await focused(app), 'Continue');
+    assert.match(await text(app, '#msg'), /^New sign.*A small っ is silent\. It doubles the sound that comes after it\./);
+    assert.equal((await plate(app))![0], 'っ');
+    assert.equal(await focused(app), 'Got It');
     await assertSound(app);
     await app.key('Enter');
-    await ready(app, 'intro', `/きって/.test(document.getElementById('msg').textContent)`);
-    assert.match(await text(app, '#msg'), /It means stamp\./);
+    await ready(app, 'intro', introducing('きって'));
+    assert.match(await text(app, '#msg'), /^New word/);
+    assert.deepEqual(await plate(app), ['きって', 'kitte', 'stamp']);
     await app.key('Enter');
     await ready(app);
     assert.equal(await app.js(`document.querySelectorAll('.choice').length`), 4);

@@ -67,6 +67,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       return el;
     });
     page().classList.add('welcome');
+    page().dataset.step = step;
     page().replaceChildren(head, hero, ...rest);
     page().scrollTop = 0;
     scene.show(canvas);

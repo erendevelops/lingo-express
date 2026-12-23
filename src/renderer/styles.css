@@ -317,6 +317,15 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .dark span { font-size: min(10rem, 62cqh, 84cqw / var(--chars)); line-height: 1.15; }
 .dark.meant span { font: 600 min(6rem, 40cqh, max(2.5rem, 160cqw / var(--chars)))/1.15 var(--type); text-wrap: balance; }
 
+/* A new word, on a sign of its own over the window */
+.bill { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; container-type: size; }
+.plate { width: min(560px, 80%); padding-top: min(26px, 5cqh); overflow: hidden; background: #fff; border-radius: 4px; box-shadow: 0 12px 30px rgba(0, 0, 0, .28); text-align: center; }
+.plate b { display: block; padding: 0 16px; font-size: min(6.5rem, 34cqh, (min(560px, 80cqw) - 32px) / var(--ems)); line-height: 1.15; white-space: nowrap; }
+.plate .rd { padding: 2px 16px min(16px, 4cqh); font-size: clamp(1.0625rem, 8cqh, 1.5rem); font-weight: 600; }
+.plate b + .band { margin-top: min(12px, 3cqh); }
+.band { overflow: hidden; }
+.plate .mean { padding: min(12px, 3cqh) 16px; background: var(--line); font-size: clamp(1.125rem, 10cqh, 2.25rem); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+
 /* The split-flap board */
 .flapboard { --flap: 116px; position: absolute; left: 50%; top: 14%; translate: -50% 0; min-width: min(330px, 100% - 16px); max-height: 100%; padding: 14px 16px 12px; background: #151a19; border-radius: 10px; box-shadow: 0 10px 0 -4px #0a0d0c, 0 18px 30px rgba(0, 0, 0, .35); transform-origin: 50% -80px; color: #fff; }
 .flapboard::before { content: ""; position: absolute; left: 40px; right: 40px; bottom: 100%; height: var(--rod, 80px); border: solid #17201d; border-width: 0 5px; }
@@ -409,7 +418,8 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .arm::before { content: ""; position: absolute; left: -11px; top: -12px; width: 38px; height: 38px; border: 4px solid var(--ink); border-radius: 50%; background: var(--line); }
 .arm::after { content: ""; position: absolute; left: -7px; bottom: -7px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); }
 
-.sw { display: flex; align-items: center; gap: 16px; padding: 0; border: 0; background: none; cursor: pointer; font-weight: 600; }
+/* Room inside the focus ring, taken back outside it. */
+.sw { display: flex; align-items: center; gap: 16px; margin: -6px; padding: 6px; border: 0; background: none; cursor: pointer; font-weight: 600; }
 .sw .tr { position: relative; width: 104px; height: 40px; }
 .sw .tr::before { content: ""; position: absolute; left: 12px; right: 12px; top: 24px; height: 10px; background: #aebbb4; transition: background .25s; }
 .sw[aria-checked="true"] .tr::before { background: var(--line); }
@@ -468,6 +478,14 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
   #sill > .coupler strong { font-size: 1.375rem; }
   .tk.write { flex: 1 1 100%; }
   #sill > .write ~ .btn { margin-left: auto; }
+}
+/* The length step has that much less to spare. */
+@media (max-width: 860px) {
+  .page.welcome[data-step=length] > .hero { min-height: 160px; flex-basis: 160px; }
+}
+/* The rules need the room: their buttons come before the view. */
+@media (max-width: 1200px), (max-height: 920px) {
+  .page.welcome[data-step=rules] > .hero { display: none; }
 }
 @media (max-width: 1000px) {
   .unit b.glyphs { font-size: 1.3125rem; }

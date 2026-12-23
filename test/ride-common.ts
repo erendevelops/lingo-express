@@ -31,6 +31,12 @@ export const ready = (app: Driver, state = 'asking', more = 'true', ms = 15_000)
   app.wait(`${UI}.dataset.ready !== undefined && ${UI}.dataset.state === '${state}' && (${more})`, ms);
 export const after = (app: Driver, key: string) => app.wait(`${UI}.dataset.key !== ${JSON.stringify(key)} && ${UI}.dataset.ready !== undefined`, 15_000);
 
+/** True in the page while the new word on screen is this one. */
+export const introducing = (item: string) => `document.querySelector('#win .plate b')?.textContent === ${JSON.stringify(item)}`;
+/** What is on the plate of a new word, part by part, and `null` where there is none. */
+export const plate = (app: Driver) => app.js<(string | null)[] | null>(`document.querySelector('#win .plate') &&
+  ['b', '.rd', '.mean'].map((each) => document.querySelector('#win .plate ' + each)?.textContent ?? null)`);
+
 export async function depart(app: Driver) {
   await app.wait(phase('due'));
   await choose(app, /^Depart$/);
@@ -124,9 +130,10 @@ export async function rideOn(app: Driver, line: Line, done: () => Promise<boolea
     }
     seen.push(s);
     if (s.state === 'intro') {
-      const shown = await text(app, '#msg');
+      // Two new words in a row have the same line under the window, so it is the plate that changes.
+      const shown = await text(app, '#win .plate');
       await app.key('Enter');
-      await app.wait(`${UI}.dataset.state !== 'intro' || document.getElementById('msg').textContent !== ${JSON.stringify(shown)}`);
+      await app.wait(`${UI}.dataset.state !== 'intro' || document.querySelector('#win .plate')?.textContent !== ${JSON.stringify(shown)}`);
       continue;
     }
     await answer(app, line);

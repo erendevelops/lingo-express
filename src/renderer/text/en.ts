@@ -229,9 +229,10 @@ export const en = {
   lesson: {
     /** The names of the runs of steps, in the sidebar. */
     groups: { review: 'Review', recognise: 'Recognise', trace: 'Write', build: 'Build', read: 'Read', meaning: 'Meaning', order: 'Word Order' },
-    /** Over an item not seen before. */
-    meet: (word: Node): (string | Node)[] => ['Meet ', word, '.'],
-    itMeans: (meaning: string): string => `It means ${meaning}.`,
+    /** Under the sign of an item not seen before, by its kind. */
+    newItem: { character: 'New sign', word: 'New word', phrase: 'New phrase' },
+    sayAloud: 'Say it aloud, then go on. You’ll be asked in a moment.',
+    gotIt: 'Got It',
     rideStuck: 'The ride didn’t go on.',
     answerStuck: 'Your answer didn’t get through.',
     tryAgain: 'Try Again',

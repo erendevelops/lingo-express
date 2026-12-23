@@ -9,11 +9,11 @@ type Child = Node | string | null;
 let due: ReturnType<typeof setTimeout> | undefined;
 
 /** Has a screen reader say this. The region is emptied first, so that the same words are said again. */
-export function announce(text: string): void {
+export function announce(...said: (string | Node)[]): void {
   const region = document.getElementById('say')!;
   region.textContent = '';
   clearTimeout(due);
-  due = setTimeout(() => void (region.textContent = text), 100);
+  due = setTimeout(() => region.replaceChildren(...said), 100);
 }
 
 /** Functions become handlers, `true` an empty attribute, and `false` or nothing leaves it out. */

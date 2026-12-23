@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { markKnown } from '../src/engine/reviews.ts';
 import { en } from '../src/renderer/text/en.ts';
 import { tr } from '../src/renderer/text/tr.ts';
-import { all, assertScreen, assertTurkish, broken, inTurkish, turkish } from './turkish-common.ts';
+import { all, assertScreen, assertTurkish, broken, inTurkish, resize, turkish } from './turkish-common.ts';
 import { heading, learner, phase, saved, start, withToday } from './ui-common.ts';
 
 const checked = `[role=radiogroup] [data-ui][aria-checked=true]`;
@@ -64,6 +64,68 @@ test('every step of the welcome is in Turkish', async (t) => {
   await assertScreen(app);
   await press('.row .btn.main', tr.welcome.startTitle);
   await assertScreen(app);
+});
+
+test('the buttons of the longer steps of the welcome are on screen', async (t) => {
+  const { app } = await start(t);
+  /** How far the page runs on below the window, and the buttons that are not wholly in it. */
+  const below = () => app.js<{ scroll: number; out: string[] }>(`(() => {
+    const page = document.querySelector('.page');
+    const out = [...page.querySelectorAll('.row button')].filter((el) => el.getBoundingClientRect().bottom > innerHeight).map((el) => el.textContent);
+    return { scroll: page.scrollHeight - page.clientHeight, out };
+  })()`);
+  const on = async (title: string) => {
+    await app.js(`document.querySelector('.row .btn.main').click()`);
+    await heading(app, title);
+    await sleep(700);
+  };
+  for (const words of [en, tr]) {
+    await resize(app, 1440, 860);
+    await app.js(`document.querySelector('[data-ui=${words === tr ? 'tr' : 'en'}]').click()`);
+    await heading(app, words.welcome.lineTitle);
+    await on(words.welcome.lengthTitle);
+    await resize(app, 760, 760);
+    assert.equal((await below()).scroll, 0, `the length step, ${words.welcome.lengthTitle}`);
+    await on(words.welcome.checkTitle);
+    await app.js(`document.querySelectorAll('.row button')[1].click()`);
+    await heading(app, words.welcome.rulesTitle);
+    await sleep(700);
+    for (const [width, height] of [[1100, 760], [1440, 860]] as const) {
+      await resize(app, width, height);
+      assert.deepEqual((await below()).out, [], `the rules step at ${width}x${height}, ${words.welcome.rulesTitle}`);
+    }
+    // Where there is room for it, the picture stays.
+    await resize(app, 1920, 1080);
+    assert.ok(await app.js<number>(`document.querySelector('.hero').offsetHeight`) >= 180);
+    // Back to the first step, for the next language. On the check's step, Back comes last.
+    for (const [selector, title] of [
+      ['.row button', words.welcome.checkTitle],
+      ['.row button:last-child', words.welcome.lengthTitle],
+      ['.row button', words.welcome.lineTitle],
+    ]) {
+      await app.js(`document.querySelector('${selector}').click()`);
+      await heading(app, title!);
+    }
+  }
+});
+
+test('the focus ring of a switch stands clear of its label', async (t) => {
+  const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
+  await app.wait(phase('free'));
+  await app.js(`document.querySelector('[data-page=settings]').click()`);
+  await app.wait(`document.querySelector('.sw') !== null`);
+  await sleep(700);
+  /** The room between the switch's parts and the edge of the box that the ring is drawn around. */
+  const room = await app.js<number[]>(`(() => {
+    const sw = document.querySelector('.sw');
+    const box = sw.getBoundingClientRect();
+    const train = sw.querySelector('.tr').getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(sw.querySelector('.tx'));
+    const word = range.getBoundingClientRect();
+    return [word.top - box.top, box.right - word.right, box.bottom - word.bottom, train.left - box.left];
+  })()`);
+  assert.ok(room.every((each) => each >= 4), room.join());
 });
 
 test('a step gone on to before the new language arrives is drawn again in it, the focus kept', async (t) => {

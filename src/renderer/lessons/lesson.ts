@@ -2,15 +2,15 @@
 // has in common: what to show first, how an answer is sent, the verdict, and clearing up after each.
 import type { Pack, RideStep, Snapshot, StepType, Verdict } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
-import { announce, button, courseText } from '../dom.ts';
-import { enterRide } from '../pages/ride.ts';
+import { announce, button } from '../dom.ts';
+import { CRUISE, enterRide } from '../pages/ride.ts';
 import type { Scene } from '../scene.ts';
 import { snd } from '../sound.ts';
 import { capital, t } from '../text/index.ts';
 import { build } from './build.ts';
 import { meaning } from './meaning.ts';
 import { order } from './order.ts';
-import { message, part, phrase, pullIn, sentences, spoken } from './parts.ts';
+import { message, newSign, part, sentences, spoken } from './parts.ts';
 import { read } from './read.ts';
 import { recognise } from './recognise.ts';
 import { trace } from './trace.ts';
@@ -155,6 +155,8 @@ export async function runRide(): Promise<Snapshot> {
         gone = true;
         for (const timer of timers) clearTimeout(timer);
         lesson?.destroy();
+        // The sign of a new item goes with its screen: nothing of it may stand behind a question.
+        if (introducing) win.replaceChildren();
         win.removeAttribute('role');
         win.removeAttribute('aria-label');
       };
@@ -170,8 +172,8 @@ export async function runRide(): Promise<Snapshot> {
         }, ms);
         timers.add(timer);
       };
-      const onward = () => {
-        const next = button(t().common.continue, { main: true, glyph: 'forward', onclick: finish });
+      const onward = (label = t().common.continue) => {
+        const next = button(label, { main: true, glyph: 'forward', onclick: finish });
         next.id = 'next';
         return next;
       };
@@ -242,13 +244,15 @@ export async function runRide(): Promise<Snapshot> {
       tiles.replaceChildren();
       win.replaceChildren();
       if (introducing) {
-        const { text, reading, meaning: means, kind, note } = pack.items[item]!;
-        pullIn(win, host.scene, pack, item);
-        host.scene.revealReading();
-        const title = phrase(...t().lesson.meet(courseText('span', text, lang)));
-        const next = onward();
-        ui.say(title, sentences(t().common.reading(reading), kind === 'character' ? undefined : t().lesson.itMeans(means), note && capital(note)));
-        tiles.append(next);
+        const { kind, note } = pack.items[item]!;
+        const words = t().lesson;
+        host.scene.runOn(CRUISE);
+        const shown = newSign(ui, pack, item);
+        const text = sentences(words.sayAloud, note && capital(note));
+        const next = onward(words.gotIt);
+        message(words.newItem[kind], text, { lang, button: next });
+        const ended = (each: string | Node) => (/[.?!]$/.test(typeof each === 'string' ? each : each.textContent!) ? ' ' : '. ');
+        announce(...[words.newItem[kind], ...shown].flatMap((each) => [each, ended(each)]), text);
         setState('intro');
         next.focus({ preventScroll: true });
       } else {

@@ -9,7 +9,7 @@ import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 import { arrivalStation, nextStop } from './today.ts';
 
-const CRUISE = 620;
+export const CRUISE = 620;
 const FIRST_LIGHT = 0.2;
 const ARRIVED_PAUSE_MS = 500;
 

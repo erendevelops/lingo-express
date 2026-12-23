@@ -69,3 +69,16 @@ test('no word on an answer ticket is broken, and the tickets of a question keep 
   }
   await assertTurkish(app);
 });
+
+test('tickets whose words are too long are set smaller as they are dealt', async (t) => {
+  const state = inTurkish(at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning'), { change: { days: withToday({ status: 'partial', secondsLeft: 200 }) } }));
+  // Four tickets in a row, and narrow ones: "buluşmak" is wider than its ticket. Nothing is resized here.
+  const { app } = await start(t, { state, size: [861, 760], reducedMotion: true });
+  await app.wait(phase('due'));
+  await app.js(`document.querySelector('.go button').click()`);
+  await ready(app);
+  assert.ok((await all(app, '.choice strong')).includes('buluşmak'));
+  assert.deepEqual(await broken(app), []);
+  // A word of one piece cannot break: left as it is, it runs out of its ticket.
+  assert.deepEqual(await app.js(`[...document.querySelectorAll('.choice strong')].filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)`), []);
+});

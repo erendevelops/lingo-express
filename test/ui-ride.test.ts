@@ -7,8 +7,11 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { allStops } from '../src/engine/pack.ts';
 import type { Driver } from '../tools/drive.ts';
-import { assertSound, focused, log, phase, root, saved, start, text, TODAY, withToday } from './ui-common.ts';
-import { packs, stopIndex, stepAt, at, UI, screen, ready, after, depart, ride, step, press, answer, rideOn, progress } from './ride-common.ts';
+import { assertSound, focused, labels, log, phase, root, saved, SIZES, start, text, TODAY, withToday } from './ui-common.ts';
+import { inTurkish, resize, turkish } from './turkish-common.ts';
+import { en } from '../src/renderer/text/en.ts';
+import { tr } from '../src/renderer/text/tr.ts';
+import { packs, stopIndex, stepAt, at, UI, screen, ready, after, depart, ride, introducing, plate, step, press, answer, rideOn, progress } from './ride-common.ts';
 
 describe('a whole ride', () => {
   test('a first Japanese ride answered rightly, strokes drawn by pointer, arrives with its stop done', async (t) => {
@@ -203,6 +206,94 @@ describe('interruptions', () => {
     assert.equal((await screen(app)).state, 'asking');
     assert.equal((await progress(data)).step, first + 1);
     assert.deepEqual(app.errors, []);
+  });
+});
+
+describe('a new word', () => {
+  const sill = (app: Driver) => app.js<number>(`document.getElementById('sill').childElementCount`);
+  const button = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('#msg button')].map((each) => each.textContent)`);
+  const named = (app: Driver) => app.js<(string | null)[]>(`[document.getElementById('win').getAttribute('role'), document.getElementById('win').getAttribute('aria-label')]`);
+  /** The lines of the plate that do not fit it, and whether it reaches out of the window. */
+  const spilling = (app: Driver) => app.js<string[]>(`(() => {
+    const win = document.getElementById('win').getBoundingClientRect();
+    const plate = document.querySelector('#win .plate');
+    const out = [...plate.querySelectorAll('b, .rd, .mean')].filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent);
+    const box = plate.getBoundingClientRect();
+    if (box.top < win.top || box.bottom > win.bottom || box.left < win.left || box.right > win.right) out.push('the plate');
+    return out;
+  })()`);
+  /** The band of the meaning, once it is out from under the reading. */
+  const bandIsOut = `(() => { const band = document.querySelector('#win .mean'); return Math.abs(band.getBoundingClientRect().top - band.parentElement.getBoundingClientRect().top) < 1; })()`;
+
+  test('stands on a sign of its own, with its button beside the text and no ticket', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }) });
+    await ready(app, 'intro');
+    // A character has no meaning to show.
+    assert.deepEqual(await plate(app), ['っ', packs.japanese.items['っ']!.reading, null]);
+    assert.equal(await app.js(`document.querySelector('#win .plate b').lang`), 'ja');
+    assert.equal(await sill(app), 0);
+    assert.deepEqual(await button(app), [en.lesson.gotIt]);
+    assert.equal(await text(app, '#msg h1'), en.lesson.newItem.character);
+    assert.equal(await focused(app), en.lesson.gotIt);
+    assert.deepEqual(await named(app), ['img', `っ, ${packs.japanese.items['っ']!.reading}`]);
+
+    await app.key(' ');
+    await ready(app, 'intro', introducing('きって'));
+    assert.deepEqual(await plate(app), ['きって', 'kitte', 'stamp']);
+    assert.equal(await sill(app), 0);
+    assert.equal(await text(app, '#msg h1'), en.lesson.newItem.word);
+    assert.equal(await text(app, '#msg p'), en.lesson.sayAloud);
+    assert.deepEqual(await named(app), ['img', 'きって, kitte, stamp']);
+    // What is read out, the course's word marked as such.
+    await app.wait(`document.getElementById('say').textContent === ${JSON.stringify(`${en.lesson.newItem.word}. きって. kitte. stamp. ${en.lesson.sayAloud}`)}`);
+    assert.equal(await app.js(`document.querySelector('#say [lang=ja]')?.textContent`), 'きって');
+    await app.wait(bandIsOut);
+    await assertSound(app);
+
+    // Nothing of it stays behind the question.
+    await app.key('Enter');
+    await ready(app);
+    assert.equal(await plate(app), null);
+    assert.equal(await app.js(`document.querySelectorAll('.plate').length`), 0);
+    assert.ok(!(await labels(app)).includes(en.lesson.gotIt));
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('that is read as it is written is shown once', async (t) => {
+    const { app } = await ride(t, { state: at('spanish', 'vowels', 3, { fresh: true }) });
+    await ready(app, 'intro', introducing('sol'));
+    assert.deepEqual(await plate(app), ['sol', null, packs.spanish.items.sol!.meaning]);
+    assert.deepEqual(await named(app), ['img', `sol, ${packs.spanish.items.sol!.meaning}`]);
+    await app.wait(`document.getElementById('say').textContent.includes('. sol. ${packs.spanish.items.sol!.meaning}. ')`);
+  });
+
+  for (const [ui, words] of [['en', en], ['tr', tr]] as const) {
+    test(`of several words fits its sign at every size, in ${ui}`, async (t) => {
+      const state = at('spanish', 'names', 4, { fresh: true });
+      const { app } = await start(t, { state: ui === 'tr' ? inTurkish(state) : state, size: [760, 760] });
+      const item = (ui === 'tr' ? turkish.spanish : packs.spanish).items['¿cómo te llamas?']!;
+      await app.wait(phase('due'));
+      await app.js(`document.querySelector('.go button').click()`);
+      await ready(app, 'intro', introducing(item.text));
+      assert.deepEqual(await plate(app), [item.text, item.reading, item.meaning]);
+      assert.equal(await text(app, '#msg h1'), words.lesson.newItem.phrase);
+      assert.deepEqual(await button(app), [words.lesson.gotIt]);
+      await app.wait(bandIsOut);
+      for (const [width, height] of [[760, 760], ...SIZES, [1100, 620]] as const) {
+        await resize(app, width, height);
+        assert.deepEqual(await spilling(app), [], `${width}x${height}`);
+        await assertSound(app);
+      }
+    });
+  }
+
+  test('is there at once for those who ask for less motion', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }), reducedMotion: true });
+    await ready(app, 'intro');
+    await app.key('Enter');
+    await ready(app, 'intro', introducing('きって'));
+    assert.equal(await app.js(bandIsOut), true);
+    assert.equal(await app.js(`getComputedStyle(document.querySelector('#win .plate')).opacity`), '1');
   });
 });
 

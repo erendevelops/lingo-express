@@ -62,6 +62,32 @@ export function pullIn(win: HTMLElement, scene: Scene, pack: Pack, id: string): 
   void scene.arriveAt(stationFor(pack, id));
 }
 
+/**
+ * A new item on a sign of its own over the window: the item, how it is read where that says more, and what
+ * it means unless it is a character. Answers with what is on it, in the order it is said.
+ */
+export function newSign({ win, later }: Pick<LessonUi, 'win' | 'later'>, pack: Pack, id: string): (string | Node)[] {
+  const { text, reading, meaning, kind } = pack.items[id]!;
+  const { lang } = pack.manifest;
+  const read = reading === text ? undefined : reading;
+  const means = kind === 'character' ? undefined : meaning;
+  const name = courseText('b', text, lang);
+  const band = means === undefined ? null : h('div', { class: 'mean' }, means);
+  const plate = h('div', { class: 'plate' }, name, read === undefined ? null : h('div', { class: 'rd' }, read), band && h('div', { class: 'band' }, band));
+  // About how wide the item is for its size, so that a long one is set smaller.
+  plate.style.setProperty('--ems', String([...text].length * (name.classList.contains('glyphs') ? 1.05 : 0.6)));
+  win.setAttribute('role', 'img');
+  win.setAttribute('aria-label', [text, read, means].filter(Boolean).join(', '));
+  win.append(h('div', { class: 'bill' }, plate));
+  set(plate, { s: 0.7, o: 0 });
+  spring(plate, { s: 1, o: 1 }, 260, 19);
+  if (band && !calm.matches) {
+    set(band, { y: -band.offsetHeight });
+    later(() => spring(band, { y: 0 }, 260, 28), 150);
+  }
+  return [courseText('span', text, lang), read, means].filter((each) => each !== undefined);
+}
+
 /** Tickets and buttons land on the ledge one after another. */
 export function deal({ tiles: ledge, later }: Pick<LessonUi, 'tiles' | 'later'>, ...items: HTMLElement[]): void {
   ledge.replaceChildren(...items);
