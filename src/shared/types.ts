@@ -13,4 +13,5 @@ export interface Stop { id: string; name: string; title: string; summary: string
 export interface Unit { id: string; name: string; stops: Stop[] }
 export interface PackManifest { id: string; lineName: string; language: string; lang: string; glyph: string; version: string; license: string; plannedRides: number; units: string[]; comingLater: { unit: string; stops: string[] }[]; features: { tracing: boolean }; theme: { colour: string; press: string; paper: string; paper2: string; hatch: string; radius: number; scenery: 'paddies' | 'olives' } }
 export interface Pack { manifest: PackManifest; units: Unit[]; items: Record<string, Item>; strokes: Record<string, string[]> }
-export interface RideStep extends Step { key: string; group: string; review: boolean; options?: string[] }
+/** `introduce` lists the items to show and explain before the step is asked. */
+export interface RideStep extends Step { key: string; group: string; review: boolean; introduce: string[]; options?: string[] }

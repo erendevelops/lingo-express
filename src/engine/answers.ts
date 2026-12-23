@@ -1,0 +1,65 @@
+// Decides whether an answer is right and, if not, what to tell the learner.
+import type { Pack, RideStep } from '../shared/types.ts';
+
+export interface Verdict { correct: boolean; wrongAt?: number; reason?: string }
+
+const tidy = (text: string) => text.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+/** For readings, how the letters are grouped does not matter. */
+const asReading = (text: string) => tidy(text).replace(/[ \-'’]/g, '');
+/** For written answers, punctuation is not asked for. */
+const asText = (text: string) => tidy(tidy(text).replace(/[¿?¡!.,]/g, ''));
+/**
+ * Drops accents from Latin letters. The tilde of ñ stays, because ñ is a letter of its own,
+ * and so do the marks of other scripts.
+ */
+const withoutAccents = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})([\u0300-\u036f]+)/gu, (_, letter: string, marks: string) =>
+      letter + (letter === 'n' && marks.includes('\u0303') ? '\u0303' : ''))
+    .normalize('NFC');
+
+/** Where two texts or lists first differ. */
+function firstDifference(given: ArrayLike<string>, right: ArrayLike<string>): number {
+  let at = 0;
+  while (at < given.length && given[at] === right[at]) at++;
+  return at;
+}
+
+function judgeOrder(step: RideStep, placed: string[]): Verdict {
+  const answer = step.answer!;
+  const wrongAt = firstDifference(placed, answer);
+  if (wrongAt === answer.length && placed.length === answer.length) return { correct: true };
+  const why = step.why?.find((each) => each.slot === wrongAt && each.tile === placed[wrongAt]);
+  const shown = answer.join(step.type === 'order' ? ' ' : '');
+  return { correct: false, wrongAt, reason: why?.text ?? step.otherwise ?? `The order is “${shown}”.` };
+}
+
+export function judge(step: RideStep, pack: Pack, answer: string | string[]): Verdict {
+  if (step.type === 'order' || step.type === 'build') return judgeOrder(step, [answer].flat());
+  // The strokes are checked on screen, and only a finished trace is graded here.
+  if (step.type === 'trace') return { correct: true };
+
+  const item = pack.items[step.item]!;
+  const given = [answer].flat().join('');
+  if (step.type === 'meaning') return { correct: given === item.meaning };
+  if (step.type === 'recognise') {
+    if (given === item.reading) return { correct: true };
+    const reason = item.confuse && Object.hasOwn(item.confuse, given) ? item.confuse[given] : undefined;
+    return reason === undefined ? { correct: false } : { correct: false, reason };
+  }
+
+  if (step.ask === 'reading') {
+    const typed = asReading(given);
+    const spellings = [item.reading, ...(item.accept ?? [])].map(asReading);
+    if (spellings.includes(typed)) return { correct: true };
+    const wrongAt = Math.max(...spellings.map((spelling) => firstDifference(typed, spelling)));
+    return { correct: false, wrongAt, reason: `The full spelling is “${item.reading}”.` };
+  }
+
+  const typed = asText(given);
+  const right = asText(item.text);
+  if (typed === right) return { correct: true };
+  if (withoutAccents(typed) === withoutAccents(right)) return { correct: true, reason: `Nearly: it’s written “${item.text}”.` };
+  return { correct: false, wrongAt: firstDifference(withoutAccents(typed), withoutAccents(right)), reason: `It’s written “${item.text}”.` };
+}
