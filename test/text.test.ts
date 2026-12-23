@@ -26,6 +26,6 @@ test('no entry of either table is empty', () => {
   for (const table of [en, tr]) assert.deepEqual(empty({ ...table, map: { ...table.map, didAbout: 'x', nextAbout: 'x' } }), []);
 });
 
-test('nothing in the Turkish table is still to be written', { todo: 'the Turkish texts are not written yet' }, async () => {
+test('nothing in the Turkish table is still to be written', async () => {
   assert.doesNotMatch(await readFile(join(import.meta.dirname, '..', 'src', 'renderer', 'text', 'tr.ts'), 'utf8'), /TODO /);
 });

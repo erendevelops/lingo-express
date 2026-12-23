@@ -1,332 +1,271 @@
 // Every word of the interface in Turkish, in the same shape as en.ts, which says where each is shown.
+// A name, number or meaning put into a sentence never takes a suffix: which one is right depends on it.
 import type { Texts } from './index.ts';
 
-const MONTHS = ['TODO Jan', 'TODO Feb', 'TODO Mar', 'TODO Apr', 'TODO May', 'TODO Jun', 'TODO Jul', 'TODO Aug', 'TODO Sep', 'TODO Oct', 'TODO Nov', 'TODO Dec'];
-const NUMBERS: Record<number, string> = { 5: 'TODO five', 6: 'TODO six', 7: 'TODO seven', 8: 'TODO eight', 9: 'TODO nine', 10: 'TODO ten' };
-const skipsLeft = (left: number) => `TODO ${left} ${left === 1 ? 'TODO skip' : 'TODO skips'} left`;
+const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const STRENGTHS = ['Hepsi', 'Zayıflıyor', 'Oturuyor', 'Sağlam'];
+const EXTRA = ' Ek yolculuklar yarınkinin yerine geçmez.';
 
 export const tr: Texts = {
-  // Used on several screens.
   common: {
-    back: 'TODO Back',
-    continue: 'TODO Continue',
-    reading: (reading: string): string => `TODO Reading: “${reading}”.`,
+    back: 'Geri',
+    continue: 'Devam',
+    reading: (reading: string): string => `Okunuşu: “${reading}”.`,
   },
 
-  // What went wrong, said in place of the app's own error.
   errors: {
-    openFirst: 'TODO Open your PC first, then ride again.',
-    noSkips: 'TODO No skips left until Monday.',
-    noRide: 'TODO There is no ride to skip any more.',
-    setupNotSaved: 'TODO That couldn’t be saved. Press Finish again in a moment.',
-    otherwise: 'TODO That didn’t work. Try once more, and if it still doesn’t, restart the app. Ctrl+Alt+Del always works.',
-    lockedSoKept: 'TODO Your PC has locked, so that stays as it was. Settings open again after your ride.',
-    notSaved: 'TODO That couldn’t be saved, so it is as it was before. Try again in a moment.',
+    openFirst: 'Önce bilgisayarını aç, sonra yeniden yola çık.',
+    noSkips: 'Pazartesiye kadar atlama hakkın yok.',
+    noRide: 'Atlanacak bir yolculuk kalmadı.',
+    setupNotSaved: 'Kaydedilemedi. Birazdan yeniden Bitir’e bas.',
+    otherwise: 'Olmadı. Bir kez daha dene, yine olmazsa uygulamayı yeniden başlat. Ctrl+Alt+Del her zaman çalışır.',
+    lockedSoKept: 'Bilgisayarın kilitlendi, bu yüzden ayar değişmedi. Ayarlar yolculuktan sonra yeniden açılır.',
+    notSaved: 'Kaydedilemedi, ayar eski hâlinde kaldı. Birazdan yeniden dene.',
   },
 
-  // The sidebar: the pages, the line menu, and what it holds during a ride and the welcome.
   shell: {
-    pages: { today: 'TODO Today', map: 'TODO Line Map', words: 'TODO Words', settings: 'TODO Settings' },
-    /** Read after “Settings” while the PC is locked. */
-    openAfterRide: 'TODO , open after your ride',
-    close: 'TODO Close',
-    endRide: 'TODO End Ride',
-    // Names of the sidebar, for screen readers.
-    main: 'TODO Main',
-    todaysRide: 'TODO Today’s ride',
-    settingUp: 'TODO Setting up',
-    /** The number of a ride, in the line menu and on the commuter pass. */
-    ride: (n: number): string => `TODO Ride ${n}`,
-    timeLeft: 'TODO Time left',
-    muteSounds: 'TODO Mute sounds',
-    // Under the clock of a ride. `time` is a clock time.
-    waiting: 'TODO Waiting for you',
-    pcOpens: (time: string): string => `TODO PC opens ${time}`,
-    arrives: (time: string): string => `TODO Arrives ${time}`,
-    arriving: 'TODO Arriving',
+    pages: { today: 'Bugün', map: 'Hat Haritası', words: 'Kelimeler', settings: 'Ayarlar' },
+    openAfterRide: ', yolculuktan sonra açılır',
+    close: 'Kapat',
+    endRide: 'Yolculuğu Bitir',
+    main: 'Ana menü',
+    todaysRide: 'Bugünün yolculuğu',
+    settingUp: 'Kurulum',
+    ride: (n: number): string => `${n}. yolculuk`,
+    timeLeft: 'Kalan süre',
+    muteSounds: 'Sesleri kapat',
+    waiting: 'Seni bekliyor',
+    pcOpens: (time: string): string => `PC açılışı ${time}`,
+    arrives: (time: string): string => `Varış ${time}`,
+    arriving: 'Varıyor',
   },
 
-  // The ride length lever and the switches.
   controls: {
-    rideLength: 'TODO Ride length',
-    minutes: (n: number): string => `TODO ${n} minutes`,
-    on: 'TODO On',
-    off: 'TODO Off',
+    rideLength: 'Yolculuk süresi',
+    minutes: (n: number): string => `${n} dakika`,
+    on: 'Açık',
+    off: 'Kapalı',
   },
 
-  // When a word comes back, on Today and Words.
   days: {
-    today: 'TODO Today',
-    tomorrow: 'TODO Tomorrow',
-    /** Sunday first. */
-    weekdays: ['TODO Sunday', 'TODO Monday', 'TODO Tuesday', 'TODO Wednesday', 'TODO Thursday', 'TODO Friday', 'TODO Saturday'],
-    /** A date further off than a week. `month` counts from 0. */
+    today: 'Bugün',
+    tomorrow: 'Yarın',
+    weekdays: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
     date: (day: number, month: number): string => `${day} ${MONTHS[month]}`,
   },
 
   today: {
-    // The heading and the line under it.
-    endOfLine: 'TODO You’ve reached the end of the line.',
-    nextStop: (name: Node): (string | Node)[] => ['TODO Next stop: ', name],
-    /** The PC is locked. Rides last 5 to 10 minutes. */
-    due: (minutes: number): string => `TODO Your PC opens after a ${NUMBERS[minutes]}-minute ride.`,
-    /** `extra` is true when there is something to practise, and so the second sentence belongs. */
-    skipped: (extra: boolean): string => `TODO You skipped today.${extra ? ' TODO Extra rides don’t use up tomorrow’s.' : ''}`,
-    tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['TODO Tomorrow: ', next, `.${extra ? ' TODO Extra rides don’t use up tomorrow’s.' : ''}`],
-    rideAhead: (ride: number): string => `TODO Ride ${ride}.`,
-    rideAfter: (ride: number, last: Node): (string | Node)[] => [`TODO Ride ${ride}. You last stopped at `, last, '.'],
-    // The same after a ride.
-    onTime: 'TODO Right on time.',
-    placeSavedEarly: 'TODO Your place is saved. Tomorrow picks up where you stopped.',
-    arrived: 'TODO You’ve arrived.',
-    rideOver: 'TODO Ride over.',
-    placeSaved: 'TODO Your place is saved.',
-    youAreHere: (name: Node): (string | Node)[] => ['TODO You’re here: ', name],
-    /** Under `youAreHere`, when the PC is about to open. */
-    tomorrowStop: (next: Node): (string | Node)[] => ['TODO Tomorrow: ', next, '.'],
-    nextStopSentence: (next: Node): (string | Node)[] => ['TODO Next stop: ', next, '.'],
-    lastStop: 'TODO That was the last stop on the line.',
-    // Buttons.
-    openPc: 'TODO Open My PC',
-    depart: 'TODO Depart',
-    rideAgain: 'TODO Ride Again',
-    /** Beside “Open My PC”, counting down. */
-    opensIn: (seconds: number): string => `TODO or it opens in ${seconds}`,
-    notOpened: 'TODO Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.',
-    // For screen readers: the picture, and the strip of stops under it.
-    view: (lineName: string): string => `TODO The view from the ${lineName}`,
-    stops: 'TODO Stops',
-    // The weekly ticket.
-    thisWeek: 'TODO This Week',
-    pass: (lineName: string): string => `TODO Commuter pass, ${lineName}`,
-    /** Monday first. */
-    weekLabels: ['TODO Mon', 'TODO Tue', 'TODO Wed', 'TODO Thu', 'TODO Fri', 'TODO Sat', 'TODO Sun'],
-    /** Read after each day of the week. */
-    dayStates: { done: 'TODO ridden', skipped: 'TODO skipped', missed: 'TODO missed', today: 'TODO today', later: 'TODO to come' },
-    skipsLeft: (left: number): string => (left ? skipsLeft(left) : 'TODO No skips until Monday'),
-    skipToday: 'TODO Skip Today',
-    skipQuestion: 'TODO Skip today’s ride?',
-    /** `after` is how many skips are left once this one is used: 1 or none. */
-    skipWarning: (after: number): string => `TODO It won’t be made up later. You’ll have ${after ? `${after} TODO skip` : 'TODO no skips'} left until Monday.`,
-    keepRide: 'TODO Keep My Ride',
-    // The words coming back, and after a ride the words it asked about.
-    comingBack: 'TODO Coming Back Next',
-    nothingYet: 'TODO Nothing yet. What you meet on a ride comes back here.',
-    tickets: 'TODO Today’s Tickets',
-    againTomorrow: 'TODO again tomorrow',
-    emergency: 'TODO Emergency? Ctrl+Alt+Del always works, even mid-ride.',
+    endOfLine: 'Hattın sonuna geldin.',
+    nextStop: (name: Node): (string | Node)[] => ['Sıradaki durak: ', name],
+    due: (minutes: number): string => `Bilgisayarın ${minutes} dakikalık yolculuktan sonra açılır.`,
+    skipped: (extra: boolean): string => `Bugünü atladın.${extra ? EXTRA : ''}`,
+    tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['Yarın: ', next, `.${extra ? EXTRA : ''}`],
+    rideAhead: (ride: number): string => `${ride}. yolculuk.`,
+    rideAfter: (ride: number, last: Node): (string | Node)[] => [`${ride}. yolculuk. Son durduğun yer: `, last, '.'],
+    onTime: 'Tam vaktinde.',
+    placeSavedEarly: 'Yerin kaydedildi. Yarın kaldığın yerden devam edeceksin.',
+    arrived: 'Vardın.',
+    rideOver: 'Yolculuk bitti.',
+    placeSaved: 'Yerin kaydedildi.',
+    youAreHere: (name: Node): (string | Node)[] => ['Buradasın: ', name],
+    tomorrowStop: (next: Node): (string | Node)[] => ['Yarın: ', next, '.'],
+    nextStopSentence: (next: Node): (string | Node)[] => ['Sıradaki durak: ', next, '.'],
+    lastStop: 'Hattın son durağı buydu.',
+    openPc: 'Bilgisayarımı Aç',
+    depart: 'Yola Çık',
+    rideAgain: 'Bir Daha Bin',
+    opensIn: (seconds: number): string => `ya da ${seconds} saniyede kendi açılır`,
+    notOpened: 'Bilgisayarın buradan açılmadı. Birkaç saniye içinde kendi açılır. Açılmazsa Ctrl+Alt+Del’e bas.',
+    view: (lineName: string): string => `Trenden manzara, ${lineName}`,
+    stops: 'Duraklar',
+    thisWeek: 'Bu Hafta',
+    pass: (lineName: string): string => `Haftalık bilet, ${lineName}`,
+    weekLabels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+    dayStates: { done: 'tamamlandı', skipped: 'atlandı', missed: 'kaçırıldı', today: 'bugün', later: 'henüz gelmedi' },
+    skipsLeft: (left: number): string => (left ? `${left} atlama hakkın var` : 'Pazartesiye kadar atlama hakkın yok'),
+    skipToday: 'Bugünü Atla',
+    skipQuestion: 'Bugünkü yolculuğu atlayalım mı?',
+    skipWarning: (after: number): string => `Sonradan telafisi yok. Pazartesiye kadar ${after ? `${after} atlama hakkın` : 'hiç atlama hakkın'} ${after ? 'kalacak' : 'kalmayacak'}.`,
+    keepRide: 'Atlama, Yola Çıkacağım',
+    comingBack: 'Sırada Tekrar Gelecekler',
+    nothingYet: 'Henüz bir şey yok. Yolculukta karşılaştıkların burada tekrar gelir.',
+    tickets: 'Bugünün Biletleri',
+    againTomorrow: 'yarın tekrar',
+    emergency: 'Acil bir durum mu var? Ctrl+Alt+Del yolculuk sırasında bile çalışır.',
   },
 
-  // The Line Map.
   map: {
-    // Read after a stop's name.
-    passed: 'TODO , passed',
-    here: 'TODO , you are here',
-    coming: 'TODO , not built yet',
-    // The sign under the map, which says what the picked stop teaches.
-    notBuilt: 'TODO Not built yet',
-    comingLater: (unit: string): string => `TODO ${unit}. This stop comes in a later version.`,
-    didAbout: (summary: (string | Node)[]): (string | Node)[] => ['TODO Passed. ', ...summary],
-    nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['TODO You are here. ', ...summary],
-    /** Under the heading. `more` is true when the course is to get more stops. */
-    ready: (stops: number, more: boolean): string =>
-      `TODO ${stops} ${stops === 1 ? 'TODO stop' : 'TODO stops'} ready${more ? ', TODO more to come' : ''}. Pick a stop to see what it teaches.`,
-    unchecked: 'TODO This course hasn’t been checked by a fluent speaker yet.',
-    stopsOnLine: 'TODO Stops on the line',
+    passed: ', geçildi',
+    here: ', buradasın',
+    coming: ', henüz yapılmadı',
+    notBuilt: 'Henüz yapılmadı',
+    comingLater: (unit: string): string => `${unit}. Bu durak sonraki bir sürümde gelecek.`,
+    didAbout: (summary: (string | Node)[]): (string | Node)[] => ['Geçildi. ', ...summary],
+    nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['Buradasın. ', ...summary],
+    ready: (stops: number, more: boolean): string => `${stops} durak hazır${more ? ', devamı gelecek' : ''}. Ne öğrettiğini görmek için bir durak seç.`,
+    unchecked: 'Bu dersi henüz dili akıcı konuşan biri kontrol etmedi.',
+    stopsOnLine: 'Hattaki duraklar',
   },
 
   words: {
-    title: 'TODO Words',
-    intro: 'TODO Everything you’ve met on this line, and when it comes back.',
-    none: 'TODO Your words will appear here after your first ride.',
-    goToday: 'TODO Go to Today',
-    columns: ['TODO Word', 'TODO Sounds like', 'TODO Means', 'TODO Memory', 'TODO Comes back'],
-    /** The tabs, and the word beside the lamps: all, then weakest to strongest. */
-    strengths: ['TODO All', 'TODO Fading', 'TODO Holding', 'TODO Strong'],
-    memory: 'TODO Memory strength',
-    find: 'TODO Find a word',
-    found: (n: number): string => (n === 1 ? 'TODO 1 word' : `TODO ${n} words`),
-    /** `strength` is a place in `strengths`; 0 is All. */
-    noMatch: (asked: string, strength: number): string =>
-      `TODO No words match “${asked}”${strength ? ` TODO under ${['TODO All', 'TODO Fading', 'TODO Holding', 'TODO Strong'][strength]}` : ''}.`,
-    /** `strength` is 1 to 3. */
-    noneNow: (strength: number): string => `TODO No words are ${['', 'TODO fading', 'TODO holding', 'TODO strong'][strength]} right now.`,
-    clearSearch: 'TODO Clear Search',
-    showAll: 'TODO Show All Words',
+    title: 'Kelimeler',
+    intro: 'Bu hatta karşılaştığın her şey ve ne zaman tekrar geleceği.',
+    none: 'Kelimelerin ilk yolculuğundan sonra burada görünecek.',
+    goToday: 'Bugün Sayfasına Git',
+    columns: ['Kelime', 'Okunuşu', 'Anlamı', 'Hafıza', 'Tekrar'],
+    strengths: STRENGTHS,
+    memory: 'Hafızadaki gücü',
+    find: 'Kelime bul',
+    found: (n: number): string => `${n} kelime`,
+    noMatch: (asked: string, strength: number): string => `“${asked}” için sonuç yok${strength ? ` (${STRENGTHS[strength]})` : ''}.`,
+    noneNow: (strength: number): string => `Şu an bu durumda kelime yok: ${STRENGTHS[strength]}.`,
+    clearSearch: 'Aramayı Temizle',
+    showAll: 'Bütün Kelimeleri Göster',
   },
 
   settings: {
-    title: 'TODO Settings',
-    closedWhileLocked: 'TODO These are closed while your PC is locked.',
-    language: 'TODO The language of the app. Your progress stays as it is.',
-    rideLength: 'TODO Ride length',
-    rideLengthDoes: 'TODO The train always arrives on time, even mid-lesson.',
-    startWithWindows: 'TODO Start with Windows',
-    startWithWindowsDoes: 'TODO Starts ForceLanguage when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
-    sounds: 'TODO Sounds',
-    soundsDoes: 'TODO Chimes, punches and the rails.',
-    skips: 'TODO Skips',
-    skipsDoes: 'TODO Two full skips a week, back every Monday.',
-    leftThisWeek: (n: number): string => `TODO ${n} left this week`,
-    // Where each course came from.
-    credits: 'TODO Sources and Licences',
-    sources: 'TODO Sources',
-    licence: 'TODO Licence',
-    // Names of the opened texts, for screen readers. `course` is a course's name.
-    sourcesOf: (course: string): string => `TODO Sources, ${course}`,
-    licenceOf: (course: string): string => `TODO Licence, ${course}`,
-    noSources: 'TODO This course pack came without a list of sources.',
-    noLicence: 'TODO This course pack came without a licence text.',
+    title: 'Ayarlar',
+    closedWhileLocked: 'Bilgisayarın kilitliyken bu sayfa kapalıdır.',
+    language: 'Uygulamanın dili. İlerlemen olduğu gibi kalır.',
+    rideLength: 'Yolculuk süresi',
+    rideLengthDoes: 'Tren her zaman vaktinde varır, dersin ortasında olsan bile.',
+    startWithWindows: 'Windows ile başlat',
+    startWithWindowsDoes: 'Windows’ta oturum açtığında ForceLanguage da başlar ve günlük kilit kendiliğinden gelir. Kapalıysa kilit yalnızca uygulama zaten açıkken gelir.',
+    sounds: 'Sesler',
+    soundsDoes: 'Çanlar, bilet zımbası ve raylar.',
+    skips: 'Atlama hakkı',
+    skipsDoes: 'Haftada iki tam gün, her pazartesi yenilenir.',
+    leftThisWeek: (n: number): string => `Bu hafta kalan: ${n}`,
+    credits: 'Kaynaklar ve Lisanslar',
+    sources: 'Kaynaklar',
+    licence: 'Lisans',
+    sourcesOf: (course: string): string => `Kaynaklar, ${course}`,
+    licenceOf: (course: string): string => `Lisans, ${course}`,
+    noSources: 'Bu ders paketinin kaynak listesi yok.',
+    noLicence: 'Bu ders paketinin lisans metni yok.',
   },
 
-  // The first run.
   welcome: {
-    /** The steps in the sidebar. */
-    steps: { line: 'TODO Line', length: 'TODO Ride Length', check: 'TODO What You Know', rules: 'TODO Skips', start: 'TODO Start' },
-    view: 'TODO The view from the train',
-    // Choosing a course.
-    lineTitle: 'TODO Choose Your Line',
-    lineText: 'TODO Each language is its own line. You can change later, and each keeps its own progress.',
-    lines: 'TODO Line',
-    stopsReady: (n: number): string => `TODO ${n} ${n === 1 ? 'TODO stop' : 'TODO stops'} ready`,
-    chosen: 'TODO Chosen',
-    // Ride length.
-    lengthTitle: 'TODO How Long Is a Ride?',
-    lengthText: 'TODO Minutes of practice each day. The train always arrives on time, even mid-lesson.',
-    // The check of what is already known.
-    checkTitle: 'TODO Do you know some already?',
-    checkText: (lineName: string): string => `TODO A short check finds your place on the ${lineName}. It stops at your first miss.`,
-    checkNow: 'TODO Check What I Know',
-    fromStart: 'TODO Start From the Beginning',
-    dontKnow: 'TODO I Don’t Know This',
-    checkStopped: 'TODO The check stopped',
-    placeTitle: 'TODO Your Place Is Marked',
-    /** `stop` is the name of the stop to start at. */
-    placeKnown: (known: number, stop: string): string => `TODO You know ${known} ${known === 1 ? 'TODO stop' : 'TODO stops'} already. You’ll start at ${stop}.`,
-    placeStart: 'TODO You’ll start at the beginning of the line.',
-    // The rules.
-    rulesTitle: 'TODO Skips and Emergencies',
-    rulesText: 'TODO How a morning goes, in plain words.',
-    morning: 'TODO Each morning',
-    morningText: 'TODO Your PC stays on this screen until your ride is done.',
-    twoSkips: 'TODO Two skips a week',
-    twoSkipsText: 'TODO Back every Monday. A skipped day isn’t made up later.',
-    exit: 'TODO The emergency exit',
-    exitText: 'TODO Ctrl+Alt+Del always works, even mid-ride. Ending the app from Task Manager frees your PC. If you then restart the PC, it can lock again that day.',
-    plainly: 'TODO This is a commitment tool, not security. Ctrl+Alt+Del always works.',
-    // The last step.
-    startTitle: 'TODO Before You Go',
-    startText: 'TODO Your first morning ride is tomorrow. You can take one today whenever you like.',
-    startWithWindows: 'TODO Start with Windows',
-    startWithWindowsDoes: 'TODO Appears the first time you use your PC each day.',
-    finish: 'TODO Finish',
+    steps: { line: 'Hat', length: 'Süre', check: 'Bildiklerin', rules: 'Atlama Hakkı', start: 'Başlangıç' },
+    view: 'Trenden manzara',
+    lineTitle: 'Hattını Seç',
+    lineText: 'Her dil ayrı bir hattır. Sonradan değiştirebilirsin, her birinin ilerlemesi ayrı tutulur.',
+    lines: 'Hat',
+    stopsReady: (n: number): string => `${n} durak hazır`,
+    chosen: 'Seçildi',
+    lengthTitle: 'Bir Yolculuk Ne Kadar Sürsün?',
+    lengthText: 'Her gün kaç dakika çalışacağın. Tren her zaman vaktinde varır, dersin ortasında olsan bile.',
+    checkTitle: 'Biraz biliyor musun?',
+    checkText: (lineName: string): string => `${lineName}: kısa bir kontrol yerini bulur. İlk yanlışında durur.`,
+    checkNow: 'Bildiklerimi Kontrol Et',
+    fromStart: 'Baştan Başla',
+    dontKnow: 'Bunu Bilmiyorum',
+    checkStopped: 'Kontrol yarıda kaldı',
+    placeTitle: 'Yerin Belirlendi',
+    placeKnown: (known: number, stop: string): string => `Şimdiden ${known} durak biliyorsun. Başlayacağın durak: ${stop}.`,
+    placeStart: 'Hattın başından başlayacaksın.',
+    rulesTitle: 'Atlama Hakkı ve Acil Durumlar',
+    rulesText: 'Bir sabahın nasıl geçeceği, kısaca.',
+    morning: 'Her sabah',
+    morningText: 'Yolculuğun bitene kadar bilgisayarın bu ekranda kalır.',
+    twoSkips: 'Haftada iki atlama hakkı',
+    twoSkipsText: 'Her pazartesi yenilenir. Atladığın günün telafisi yoktur.',
+    exit: 'Acil çıkış',
+    exitText: 'Ctrl+Alt+Del yolculuk sırasında bile çalışır. Uygulamayı Görev Yöneticisi’nden sonlandırırsan bilgisayarın açılır. Sonra bilgisayarı yeniden başlatırsan o gün tekrar kilitlenebilir.',
+    plainly: 'Bu bir kararlılık aracıdır, güvenlik önlemi değildir. Ctrl+Alt+Del her zaman çalışır.',
+    startTitle: 'Yola Çıkmadan Önce',
+    startText: 'İlk sabah yolculuğun yarın. İstersen bugün de bir tane yapabilirsin.',
+    startWithWindows: 'Windows ile başlat',
+    startWithWindowsDoes: 'Her gün bilgisayarını ilk kullandığında karşına çıkar.',
+    finish: 'Bitir',
   },
 
-  // A ride: what every lesson has in common.
   lesson: {
-    /** The names of the runs of steps, in the sidebar. */
-    groups: { review: 'TODO Review', recognise: 'TODO Recognise', trace: 'TODO Write', build: 'TODO Build', read: 'TODO Read', meaning: 'TODO Meaning', order: 'TODO Word Order' },
-    /** Over an item not seen before. */
-    meet: (word: Node): (string | Node)[] => ['TODO Meet ', word, '.'],
-    itMeans: (meaning: string): string => `TODO It means ${meaning}.`,
-    rideStuck: 'TODO The ride didn’t go on.',
-    answerStuck: 'TODO Your answer didn’t get through.',
-    tryAgain: 'TODO Try Again',
-    // Verdicts.
-    /** Read by screen readers before a right answer, where the lamp says it to the eye. */
-    correct: 'TODO Correct. ',
-    backTomorrow: 'TODO It’s back tomorrow.',
-    fullSpelling: (text: string): string => `TODO The full spelling is “${text}”.`,
-    nearly: (text: string): string => `TODO Nearly: it’s written “${text}”.`,
-    written: (text: string): string => `TODO It’s written “${text}”.`,
-    order: (text: string): string => `TODO The order is “${text}”.`,
-    /** What a station sign is called for screen readers. */
-    sign: (text: string): string => `TODO A station sign reading ${text}`,
+    groups: { review: 'Tekrar', recognise: 'Tanıma', trace: 'Yazma', build: 'Kurma', read: 'Okuma', meaning: 'Anlam', order: 'Kelime Sırası' },
+    meet: (word: Node): (string | Node)[] => ['Yeni: ', word, '.'],
+    itMeans: (meaning: string): string => `Anlamı: ${meaning}.`,
+    rideStuck: 'Yolculuk devam edemedi.',
+    answerStuck: 'Cevabın ulaşmadı.',
+    tryAgain: 'Yeniden Dene',
+    correct: 'Doğru. ',
+    backTomorrow: 'Yarın tekrar gelecek.',
+    fullSpelling: (text: string): string => `Tam yazılışı: “${text}”.`,
+    nearly: (text: string): string => `Neredeyse. Doğru yazılışı: “${text}”.`,
+    written: (text: string): string => `Doğru yazılışı: “${text}”.`,
+    order: (text: string): string => `Doğru sıra: “${text}”.`,
+    sign: (text: string): string => `İstasyon tabelası: ${text}`,
   },
 
-  // The end of a ride, as the train pulls in.
   arrival: {
-    timeToStop: 'TODO Time to stop.',
-    placeSaved: 'TODO Your place is saved.',
-    arrivingAt: (name: Node): (string | Node)[] => ['TODO Arriving at ', name, '.'],
-    stopNext: 'TODO Your stop is next.',
-    pullingIn: 'TODO Pulling in.',
+    timeToStop: 'Süre doldu.',
+    placeSaved: 'Yerin kaydedildi.',
+    arrivingAt: (name: Node): (string | Node)[] => ['Varılan durak: ', name, '.'],
+    stopNext: 'Birazdan ineceksin.',
+    pullingIn: 'İstasyona giriyoruz.',
   },
 
-  // A sign, or a word, answered by picking a ticket.
   choice: {
-    whichStation: 'TODO Which station is this?',
-    pickSound: 'TODO Pick the ticket with the matching sound.',
-    signSays: 'TODO What does this sign say?',
-    pickMeaning: 'TODO Pick the ticket with the matching meaning.',
-    /** Right, when the sound was asked for. */
-    rightSound: (word: Node, reading: string): (string | Node)[] => ['TODO Correct. This is ', word, `, “${reading}”.`],
-    rightMeaning: (word: Node, meaning: string): (string | Node)[] => ['TODO Correct. ', word, `TODO  is “${meaning}”.`],
-    /** Wrong. `right` is the sound or the meaning that was asked for. */
-    wrong: (word: Node, right: string): (string | Node)[] => ['TODO Not this stop. ', word, `TODO  is “${right}”.`],
-    /** A meaning on its own, under a right answer. It arrives with a capital. */
+    whichStation: 'Bu hangi istasyon?',
+    pickSound: 'Doğru sesin yazdığı bileti seç.',
+    signSays: 'Bu tabelada ne yazıyor?',
+    pickMeaning: 'Doğru anlamın yazdığı bileti seç.',
+    rightSound: (word: Node, reading: string): (string | Node)[] => ['Doğru. ', word, ` “${reading}” diye okunur.`],
+    rightMeaning: (word: Node, meaning: string): (string | Node)[] => ['Doğru. ', word, `, “${meaning}” demek.`],
+    wrong: (word: Node, right: string): (string | Node)[] => ['Bu durak değil. Doğrusu: ', word, `, “${right}”.`],
     meaningAlone: (meaning: string): string => `${meaning}.`,
   },
 
-  // Building a word on the split-flap board.
   build: {
-    put: (meaning: string): string => `TODO Put “${meaning}” on the board.`,
-    soundsLike: (reading: string): string => `TODO It sounds like “${reading}”.`,
-    board: 'TODO Board',
-    // A place on the board, for screen readers.
-    space: (n: number, tile: string): string => `TODO Space ${n}, ${tile}`,
-    emptySpace: (n: number): string => `TODO Space ${n}, empty`,
-    /** The meaning arrives with a capital. */
+    put: (meaning: string): string => `Tabelaya “${meaning}” yaz.`,
+    soundsLike: (reading: string): string => `“${reading}” diye okunur.`,
+    board: 'Tabela',
+    space: (n: number, tile: string): string => `${n}. yer, ${tile}`,
+    emptySpace: (n: number): string => `${n}. yer, boş`,
     right: (word: Node, meaning: string): (string | Node)[] => [word, `. ${meaning}.`],
-    wrong: (word: Node, meaning: string): (string | Node)[] => [`TODO Not quite. “${meaning}” is `, word, '.'],
-    everyFlap: 'TODO Every flap is in its place.',
-    youSet: (tiles: string): string => `TODO You set ${tiles}.`,
+    wrong: (word: Node, meaning: string): (string | Node)[] => [`Tam olmadı. “${meaning}” böyle yazılır: `, word, '.'],
+    everyFlap: 'Bütün harfler yerinde.',
+    youSet: (tiles: string): string => `Senin yazdığın: ${tiles}.`,
   },
 
-  // Putting carriages (words) in order.
   order: {
-    couple: (meaning: string): string => `TODO Couple “${meaning}”.`,
-    inOrder: 'TODO Put the carriages in order.',
-    train: 'TODO Train',
-    carriage: (n: number, word: string): string => `TODO Carriage ${n}, ${word}. Uncouple`,
-    right: (phrase: Node): (string | Node)[] => [phrase, 'TODO . Fully coupled.'],
-    wrong: (phrase: Node): (string | Node)[] => ['TODO It won’t latch. It’s “', phrase, '”.'],
-    everyLink: 'TODO Every link holds.',
+    couple: (meaning: string): string => `Vagonları bağla: “${meaning}”.`,
+    inOrder: 'Vagonları doğru sıraya diz.',
+    train: 'Tren',
+    carriage: (n: number, word: string): string => `${n}. vagon, ${word}. Ayır`,
+    right: (phrase: Node): (string | Node)[] => [phrase, '. Bütün vagonlar bağlandı.'],
+    wrong: (phrase: Node): (string | Node)[] => ['Vagonlar tutmadı. Doğrusu: “', phrase, '”.'],
+    everyLink: 'Bütün bağlantılar sağlam.',
   },
 
-  // Typing, in the tunnel. `language` is the name of the course's language.
   read: {
-    howWritten: (language: string): string => `TODO How is this written in ${language}?`,
-    accents: 'TODO Accents are welcome. Press Check when you’re done.',
-    howSounds: 'TODO How does this sound?',
-    typeIt: 'TODO Type it in English letters.',
-    // Names of the box typed in, for screen readers.
-    writtenBox: (meaning: string, language: string): string => `TODO “${meaning}” in ${language}`,
-    soundBox: (text: string): string => `TODO How ${text} sounds, in English letters`,
-    /** Over the letter boxes when a sound is typed. */
-    reading: 'TODO Reading',
-    check: 'TODO Check',
-    rightWritten: (word: Node, meaning: string): (string | Node)[] => ['“', word, `TODO ”. It means “${meaning}”.`],
-    wrongWritten: (word: Node): (string | Node)[] => ['TODO Not quite. It’s “', word, '”.'],
-    rightSound: (reading: string, meaning: string): string => `TODO “${reading}”. It means ${meaning}.`,
-    wrongSound: (word: Node, reading: string, meaning: string): (string | Node)[] => ['TODO Not quite. ', word, `TODO  is “${reading}”, ${meaning}.`],
-    youTyped: (typed: string): string => `TODO You typed “${typed}”.`,
+    howWritten: (language: string): string => `Bu, ${language} nasıl yazılır?`,
+    accents: 'Aksan işaretlerini de yazabilirsin. Bitince Kontrol Et’e bas.',
+    howSounds: 'Bu nasıl okunur?',
+    typeIt: 'Latin harfleriyle yaz.',
+    writtenBox: (meaning: string, language: string): string => `“${meaning}”, ${language} yazılışı`,
+    soundBox: (text: string): string => `${text}, Latin harfleriyle okunuşu`,
+    reading: 'Okunuşu',
+    check: 'Kontrol Et',
+    rightWritten: (word: Node, meaning: string): (string | Node)[] => ['“', word, `”. Anlamı: “${meaning}”.`],
+    wrongWritten: (word: Node): (string | Node)[] => ['Tam olmadı. Doğrusu: “', word, '”.'],
+    rightSound: (reading: string, meaning: string): string => `“${reading}”. Anlamı: ${meaning}.`,
+    wrongSound: (word: Node, reading: string, meaning: string): (string | Node)[] => ['Tam olmadı. ', word, ` “${reading}” diye okunur. Anlamı: ${meaning}.`],
+    youTyped: (typed: string): string => `Senin yazdığın: “${typed}”.`,
   },
 
-  // Writing a character with a finger on the fogged window.
   trace: {
-    window: (reading: string, strokes: number): string => `TODO Fogged window for tracing ${reading}, ${strokes} ${strokes === 1 ? 'TODO stroke' : 'TODO strokes'}`,
-    write: (character: Node): (string | Node)[] => ['TODO Write ', character, 'TODO  on the fogged window.'],
-    watchFirst: (reading: string): string => `TODO It sounds like “${reading}”. Watch how it’s written first.`,
-    stroke: (n: number, total: number): string => `TODO Stroke ${n} of ${total}. Start at the dot and drag.`,
-    watch: 'TODO Watch how it’s written.',
-    again: 'TODO Show Me Again',
-    skip: 'TODO Skip Tracing',
-    skipped: 'TODO Skipped. Nothing is marked against you.',
-    backwards: 'TODO Right shape, other direction. Start at the dot.',
-    longer: 'TODO A little longer. Keep dragging to the end of the stroke.',
-    notQuite: 'TODO Not quite. Follow the faint stroke from the dot.',
-    thatIs: (character: Node, reading: string): (string | Node)[] => ['TODO That’s ', character, `, “${reading}”.`],
-    inOrder: (strokes: number): string => `TODO ${strokes} ${strokes === 1 ? 'TODO stroke' : 'TODO strokes'}, in the right order.`,
+    window: (reading: string, strokes: number): string => `Yazmak için buğulu cam: ${reading}, ${strokes} çizgi`,
+    write: (character: Node): (string | Node)[] => ['Buğulu cama yaz: ', character],
+    watchFirst: (reading: string): string => `“${reading}” diye okunur. Önce nasıl yazıldığını izle.`,
+    stroke: (n: number, total: number): string => `Çizgi ${n}/${total}. Noktadan başla ve sürükle.`,
+    watch: 'Nasıl yazıldığını izle.',
+    again: 'Bir Daha Göster',
+    skip: 'Yazmayı Geç',
+    skipped: 'Geçildi. Bu sana yanlış olarak yazılmaz.',
+    backwards: 'Şekil doğru, yönü ters. Noktadan başla.',
+    longer: 'Biraz daha uzun. Çizginin sonuna kadar sürükle.',
+    notQuite: 'Tam olmadı. Noktadan başlayıp soluk çizgiyi izle.',
+    thatIs: (character: Node, reading: string): (string | Node)[] => ['İşte ', character, `, “${reading}”.`],
+    inOrder: (strokes: number): string => (strokes === 1 ? 'Tek çizgide yazdın.' : `${strokes} çizgi, doğru sırayla.`),
   },
 };
