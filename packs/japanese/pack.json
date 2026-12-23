@@ -1,0 +1,51 @@
+{
+  "id": "japanese",
+  "lineName": "Japanese Line",
+  "language": "Japanese",
+  "lang": "ja",
+  "glyph": "あ",
+  "version": "0.1.0",
+  "license": "CC BY-SA 4.0",
+  "plannedRides": 90,
+  "units": [
+    "hiragana"
+  ],
+  "comingLater": [
+    {
+      "unit": "Katakana",
+      "stops": [
+        "ア",
+        "カ",
+        "サ",
+        "タ",
+        "ナ",
+        "ハ",
+        "マ",
+        "ラ"
+      ]
+    },
+    {
+      "unit": "First Sentences and Everyday Life",
+      "stops": [
+        "です",
+        "の",
+        "を",
+        "に",
+        "Food",
+        "Travel"
+      ]
+    }
+  ],
+  "features": {
+    "tracing": true
+  },
+  "theme": {
+    "colour": "#f6b90a",
+    "press": "#dfa500",
+    "paper": "#fdf4d2",
+    "paper2": "#f6e6ac",
+    "hatch": "rgba(190,140,0,.13)",
+    "radius": 26,
+    "scenery": "paddies"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "first-words",
+  "name": "First Words",
+  "stops": [
+    {
+      "id": "vowels",
+      "name": "Vowels",
+      "title": "Five clean sounds",
+      "summary": "A, e, i, o, u. Each one keeps a single sound.",
+      "items": ["casa","mesa","libro","sol","luna"],
+      "steps": [
+        {"type":"meaning","item":"casa"},
+        {"type":"read","item":"casa","ask":"text"},
+        {"type":"meaning","item":"mesa"},
+        {"type":"read","item":"mesa","ask":"text"},
+        {"type":"meaning","item":"libro"},
+        {"type":"read","item":"libro","ask":"text"},
+        {"type":"meaning","item":"sol"},
+        {"type":"read","item":"sol","ask":"text"},
+        {"type":"meaning","item":"luna"},
+        {"type":"read","item":"luna","ask":"text"}
+      ]
+    },
+    {
+      "id": "enye-ll",
+      "name": "ñ · ll",
+      "title": "New letters and pairs",
+      "summary": "As in España and calle.",
+      "items": ["niño","año","calle","llave","España"],
+      "steps": [
+        {"type":"meaning","item":"niño"},
+        {"type":"read","item":"niño","ask":"text"},
+        {"type":"meaning","item":"año"},
+        {"type":"read","item":"año","ask":"text"},
+        {"type":"meaning","item":"calle"},
+        {"type":"read","item":"calle","ask":"text"},
+        {"type":"meaning","item":"llave"},
+        {"type":"read","item":"llave","ask":"text"},
+        {"type":"meaning","item":"España"},
+        {"type":"read","item":"España","ask":"text"}
+      ]
+    },
+    {
+      "id": "hola",
+      "name": "Hola",
+      "title": "Greetings",
+      "summary": "Hello, goodbye, please and thank you.",
+      "items": ["hola","adiós","por favor","gracias","buenos días"],
+      "steps": [
+        {"type":"meaning","item":"hola"},
+        {"type":"read","item":"hola","ask":"text"},
+        {"type":"meaning","item":"adiós"},
+        {"type":"read","item":"adiós","ask":"text"},
+        {"type":"meaning","item":"por favor"},
+        {"type":"read","item":"por favor","ask":"text"},
+        {"type":"meaning","item":"gracias"},
+        {"type":"read","item":"gracias","ask":"text"},
+        {"type":"meaning","item":"buenos días"},
+        {"type":"read","item":"buenos días","ask":"text"},
+        {"type":"order","item":"buenos días","tiles":["días","buenas","buenos"],"answer":["buenos","días"],"hint":"Día is a masculine word, even though it ends in a.","why":[{"tile":"buenas","slot":0,"text":"Día is a masculine word, so it takes “buenos”, not “buenas”."}],"otherwise":"The order is “good”, then “day”."}
+      ]
+    },
+    {
+      "id": "names",
+      "name": "Names",
+      "title": "Introducing yourself",
+      "summary": "Me llamo… and asking someone else.",
+      "items": ["me llamo","Me llamo Ana","mucho gusto","¿y tú?","¿cómo te llamas?"],
+      "steps": [
+        {"type":"meaning","item":"me llamo"},
+        {"type":"read","item":"me llamo","ask":"text"},
+        {"type":"meaning","item":"Me llamo Ana"},
+        {"type":"read","item":"Me llamo Ana","ask":"text"},
+        {"type":"order","item":"Me llamo Ana","tiles":["llamo","Ana","Te","Me"],"answer":["Me","llamo","Ana"],"hint":"“Me” is for “I”, and it comes before “llamo”.","why":[{"tile":"Te","slot":0,"text":"“Te” is for “you”. To give your own name, use “me”."}],"otherwise":"The order is “me”, then “llamo”, then the name."},
+        {"type":"meaning","item":"mucho gusto"},
+        {"type":"read","item":"mucho gusto","ask":"text"},
+        {"type":"meaning","item":"¿y tú?"},
+        {"type":"read","item":"¿y tú?","ask":"text"},
+        {"type":"meaning","item":"¿cómo te llamas?"},
+        {"type":"read","item":"¿cómo te llamas?","ask":"text"},
+        {"type":"order","item":"¿cómo te llamas?","tiles":["llamas?","me","¿Cómo","te"],"answer":["¿Cómo","te","llamas?"],"hint":"“Te” is for “you”, and it comes before “llamas”.","why":[{"tile":"me","slot":1,"text":"“Me” is for “I”. Asking someone else takes “te”."}],"otherwise":"The order is “cómo”, then “te”, then “llamas”."}
+      ]
+    },
+    {
+      "id": "el-la",
+      "name": "el · la",
+      "title": "The two words for “the”",
+      "summary": "Every noun takes one, and its colours match.",
+      "items": ["la casa","el libro","el gato","la mesa","la casa roja","el gato negro","el libro rojo","la mesa negra"],
+      "steps": [
+        {"type":"meaning","item":"la casa"},
+        {"type":"read","item":"la casa","ask":"text"},
+        {"type":"meaning","item":"el libro"},
+        {"type":"read","item":"el libro","ask":"text"},
+        {"type":"meaning","item":"el gato"},
+        {"type":"read","item":"el gato","ask":"text"},
+        {"type":"meaning","item":"la mesa"},
+        {"type":"read","item":"la mesa","ask":"text"},
+        {"type":"meaning","item":"la casa roja"},
+        {"type":"read","item":"la casa roja","ask":"text"},
+        {"type":"order","item":"la casa roja","tiles":["roja","el","casa","rojo","la"],"answer":["la","casa","roja"],"hint":"Casa is a “la” word. Colours come after the noun and match it.","why":[{"tile":"el","slot":0,"text":"Casa is a “la” word, so “el” can’t pull it."},{"tile":"rojo","slot":2,"text":"Casa is a “la” word, so “rojo” has to become “roja” to couple."}],"otherwise":"The order is “the”, then the noun, then its colour."},
+        {"type":"meaning","item":"el gato negro"},
+        {"type":"read","item":"el gato negro","ask":"text"},
+        {"type":"order","item":"el gato negro","tiles":["negro","la","gato","negra","el"],"answer":["el","gato","negro"],"hint":"Gato is an “el” word. Colours come after the noun and match it.","why":[{"tile":"la","slot":0,"text":"Gato is an “el” word, so “la” can’t pull it."},{"tile":"negra","slot":2,"text":"Gato is an “el” word, so “negra” has to become “negro” to couple."}],"otherwise":"The order is “the”, then the noun, then its colour."},
+        {"type":"meaning","item":"el libro rojo"},
+        {"type":"read","item":"el libro rojo","ask":"text"},
+        {"type":"order","item":"el libro rojo","tiles":["rojo","la","libro","roja","el"],"answer":["el","libro","rojo"],"hint":"Libro is an “el” word. Colours come after the noun and match it.","why":[{"tile":"la","slot":0,"text":"Libro is an “el” word, so “la” can’t pull it."},{"tile":"roja","slot":2,"text":"Libro is an “el” word, so “roja” has to become “rojo” to couple."}],"otherwise":"The order is “the”, then the noun, then its colour."},
+        {"type":"meaning","item":"la mesa negra"},
+        {"type":"read","item":"la mesa negra","ask":"text"},
+        {"type":"order","item":"la mesa negra","tiles":["negra","el","mesa","negro","la"],"answer":["la","mesa","negra"],"hint":"Mesa is a “la” word. Colours come after the noun and match it.","why":[{"tile":"el","slot":0,"text":"Mesa is a “la” word, so “el” can’t pull it."},{"tile":"negro","slot":2,"text":"Mesa is a “la” word, so “negro” has to become “negra” to couple."}],"otherwise":"The order is “the”, then the noun, then its colour."}
+      ]
+    }
+  ]
+}
