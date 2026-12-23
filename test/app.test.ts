@@ -1,0 +1,208 @@
+// The real app, started in development mode with its window off every screen. See tools/drive.ts.
+import { before, test, type TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { newState } from '../src/engine/schedule.ts';
+import type { AppState } from '../src/shared/types.ts';
+import { launch, startApp } from '../tools/drive.ts';
+
+const root = join(import.meta.dirname, '..');
+
+before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+
+/** What each test has to close, and then remove. */
+const made = new WeakMap<TestContext, { closers: (() => unknown)[]; folders: string[] }>();
+
+function cleanup(t: TestContext) {
+  const known = made.get(t);
+  if (known) return known;
+  const closers: (() => unknown)[] = [];
+  const folders: string[] = [];
+  const mine = { closers, folders };
+  made.set(t, mine);
+  // One hook, because hooks run in the order they were added: every app is closed before any folder goes.
+  t.after(async () => {
+    for (const close of closers) await close();
+    for (const dir of folders) await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+  return mine;
+}
+
+/** A new data folder, set up and with today's ride still to take when `ready`. */
+async function folder(t: TestContext, ready = false) {
+  const data = await mkdtemp(join(tmpdir(), 'fl-electron-'));
+  cleanup(t).folders.push(data);
+  if (ready) await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true }));
+  return data;
+}
+
+/** Starts the app, to be closed when the test ends. */
+async function start(t: TestContext, o: Parameters<typeof launch>[0]) {
+  const driver = await launch(o);
+  cleanup(t).closers.push(() => driver.close());
+  return driver;
+}
+
+/** The same without a driver. */
+function run(t: TestContext, o: Parameters<typeof startApp>[0]) {
+  const child = startApp(o);
+  const exited = once(child, 'exit');
+  cleanup(t).closers.push(async () => {
+    if (child.kill()) await exited;
+  });
+  return { child, exited };
+}
+
+const log = (data: string) => readFile(join(data, 'main.log'), 'utf8').catch(() => '');
+
+async function logged(data: string, line: RegExp, ms = 10_000): Promise<string> {
+  for (const end = Date.now() + ms; ; await sleep(100)) {
+    const text = await log(data);
+    if (line.test(text)) return text;
+    if (Date.now() > end) assert.fail(`no ${line} in the log:\n${text}`);
+  }
+}
+
+const day = async (data: string) => Object.values((JSON.parse(await readFile(join(data, 'state.json'), 'utf8')) as AppState).days)[0]?.status;
+
+const running = (pid: number) => {
+  try {
+    return process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+};
+
+/** The window is where nobody can see it, and it has not taken the keyboard. */
+function assertOutOfSight(text: string) {
+  const shown = [...text.matchAll(/window shown at (\{.*?\}), screens end at x=(-?\d+)/g)];
+  assert.ok(shown.length > 0, text);
+  for (const [, bounds, end] of shown) assert.ok(JSON.parse(bounds!).x >= Number(end), `${bounds} is on a screen ending at ${end}`);
+  assert.doesNotMatch(text, /window focused/);
+}
+
+test('the app starts at the welcome, and its page can reach nothing but the bridge', async (t) => {
+  const data = await folder(t);
+  const app = await start(t, { data });
+  await app.wait(`document.getElementById('phase').textContent === 'welcome'`);
+  assert.equal(await app.js(`app.snapshot().then((s) => s.phase)`), 'welcome');
+  assert.deepEqual(await app.js(`[typeof require, typeof process, typeof module, typeof ipcRenderer]`), ['undefined', 'undefined', 'undefined', 'undefined']);
+  assert.deepEqual(
+    await app.js(`Object.keys(window.app).sort()`),
+    ['activity', 'alive', 'answer', 'endRide', 'finishWelcome', 'more', 'on', 'openPc', 'placementAnswer', 'placementStart', 'setLine', 'setSettings', 'skip', 'snapshot', 'startRide', 'traced'],
+  );
+  assert.equal(await app.js(`window.open('https://example.com')`), null);
+  await app.js(`location.href = 'https://example.com/'`);
+  await assert.rejects(app.js(`app.setLine('x'.repeat(500))`), /Refused call/);
+  await assert.rejects(app.js(`app.answer('k', [1])`), /Refused call/);
+  await sleep(500);
+  assert.match(await app.js<string>(`location.href`), /^file:.*renderer\/index\.html$/);
+
+  await app.js(`window.before = true; location.reload()`);
+  await app.wait(`!window.before && document.getElementById('phase')?.textContent === 'welcome'`);
+
+  assert.deepEqual(await app.js(`[innerWidth, innerHeight]`), [1440, 860]);
+  await app.shot(join(data, 'shot.png'));
+  assert.ok((await readFile(join(data, 'shot.png'))).length > 1000);
+  assertOutOfSight(await log(data));
+  assert.doesNotMatch(await log(data), /locking|lock released/);
+  assert.deepEqual(app.errors, []);
+});
+
+test('the window size can be chosen and motion reduced, and input reaches the page', async (t) => {
+  const app = await start(t, { data: await folder(t), size: [900, 700], reducedMotion: true });
+  assert.deepEqual(await app.js(`[innerWidth, innerHeight, matchMedia('(prefers-reduced-motion: reduce)').matches]`), [900, 700, true]);
+  await app.js(`document.body.innerHTML = '<input><button style="position:fixed;left:100px;top:100px">Go</button>';
+    window.seen = [];
+    document.querySelector('button').onclick = () => seen.push('click');
+    document.querySelector('input').onkeydown = (e) => seen.push(e.key)`);
+  await app.click('button');
+  await app.js(`document.querySelector('input').focus()`);
+  await app.type('ab');
+  await app.key('Enter');
+  await app.js(`onpointerup = (e) => seen.push('up at ' + e.clientX)`);
+  await app.drag([[10, 10], [200, 200], [300, 300]]);
+  assert.deepEqual(await app.js(`[seen, document.querySelector('input').value]`), [['click', 'Enter', 'up at 300'], 'ab']);
+});
+
+test('started in the background with nothing due it stays hidden, and a second launch shows it', async (t) => {
+  const data = await folder(t);
+  await start(t, { data, args: ['--background'] });
+  await sleep(1000);
+  assert.doesNotMatch(await log(data), /window shown/);
+
+  const [code] = await run(t, { data }).exited;
+  assert.equal(code, 0, 'the second launch gives way to the first');
+  assertOutOfSight(await logged(data, /window shown/));
+});
+
+test('a screen that stops responding while locked is let go within 10 seconds', async (t) => {
+  const data = await folder(t, true);
+  const app = await start(t, { data });
+  await logged(data, / locked\n/);
+  await sleep(1500);
+  assert.doesNotMatch(await log(data), /lock released/, 'it beats');
+  const blocked = Date.now();
+  await app.js(`void setTimeout(() => { while (true) {} })`);
+  await logged(data, /lock released: the screen stopped responding/, 10_000);
+  assert.ok(Date.now() - blocked > 5000);
+  await sleep(500);
+  assert.equal(await day(data), 'left-early');
+  assertOutOfSight(await log(data));
+});
+
+test('a screen that crashes while locked is let go at once, and so is a watchdog that dies', async (t) => {
+  const crashed = await folder(t, true);
+  const app = await start(t, { data: crashed });
+  await logged(crashed, / locked\n/);
+  app.crash();
+  await logged(crashed, /lock released: the screen crashed/, 3000);
+
+  const orphaned = await folder(t, true);
+  await start(t, { data: orphaned });
+  const text = await logged(orphaned, / locked\n/);
+  // The watchdog of the app that this test has just started.
+  process.kill(Number(/watchdog ready, pid (\d+)/.exec(text)![1]));
+  await logged(orphaned, /lock released: the watchdog died/, 3000);
+});
+
+test('closing the app leaves no watchdog behind', async (t) => {
+  const data = await folder(t, true);
+  const app = await start(t, { data });
+  const pid = Number(/watchdog ready, pid (\d+)/.exec(await logged(data, / locked\n/))![1]);
+  assert.ok(running(pid));
+  await app.close();
+  for (let tries = 0; tries < 50 && running(pid); tries++) await sleep(100);
+  assert.ok(!running(pid));
+});
+
+test('the lock test releases and quits after 20 seconds, whatever else happens', async (t) => {
+  const data = await folder(t, true);
+  const started = Date.now();
+  const { exited } = run(t, { data, env: { FORCELANGUAGE_LOCK_TEST: '1' } });
+  await Promise.race([exited, sleep(30_000, undefined, { ref: false }).then(() => assert.fail('still running'))]);
+  assert.ok(Date.now() - started >= 19_000);
+  const text = await log(data);
+  assert.match(text, / locked\n/);
+  assert.match(text, /lock test over/);
+});
+
+test('when the app cannot start it says why in a plain window that never locks', async (t) => {
+  const data = await folder(t);
+  // A folder where the state file should be cannot be read.
+  await mkdir(join(data, 'state.json'));
+  const app = await start(t, { data });
+  await app.wait(`/Cannot read state\\.json/.test(document.body.textContent)`);
+  assert.equal(await app.js(`[typeof window.app, document.querySelector('button').textContent].join()`), 'undefined,Close');
+  const text = await log(data);
+  assert.match(text, /could not start/);
+  assert.doesNotMatch(text, /locking/);
+  assertOutOfSight(text);
+  await app.click('button').catch(() => {});
+  await app.exited;
+});
