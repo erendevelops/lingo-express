@@ -3,9 +3,10 @@ import type { Pack, RideStep, Verdict } from '../shared/types.ts';
 
 export type { Verdict };
 
-const tidy = (text: string) => text.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
-/** For readings, how the letters are grouped does not matter. */
-const asReading = (text: string) => tidy(text).replace(/[ \-'’]/g, '');
+/** A Turkish keyboard's capital I is İ, which would otherwise become an i with a second dot. */
+const tidy = (text: string) => text.normalize('NFC').replace(/İ/g, 'i').trim().toLowerCase().replace(/\s+/g, ' ');
+/** For readings, how the letters are grouped does not matter, and neither does the dot of an i. */
+const asReading = (text: string) => tidy(text).replace(/ı/g, 'i').replace(/[ \-'’]/g, '');
 /** For written answers, punctuation is not asked for. */
 const asText = (text: string) => tidy(tidy(text).replace(/[¿?¡!.,]/g, ''));
 /**
@@ -47,8 +48,9 @@ function judgeOrder(step: RideStep, placed: string[]): Verdict {
   const wrongAt = firstDifference(placed, answer);
   if (wrongAt === answer.length && placed.length === answer.length) return { correct: true };
   const why = step.why?.find((each) => each.slot === wrongAt && each.tile === placed[wrongAt]);
-  const shown = answer.join(step.type === 'order' ? ' ' : '');
-  return { correct: false, wrongAt, reason: why?.text ?? step.otherwise ?? `The order is “${shown}”.` };
+  const reason = why?.text ?? step.otherwise;
+  if (reason !== undefined) return { correct: false, wrongAt, reason };
+  return { correct: false, wrongAt, order: answer.join(step.type === 'order' ? ' ' : '') };
 }
 
 /** Whether this is that spelling with some letters left out, and nothing else changed. */
@@ -79,13 +81,13 @@ export function judge(step: RideStep, pack: Pack, answer: string | string[]): Ve
     const wrongAt = Math.max(...spellings.map((spelling) => firstDifference(typed, spelling)));
     // The headline gives the right reading already. It is worth saying again when letters were only left out.
     return spellings.some((spelling) => isCutShort(typed, spelling))
-      ? { correct: false, wrongAt, reason: `The full spelling is “${item.reading}”.` }
+      ? { correct: false, wrongAt, spelling: { kind: 'full', text: item.reading } }
       : { correct: false, wrongAt };
   }
 
   const typed = asText(given);
   const right = asText(item.text);
   if (typed === right) return { correct: true };
-  if (withoutAccents(typed) === withoutAccents(right)) return { correct: true, reason: `Nearly: it’s written “${item.text}”.` };
-  return { correct: false, wrongAt: firstDifference(withoutAccents(typed), withoutAccents(right)), reason: `It’s written “${item.text}”.` };
+  if (withoutAccents(typed) === withoutAccents(right)) return { correct: true, spelling: { kind: 'nearly', text: item.text } };
+  return { correct: false, wrongAt: firstDifference(withoutAccents(typed), withoutAccents(right)), spelling: { kind: 'written', text: item.text } };
 }

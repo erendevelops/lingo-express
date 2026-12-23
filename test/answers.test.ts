@@ -10,7 +10,7 @@ const japanese = await load('japanese');
 const spanish = await load('spanish');
 
 const ride = (type: StepType, item: string, more: Partial<RideStep> = {}): RideStep =>
-  ({ type, item, key: 'k', group: 'Read', review: false, introduce: [], ...more });
+  ({ type, item, key: 'k', group: 'read', review: false, introduce: [], ...more });
 /** The pack's own step, so that hints and reasons are the real ones. */
 function packStep(pack: Pack, type: StepType, item: string): RideStep {
   const step = allStops(pack).flatMap((stop) => stop.steps).find((each) => each.type === type && each.item === item);
@@ -27,13 +27,13 @@ test('a typed reading ignores case, spaces, hyphens and apostrophes', () => {
 });
 
 test('a wrong reading names the full spelling and where it went wrong', () => {
-  assert.deepEqual(reading('きょう', 'kyo'), { correct: false, wrongAt: 3, reason: 'The full spelling is “kyou”.' });
+  assert.deepEqual(reading('きょう', 'kyo'), { correct: false, wrongAt: 3, spelling: { kind: 'full', text: 'kyou' } });
   assert.deepEqual(reading('きょう', ''), { correct: false, wrongAt: 0 });
   assert.equal(reading('きょう', 'kyuu').wrongAt, 2);
 });
 
 test('the full spelling is given only for a reading with letters left out', () => {
-  assert.equal(reading('いい', 'i').reason, 'The full spelling is “ii”.');
+  assert.deepEqual(reading('いい', 'i').spelling, { kind: 'full', text: 'ii' });
   assert.deepEqual(reading('かお', 'kae'), { correct: false, wrongAt: 2 });
   assert.deepEqual(reading('きょう', 'kyuu'), { correct: false, wrongAt: 2 });
 });
@@ -52,12 +52,12 @@ test('typed text ignores case, extra spaces and punctuation', () => {
 });
 
 test('a missing accent is right, with the proper spelling given', () => {
-  assert.deepEqual(text('adiós', 'adios'), { correct: true, reason: 'Nearly: it’s written “adiós”.' });
-  assert.deepEqual(text('¿cómo te llamas?', 'como te llamas'), { correct: true, reason: 'Nearly: it’s written “¿cómo te llamas?”.' });
+  assert.deepEqual(text('adiós', 'adios'), { correct: true, spelling: { kind: 'nearly', text: 'adiós' } });
+  assert.deepEqual(text('¿cómo te llamas?', 'como te llamas'), { correct: true, spelling: { kind: 'nearly', text: '¿cómo te llamas?' } });
 });
 
 test('a tilde on n makes a different letter, not an accent', () => {
-  assert.deepEqual(text('niño', 'nino'), { correct: false, wrongAt: 2, reason: 'It’s written “niño”.' });
+  assert.deepEqual(text('niño', 'nino'), { correct: false, wrongAt: 2, spelling: { kind: 'written', text: 'niño' } });
   assert.deepEqual(text('niño', 'niño'.normalize('NFD')), { correct: true });
   assert.equal(text('luna', 'luña').correct, false);
   assert.equal(text('España', 'espana').correct, false);
@@ -74,7 +74,7 @@ test('wrong typed text gives the first wrong letter', () => {
   assert.equal(text('la casa roja', 'la casa rojo').correct, false);
   assert.equal(text('la casa roja', 'la roja casa').wrongAt, 3);
   assert.equal(text('la casa roja', 'la roja casa').correct, false);
-  assert.deepEqual(text('casa', ''), { correct: false, wrongAt: 0, reason: 'It’s written “casa”.' });
+  assert.deepEqual(text('casa', ''), { correct: false, wrongAt: 0, spelling: { kind: 'written', text: 'casa' } });
 });
 
 test('order: the first wrong slot is explained by why, then otherwise', () => {
@@ -89,10 +89,10 @@ test('order: the first wrong slot is explained by why, then otherwise', () => {
 
 test('order and build without any reason show the right answer', () => {
   const order = { ...packStep(spanish, 'order', 'la casa roja'), why: undefined, otherwise: undefined };
-  assert.equal(judge(order, spanish, ['casa', 'la', 'roja']).reason, 'The order is “la casa roja”.');
+  assert.deepEqual(judge(order, spanish, ['casa', 'la', 'roja']), { correct: false, wrongAt: 0, order: 'la casa roja' });
   const build = packStep(japanese, 'build', 'あお');
   assert.deepEqual(judge(build, japanese, ['あ', 'お']), { correct: true });
-  assert.deepEqual(judge(build, japanese, ['お', 'あ']), { correct: false, wrongAt: 0, reason: 'The order is “あお”.' });
+  assert.deepEqual(judge(build, japanese, ['お', 'あ']), { correct: false, wrongAt: 0, order: 'あお' });
 });
 
 test('recognise takes the chosen reading and explains a confusion', () => {
@@ -120,4 +120,13 @@ test('a place in the cleaned answer is found again in what was typed', () => {
   assert.equal(typedIndex('la  cosa', 'text', 4), 5);
   // Too short: there is no letter to mark.
   assert.equal(typedIndex('ka', 'reading', 2), undefined);
+});
+
+test('a reading takes the Turkish ı and İ as i, and the wrong letter is still found', () => {
+  for (const answer of ['ıı', 'İİ', 'İİ'.normalize('NFD'), 'Iİ']) assert.deepEqual(reading('いい', answer), { correct: true }, answer);
+  const wrong = reading('きょう', 'KİYOU');
+  assert.equal(wrong.wrongAt, 1);
+  assert.equal(typedIndex('KİYOU', 'reading', 1), 1);
+  assert.equal(typedIndex('İ İz', 'reading', 2), 3);
+  assert.deepEqual(text('niño', 'NİÑO'), { correct: true });
 });

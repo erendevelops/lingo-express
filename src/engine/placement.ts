@@ -30,7 +30,7 @@ function question(pack: Pack, stop: number, id: string, number: number): RideSte
   const key = `placement:${course.stops[stop]!.id}:${number}`;
   const known = new Set(course.stops.slice(0, stop + 1).flatMap((each) => each.items));
   const options = optionsFor(pack, course, step, stop, known, key);
-  return { ...step, key, group: type === 'recognise' ? 'Recognise' : 'Meaning', review: false, introduce: [], options };
+  return { ...step, key, group: type, review: false, introduce: [], options };
 }
 
 export function startPlacement(pack: Pack): PlacementState {

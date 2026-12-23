@@ -25,6 +25,7 @@ export interface LessonUi {
 export type Lesson = (step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string | string[]) => Promise<Verdict>) => { destroy(): void };
 
 const LESSONS: Record<StepType, Lesson> = { recognise, meaning, trace, build, read, order };
+const GROUP_NAMES: Record<RideStep['group'], string> = { review: 'Review', recognise: 'Recognise', trace: 'Write', build: 'Build', read: 'Read', meaning: 'Meaning', order: 'Word Order' };
 
 /** How long a new question or verdict takes no input, so that a double press counts once. */
 const GUARD_MS = 250;
@@ -258,7 +259,7 @@ export async function runRide(): Promise<Snapshot> {
     });
   }
 
-  const groups: string[] = [];
+  const groups: RideStep['group'][] = [];
   const steps: RideStep[] = [];
   let fresh = start.steps;
   let at = 0;
@@ -273,7 +274,7 @@ export async function runRide(): Promise<Snapshot> {
       if (i === 0 || steps[i]!.group !== steps[i - 1]!.group) run++;
       if (i < at) continue;
       const step = steps[i]!;
-      ride.at(groups, run);
+      ride.at(groups.map((group) => GROUP_NAMES[group]), run);
       for (const item of step.introduce) {
         await Promise.race([show(step, item, true), stopped]);
         if (over) return app.snapshot();

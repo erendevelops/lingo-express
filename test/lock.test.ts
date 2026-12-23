@@ -630,6 +630,9 @@ test('calls into the app are refused unless their arguments have the right type 
   assert.deepEqual(checkCall('answer', ['k', 'x'.repeat(200)]).length, 2);
   checkCall('traced', ['k', true]);
   checkCall('setSettings', [{ minutes: 8 }]);
+  checkCall('setSettings', [{ ui: 'tr' }]);
+  checkCall('setSettings', [{ ui: 'en' }]);
+  for (const ui of ['de', '', null, 1]) assert.throws(() => checkCall('setSettings', [{ ui }]), JSON.stringify(ui));
   checkCall('finishWelcome', [{ minutes: 7, startWithWindows: false, place: true }]);
   checkCall('placementAnswer', [null]);
   const bad: [string, unknown[]][] = [

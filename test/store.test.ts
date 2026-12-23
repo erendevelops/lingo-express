@@ -37,7 +37,7 @@ async function folder(t: { after(fn: () => Promise<void>): void }) {
 const sample = (): AppState => ({
   ...fresh(),
   firstRunDone: true,
-  settings: { minutes: 9, startWithWindows: true, sounds: false },
+  settings: { minutes: 9, startWithWindows: true, sounds: false, ui: 'tr' },
   skipDays: ['2026-12-21'],
   days: { '2026-12-22': { status: 'partial', secondsLeft: 100, bootTime: 5, endedBySystem: true }, '2026-12-21': { status: 'skipped' } },
   lines: { 'line-a': { cards: { one: markKnown(new Date(2026, 11, 1)), two: grade(undefined, false, new Date(2026, 11, 2)) }, stop: 2, step: 3, rides: 4, placed: true } },
@@ -382,4 +382,13 @@ test('a file that is only held for a moment is read once it is free', async (t) 
   rmSync(join(dir, 'state.json'), { recursive: true });
   writeFileSync(join(dir, 'state.json'), JSON.stringify(sample()));
   assert.deepEqual(await loading, sample());
+});
+
+test('a saved state without an interface language, or with a bad one, is in English, whatever a new one would take', async (t) => {
+  for (const settings of [{}, { ui: 'de' }, { ui: null }]) {
+    const { store, dir } = await folder(t);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'state.json'), JSON.stringify({ version: 1, days: {}, lines: {}, settings }));
+    assert.equal((await store.load(() => newState('line-a', 'tr'))).settings.ui, 'en', JSON.stringify(settings));
+  }
 });

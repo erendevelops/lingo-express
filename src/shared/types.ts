@@ -1,7 +1,9 @@
 /** `welcome` is the day the app was set up: nothing is due, and nothing was ridden or missed. */
 export type DayStatus = 'partial' | 'done' | 'skipped' | 'left-early' | 'welcome';
 export interface DayRecord { status: DayStatus; secondsLeft?: number; bootTime?: number; endedBySystem?: boolean }
-export interface Settings { minutes: number; startWithWindows: boolean; sounds: boolean }
+/** The language of the interface. */
+export type Ui = 'en' | 'tr';
+export interface Settings { minutes: number; startWithWindows: boolean; sounds: boolean; ui: Ui }
 export interface CardState { due: string; data: unknown; lastCorrect: boolean }
 export interface LineProgress { cards: Record<string, CardState>; stop: number; step: number; rides: number; placed: boolean }
 export interface AppState { version: 1; firstRunDone: boolean; line: string; settings: Settings; skipDays: string[]; days: Record<string, DayRecord>; lines: Record<string, LineProgress> }
@@ -15,15 +17,25 @@ export interface Unit { id: string; name: string; stops: Stop[] }
 export interface PackManifest { id: string; lineName: string; language: string; lang: string; glyph: string; version: string; license: string; plannedRides: number; units: string[]; comingLater: { unit: string; stops: string[] }[]; features: { tracing: boolean }; theme: { colour: string; press: string; paper: string; paper2: string; hatch: string; radius: number; scenery: 'paddies' | 'olives' } }
 export interface Pack { manifest: PackManifest; units: Unit[]; items: Record<string, Item>; strokes: Record<string, string[]> }
 /** `introduce` lists the items to show and explain before the step is asked. */
-export interface RideStep extends Step { key: string; group: string; review: boolean; introduce: string[]; options?: string[] }
+export interface RideStep extends Step { key: string; group: StepType | 'review'; review: boolean; introduce: string[]; options?: string[] }
 
-export interface Verdict { correct: boolean; wrongAt?: number; reason?: string }
+/** The verdict gives facts, which the screen puts into words. */
+export interface Verdict {
+  correct: boolean;
+  wrongAt?: number;
+  /** Only words from the pack. */
+  reason?: string;
+  /** How a typed answer compares with `text`, the spelling asked for. */
+  spelling?: { kind: 'full' | 'nearly' | 'written'; text: string };
+  /** The right order, when the pack gives no reason. */
+  order?: string;
+}
 
-export interface WordRow { id: string; text: string; reading: string; meaning: string; kind: ItemKind; strength: 1 | 2 | 3; comesBack: string; reviewed: boolean }
+export interface WordRow { id: string; text: string; reading: string; meaning: string; kind: ItemKind; strength: 1 | 2 | 3; comesBack: { days: number; date: string /* YYYY-MM-DD */ }; reviewed: boolean }
 export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later'; /** When the stop is named after a single sign. */ reading?: string }[]; strip: { text: string; state: 'did' | 'next' | 'later' }[]; words: WordRow[]; rides: number; unreviewed: boolean }
 export type Phase = 'welcome' | 'due' | 'riding' | 'arrived' | 'free';
 export interface RideResult { early: boolean; reached: string[]; tickets: { text: string; meaning: string; correct: boolean }[]; opensPc: boolean }
-export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { label: string; state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; /** Which of the week's days is today. */ today: number; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number; /** How many stops are built. */ stops: number; paper: string; hatch: string }[]; /** The ride now running only practises, with no new stop ahead. */ practice?: boolean; result?: RideResult }
+export interface Snapshot { phase: Phase; locked: boolean; settings: Settings; skipsLeft: number; week: { state: 'done' | 'skipped' | 'missed' | 'today' | 'later' }[]; /** Which of the week's days is today. */ today: number; line: LineInfo; lines: { id: string; name: string; glyph: string; lang: string; colour: string; rides: number; plannedRides: number; /** How many stops are built. */ stops: number; paper: string; hatch: string }[]; /** The ride now running only practises, with no new stop ahead. */ practice?: boolean; result?: RideResult }
 
 /** What the screens can ask of the app. */
 export interface AppBridge {

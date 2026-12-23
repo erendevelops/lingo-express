@@ -29,7 +29,7 @@ test('a wrong answer comes back tomorrow, not today, however well the item was k
   for (const { card, at } of [{ card: undefined, at: day(1) }, practised(4)]) {
     const wrong = grade(card, false, at);
     assert.equal(wrong.lastCorrect, false);
-    assert.equal(comesBack(wrong, at), 'Tomorrow');
+    assert.equal(comesBack(wrong, at).days, 1);
     assert.deepEqual(dueItems(progress({ a: wrong }), new Date(at.getTime() + 60_000)), []);
     assert.deepEqual(dueItems(progress({ a: wrong }), new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1, 5)), ['a']);
   }
@@ -67,14 +67,14 @@ test('comesBack names the day a card is due', () => {
   const due = (at: Date): CardState => ({ ...markKnown(day(1)), due: at.toISOString() });
   // 23 December 2026 is a Wednesday.
   const now = day(23);
-  assert.equal(comesBack(due(day(20)), now), 'Today');
-  assert.equal(comesBack(due(day(23, 23)), now), 'Today');
-  assert.equal(comesBack(due(day(24, 3)), now), 'Today');
-  assert.equal(comesBack(due(day(24)), now), 'Tomorrow');
-  assert.equal(comesBack(due(day(25)), now), 'Friday');
-  assert.equal(comesBack(due(day(29)), now), 'Tuesday');
-  assert.equal(comesBack(due(day(30)), now), '30 Dec');
-  assert.equal(comesBack(due(day(54)), now), '23 Jan');
+  assert.deepEqual(comesBack(due(day(20)), now), { days: 0, date: '2026-12-23' });
+  assert.deepEqual(comesBack(due(day(23, 23)), now), { days: 0, date: '2026-12-23' });
+  assert.deepEqual(comesBack(due(day(24, 3)), now), { days: 0, date: '2026-12-23' });
+  assert.deepEqual(comesBack(due(day(24)), now), { days: 1, date: '2026-12-24' });
+  assert.deepEqual(comesBack(due(day(25)), now), { days: 2, date: '2026-12-25' });
+  assert.deepEqual(comesBack(due(day(29)), now), { days: 6, date: '2026-12-29' });
+  assert.deepEqual(comesBack(due(day(30)), now), { days: 7, date: '2026-12-30' });
+  assert.deepEqual(comesBack(due(day(54)), now), { days: 31, date: '2027-01-23' });
 });
 
 test('a card behaves the same after being saved as JSON', () => {
@@ -127,5 +127,5 @@ test('a clock set back before the last review breaks nothing that reads cards', 
   assert.equal(retrievability(card, earlier), 1);
   assert.equal(strength(card, earlier), 1);
   assert.deepEqual(dueItems({ cards: { a: card }, stop: 0, step: 0, rides: 0, placed: false }, earlier), []);
-  assert.equal(comesBack(card, earlier), '25 Dec');
+  assert.deepEqual(comesBack(card, earlier), { days: 24, date: '2026-12-25' });
 });

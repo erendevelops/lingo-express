@@ -3,7 +3,7 @@ import { before, test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -227,4 +227,24 @@ test('when the app cannot start it says why in a plain window that never locks',
   assertOutOfSight(text);
   await app.click('button').catch(() => {});
   await within(app.exited, 'the app to end');
+});
+
+test('a broken translation is logged and the course loads in English', async (t) => {
+  const data = await folder(t);
+  const packs = await mkdtemp(join(tmpdir(), 'fl-packs-'));
+  cleanup(t).folders.push(packs);
+  await cp(join(root, 'packs', 'japanese'), join(packs, 'japanese'), { recursive: true });
+  await writeFile(join(packs, 'japanese', 'text', 'tr.json'), '{ nonsense');
+  const app = await start(t, { data, env: { FORCELANGUAGE_PACKS: packs, FORCELANGUAGE_LOCALE: 'tr-TR' } });
+  await app.wait(`document.documentElement.dataset.phase === 'welcome'`);
+  assert.deepEqual(await app.js(`window.app.snapshot().then((s) => [s.settings.ui, s.line.manifest.lineName])`), ['tr', 'Japanese Line']);
+  await logged(data, /Pack japanese: text\/tr\.json/);
+});
+
+test('on a Turkish system the page that says why the app cannot start is in Turkish', async (t) => {
+  const data = await folder(t);
+  await mkdir(join(data, 'state.json'));
+  const app = await start(t, { data, env: { FORCELANGUAGE_LOCALE: 'tr' } });
+  await app.wait(`/ForceLanguage açılamadı/.test(document.body.textContent)`);
+  assert.equal(await app.js(`document.documentElement.lang`), 'tr');
 });

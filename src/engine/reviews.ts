@@ -12,8 +12,6 @@ const scheduler = defineScheduler({ model: FSRS6Model, chrono: dateChrono })
   .create({ config: { weights: FSRS6_DEFAULT_WEIGHTS, enableShortTerm: false, numRelearningSteps: 0, desiredRetention: 0.9 } });
 
 const DAY_MS = 86_400_000;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 type Card = ReturnType<typeof scheduler.newCard>;
 /** What `CardState.data` holds: the scheduler's card with its dates as text, so that it survives JSON. */
@@ -75,12 +73,11 @@ export function strength(card: CardState, _at: Date): 1 | 2 | 3 {
   return stability < 3 ? 1 : stability < 21 ? 2 : 3;
 }
 
-export function comesBack(card: CardState, at: Date): string {
-  const due = new Date(card.due);
+export function comesBack(card: CardState, at: Date): { days: number; date: string } {
+  // A card already due comes back today.
+  const today = dayKey(at);
+  const due = dayKey(new Date(card.due));
+  const date = due < today ? today : due;
   // Day keys parse as midnight UTC, where every day has 24 hours.
-  const days = (Date.parse(dayKey(due)) - Date.parse(dayKey(at))) / DAY_MS;
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  const [year, month, day] = dayKey(due).split('-').map(Number) as [number, number, number];
-  return days <= 6 ? WEEKDAYS[new Date(year, month - 1, day).getDay()]! : `${day} ${MONTHS[month - 1]}`;
+  return { days: (Date.parse(date) - Date.parse(today)) / DAY_MS, date };
 }

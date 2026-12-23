@@ -2,7 +2,7 @@
 // so nothing here trusts the shape of its input.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Item, Pack, PackManifest, Stop, Unit } from '../shared/types.ts';
+import type { Item, Pack, PackManifest, Stop, Ui, Unit } from '../shared/types.ts';
 
 export interface RawPack { manifest: unknown; units: unknown[]; items: unknown; strokes?: unknown }
 
@@ -282,4 +282,167 @@ export async function readPack(dir: string): Promise<Pack> {
 
 export function allStops(p: Pack): Stop[] {
   return p.units.flatMap((unit) => unit.stops);
+}
+
+// Translations. A pack's own texts are English; `text/<ui>.json` lays another language over them.
+
+export interface Translation {
+  lineName: string;
+  language: string;
+  comingLater: { unit: string; stops: string[] }[];
+  /** How readings may also be typed, as pieces of the romaji and what may stand in their place. */
+  typing?: Record<string, string>;
+  units: Record<string, string>;
+  stops: Record<string, { name: string; title: string; summary: string }>;
+  items: Record<string, { meaning: string; reading?: string; note?: string; confuse?: Record<string, string> }>;
+  /** By `stopId:stepIndex`. */
+  steps: Record<string, { hint?: string; why?: string[]; otherwise?: string }>;
+}
+
+/** A course in English and in the other languages it has texts for. */
+export interface CoursePack { base: Pack; texts: Partial<Record<Ui, Pack>> }
+
+const UIS: Ui[] = ['en', 'tr'];
+
+const stepKey = (stop: Stop, index: number) => `${stop.id}:${index}`;
+const worded = (step: Stop['steps'][number]) => step.hint !== undefined || step.why !== undefined || step.otherwise !== undefined;
+
+/** Human-readable problems with a translation of a good pack, or an empty list when it is complete. */
+export function checkTranslation(pack: Pack, raw: unknown): string[] {
+  const problems: string[] = [];
+  const check: Check = (ok, problem) => {
+    if (!ok) problems.push(problem);
+    return ok;
+  };
+  const all = object(check, raw, 'translation');
+  if (problems.length > 0) return problems;
+  texts(check, all, ['lineName', 'language'], 'translation');
+
+  const later = list(check, all.comingLater, 'comingLater');
+  const planned = pack.manifest.comingLater;
+  check(later.length === planned.length, `comingLater: must have ${planned.length} units`);
+  planned.forEach(({ stops }, index) => {
+    const where = `comingLater ${index + 1}`;
+    const unit = object(check, later[index], where);
+    texts(check, unit, ['unit'], where);
+    check(isTexts(unit.stops) && unit.stops.length === stops.length, `${where}: stops must be a list of ${stops.length} strings`);
+  });
+
+  const { typing } = all;
+  check(typing === undefined || (isObject(typing) && Object.entries(typing).every(([from, to]) => from !== '' && isText(to))), 'typing must map pieces of a reading to other spellings');
+
+  /** The entries of one kind: each of `ids` is asked for, and no other is allowed. */
+  const each = (value: unknown, name: string, kind: string, ids: string[], entry: (given: unknown, id: string, where: string) => void) => {
+    const entries = object(check, value, name);
+    for (const id of ids) {
+      const where = `${kind} "${id}"`;
+      if (check(Object.hasOwn(entries, id), `${where}: has no translation`)) entry(entries[id], id, where);
+    }
+    for (const id of Object.keys(entries)) check(ids.includes(id), `unknown ${kind} "${id}"`);
+  };
+
+  each(all.units, 'units', 'unit', pack.units.map((unit) => unit.id), (given, _, where) => {
+    check(isText(given), `${where}: must be a non-empty string`);
+  });
+  const stops = allStops(pack);
+  each(all.stops, 'stops', 'stop', stops.map((stop) => stop.id), (given, _, where) => {
+    texts(check, object(check, given, where), ['name', 'title', 'summary'], where);
+  });
+  each(all.items, 'items', 'item', Object.keys(pack.items), (given, id, where) => {
+    const item = pack.items[id]!;
+    const fields = object(check, given, where);
+    texts(check, fields, ['meaning', ...(item.note ? ['note'] : [])], where);
+    check(fields.reading === undefined || isText(fields.reading), `${where}: reading must be a non-empty string`);
+    if (!item.confuse) return;
+    const confuse = object(check, fields.confuse, `${where}: confuse`);
+    for (const key of Object.keys(item.confuse)) check(isText(own(confuse, key)), `${where}: confuse "${key}" has no translation`);
+    for (const key of Object.keys(confuse)) check(Object.hasOwn(item.confuse, key), `${where}: unknown confuse "${key}"`);
+  });
+
+  const asked = new Map(stops.flatMap((stop) => stop.steps.flatMap((step, index) => (worded(step) ? [[stepKey(stop, index), step] as const] : []))));
+  each(all.steps, 'steps', 'step', [...asked.keys()], (given, id, where) => {
+    const step = asked.get(id)!;
+    const fields = object(check, given, where);
+    texts(check, fields, (['hint', 'otherwise'] as const).filter((name) => step[name]), where);
+    if (step.why) check(isTexts(fields.why) && fields.why.length === step.why.length, `${where}: why must be a list of ${step.why.length} strings`);
+  });
+  return problems;
+}
+
+/** The spellings and, for each, the same with every piece that `typing` names replaced. */
+function respelled(spellings: string[], typing: Record<string, string>): string[] {
+  // The longest first: `ssh` must not be taken as `s` and `sh`.
+  const pieces = Object.keys(typing).sort((a, b) => b.length - a.length);
+  if (pieces.length === 0) return [];
+  const pattern = new RegExp(pieces.map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const made = spellings.map((spelling) => spelling.replace(pattern, (piece) => typing[piece]!));
+  return [...new Set(made)].filter((spelling) => !spellings.includes(spelling));
+}
+
+/** The pack with every text of the translation, which must have passed `checkTranslation`. */
+export function translate(pack: Pack, t: Translation): Pack {
+  /** A reading that is written differently, so that what names it can follow. */
+  const readings = new Map(Object.values(pack.items).map((item) => [item.reading, t.items[item.id]!.reading ?? item.reading]));
+  const items = Object.values(pack.items).map((item): [string, Item] => {
+    const given = t.items[item.id]!;
+    const reading = given.reading ?? item.reading;
+    const added = respelled([reading, ...(item.accept ?? [])], t.typing ?? {});
+    return [item.id, {
+      ...item,
+      meaning: given.meaning,
+      reading,
+      ...(added.length > 0 && { accept: [...(item.accept ?? []), ...added] }),
+      ...(item.note && { note: given.note! }),
+      ...(item.confuse && { confuse: Object.fromEntries(Object.keys(item.confuse).map((key) => [readings.get(key) ?? key, given.confuse![key]!])) }),
+    }];
+  });
+  return {
+    manifest: { ...pack.manifest, lineName: t.lineName, language: t.language, comingLater: t.comingLater },
+    units: pack.units.map((unit) => ({
+      id: unit.id,
+      name: t.units[unit.id]!,
+      stops: unit.stops.map((stop) => ({
+        ...stop,
+        ...t.stops[stop.id]!,
+        steps: stop.steps.map((step, index) => {
+          if (!worded(step)) return step;
+          const given = t.steps[stepKey(stop, index)]!;
+          return {
+            ...step,
+            ...(step.hint && { hint: given.hint! }),
+            ...(step.why && { why: step.why.map((why, at) => ({ ...why, text: given.why![at]! })) }),
+            ...(step.otherwise && { otherwise: given.otherwise! }),
+          };
+        }),
+      })),
+    })),
+    items: Object.fromEntries(items),
+    strokes: pack.strokes,
+  };
+}
+
+/** The raw text of a pack in that language, or nothing when the pack has none. */
+export async function readTranslation(dir: string, ui: Ui): Promise<unknown | undefined> {
+  return readJson(dir, 'text', `${ui}.json`).catch((error: Error) => {
+    if ((error.cause as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  });
+}
+
+/** A pack and its translations. One that cannot be used whole is reported and left out: it never stops the pack. */
+export async function readCoursePack(dir: string, report: (problem: string) => void): Promise<CoursePack> {
+  const base = await readPack(dir);
+  const texts: CoursePack['texts'] = {};
+  for (const ui of UIS) {
+    try {
+      const raw = await readTranslation(dir, ui);
+      if (raw === undefined) continue;
+      const problems = checkTranslation(base, raw);
+      if (problems.length > 0) report(`text/${ui}.json:\n${problems.join('\n')}`);
+      else texts[ui] = translate(base, raw as Translation);
+    } catch (error) {
+      report((error as Error).message);
+    }
+  }
+  return { base, texts };
 }

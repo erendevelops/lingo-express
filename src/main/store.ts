@@ -78,6 +78,8 @@ function settings(value: unknown, fallback: Settings): Settings {
     minutes: Number.isFinite(saved.minutes) ? clampMinutes(saved.minutes as number) : fallback.minutes,
     startWithWindows: flag(saved.startWithWindows, fallback.startWithWindows),
     sounds: flag(saved.sounds, fallback.sounds),
+    // Not the fallback's: a state saved without one belongs to an install that was in English.
+    ui: saved.ui === 'tr' ? 'tr' : 'en',
   };
 }
 

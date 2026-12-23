@@ -1,5 +1,5 @@
 // Turns a learner's progress through a pack into the steps of a ride.
-import type { Item, LineProgress, Pack, RideStep, Step, StepType, Stop } from '../shared/types.ts';
+import type { Item, LineProgress, Pack, RideStep, Step, Stop } from '../shared/types.ts';
 import { allStops } from './pack.ts';
 import { dueItems, retrievability } from './reviews.ts';
 
@@ -11,7 +11,6 @@ const LONG_ABSENCE_DAYS = 4;
 const RUSTY_COUNT = 10;
 const PRACTICE_COUNT = 8;
 const OPTION_COUNT = 4;
-const GROUPS: Record<StepType, string> = { recognise: 'Recognise', trace: 'Write', build: 'Build', read: 'Read', meaning: 'Meaning', order: 'Word Order' };
 
 export function newProgress(): LineProgress {
   return { cards: {}, stop: 0, step: 0, rides: 0, placed: false };
@@ -100,7 +99,7 @@ export function optionsFor(pack: Pack, course: Course, step: Step, stop: number,
   return shuffle([...picked], key);
 }
 
-interface Draft { step: Step; key: string; group: string; review: boolean; stop: number }
+interface Draft { step: Step; key: string; group: RideStep['group']; review: boolean; stop: number }
 
 /** Adds to each draft what depends on the steps before it: what to introduce, and the options. */
 function complete(c: RideContext, course: Course, drafts: Draft[]): RideStep[] {
@@ -136,7 +135,7 @@ function reviewStep(c: RideContext, course: Course, id: string, index: number): 
 }
 
 function reviewDrafts(c: RideContext, course: Course, ids: string[], key: (id: string) => string): Draft[] {
-  return ids.map((id, index) => ({ step: reviewStep(c, course, id, index), key: key(id), group: 'Review', review: true, stop: course.stopOf(id) }));
+  return ids.map((id, index) => ({ step: reviewStep(c, course, id, index), key: key(id), group: 'review', review: true, stop: course.stopOf(id) }));
 }
 
 function stopDrafts(c: RideContext, course: Course): Draft[] {
@@ -144,7 +143,7 @@ function stopDrafts(c: RideContext, course: Course): Draft[] {
   const stop = course.stops[at.stop];
   if (!stop) return [];
   return stop.steps.slice(at.step).map((step, index) =>
-    ({ step, key: `stop:${stop.id}:${at.step + index}`, group: GROUPS[step.type], review: false, stop: at.stop }));
+    ({ step, key: `stop:${stop.id}:${at.step + index}`, group: step.type, review: false, stop: at.stop }));
 }
 
 /** The taught items that are remembered least, those never answered first. */

@@ -4,7 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { allStops, checkPack, readPack, toPack, type RawPack } from '../src/engine/pack.ts';
+import { allStops, checkPack, checkTranslation, readCoursePack, readPack, readTranslation, toPack, translate, type RawPack, type Translation } from '../src/engine/pack.ts';
+import { judge } from '../src/engine/answers.ts';
+import { startPlacement } from '../src/engine/placement.ts';
+import { firstSteps, newProgress } from '../src/engine/ride.ts';
 import { packCredits } from '../tools/credits.ts';
 
 /** A small pack with every step type. Loosely typed so that tests can break it. */
@@ -330,4 +333,160 @@ test('the credits are read from a pack that starts with a byte order mark', asyn
   await writeFile(join(packs, 'marked', 'pack.json'), '\uFEFF{"lineName":"Marked Line","license":"CC0-1.0"}');
   await writeFile(join(packs, 'marked', 'SOURCES.md'), '\uFEFFOwn words.\n');
   assert.deepEqual(await packCredits(packs), [{ name: 'Marked Line', license: 'CC0-1.0', sources: 'Own words.', text: null }]);
+});
+
+// Translations
+
+/** A complete translation of the good pack. Loosely typed so that tests can break it. */
+function goodTranslation(): any {
+  return {
+    lineName: 'Örnek Hattı',
+    language: 'Örnekçe',
+    comingLater: [{ unit: 'Sonra', stops: ['x2', 'y2'] }],
+    typing: { sh: 'ş', ssh: 'şş', j: 'c' },
+    units: { basics: 'Temel', more: 'Devam' },
+    stops: {
+      'stop-one': { name: 'A2', title: 'İlk', summary: 'a ve b' },
+      'stop-two': { name: 'B2', title: 'İkinci', summary: 'kelimeler' },
+    },
+    items: {
+      'item-a': { meaning: 'a anlamı', note: 'ilk', confuse: { b: 'daha yuvarlak' } },
+      'item-b': { meaning: 'b anlamı', reading: 'bé' },
+      'word-ab': { meaning: 'ab anlamı' },
+      'phrase-abab': { meaning: 'abab anlamı' },
+    },
+    steps: { 'stop-two:3': { hint: 'iki kere', why: ['ters'], otherwise: 'iki kez söyle' } },
+  };
+}
+
+test('a complete translation checks, and every text is replaced while ids, texts, steps and answers stay', () => {
+  const base = toPack(goodPack());
+  const before = structuredClone(base);
+  assert.deepEqual(checkTranslation(base, goodTranslation()), []);
+  const made = translate(base, goodTranslation() as Translation);
+  assert.deepEqual(base, before, 'the pack is not changed');
+
+  const { manifest, units, items } = made;
+  assert.deepEqual([manifest.lineName, manifest.language, manifest.comingLater], ['Örnek Hattı', 'Örnekçe', [{ unit: 'Sonra', stops: ['x2', 'y2'] }]]);
+  assert.deepEqual([manifest.id, manifest.lang, manifest.glyph, manifest.units], ['sample', 'en', 's', ['basics', 'more']]);
+  assert.deepEqual(units.map((unit) => [unit.id, unit.name]), [['basics', 'Temel'], ['more', 'Devam']]);
+  assert.deepEqual(allStops(made).map(({ id, name, title, summary, items }) => ({ id, name, title, summary, items })), [
+    { id: 'stop-one', name: 'A2', title: 'İlk', summary: 'a ve b', items: ['item-a', 'item-b'] },
+    { id: 'stop-two', name: 'B2', title: 'İkinci', summary: 'kelimeler', items: ['word-ab', 'phrase-abab'] },
+  ]);
+  assert.deepEqual([items['item-a']!.meaning, items['item-a']!.note, items['item-a']!.confuse, items['item-a']!.text, items['item-a']!.source], ['a anlamı', 'ilk', { bé: 'daha yuvarlak' }, 'a', 'written for the test']);
+  assert.equal(items['item-b']!.reading, 'bé');
+  // Above, the sentence about a mistaken reading has followed that reading to its new spelling.
+  const order = allStops(made)[1]!.steps[3]!;
+  assert.deepEqual([order.hint, order.why, order.otherwise], ['iki kere', [{ tile: 'ba', slot: 1, text: 'ters' }], 'iki kez söyle']);
+  assert.deepEqual([order.tiles, order.answer], [['ab', 'ba', 'ab'], ['ab', 'ab']]);
+});
+
+test('a translated pack places, offers options and explains a confusion as before', () => {
+  const made = translate(toPack(goodPack()), goodTranslation() as Translation);
+  assert.ok(startPlacement(made).asked.length > 0);
+  const context = { pack: made, progress: newProgress(), minutes: 7, daysAway: 0, at: new Date(2026, 11, 23, 8) };
+  const first = firstSteps(context)[0]!;
+  assert.deepEqual([...first.options!].sort(), ['a', 'bé']);
+  assert.deepEqual(judge(first, made, 'bé'), { correct: false, reason: 'daha yuvarlak' });
+  const base = toPack(goodPack());
+  const unchanged = translate(base, { ...goodTranslation(), items: { ...goodTranslation().items, 'item-b': { meaning: 'b' } } });
+  assert.deepEqual(judge(first, unchanged, 'b'), { correct: false, reason: 'daha yuvarlak' });
+});
+
+test('typing spellings are accepted as well as the romaji, longest pattern first', () => {
+  const base = toPack(goodPack());
+  Object.assign(base.items['item-a']!, { reading: 'shi', accept: ['si'] });
+  Object.assign(base.items['item-b']!, { reading: 'zasshi', accept: ['jasshi'] });
+  const translation = goodTranslation();
+  delete translation.items['item-b'].reading;
+  const made = translate(base, translation);
+  assert.deepEqual(made.items['item-a']!.accept, ['si', 'şi']);
+  assert.deepEqual(made.items['item-b']!.accept, ['jasshi', 'zaşşi', 'caşşi']);
+  assert.equal(made.items['item-a']!.reading, 'shi');
+  assert.equal('accept' in made.items['word-ab']!, false, 'nothing to respell, nothing added');
+  assert.deepEqual(base.items['item-a']!.accept, ['si']);
+});
+
+test('each kind of gap in a translation is reported', () => {
+  const pack = toPack(goodPack());
+  const gaps: [(t: any) => void, ...string[]][] = [
+    [(t) => delete t.lineName, 'lineName'],
+    [(t) => (t.language = ''), 'language'],
+    [(t) => (t.comingLater = []), 'comingLater'],
+    [(t) => t.comingLater[0].stops.pop(), 'comingLater 1', 'stops'],
+    [(t) => delete t.comingLater[0].unit, 'comingLater 1', 'unit'],
+    [(t) => (t.typing = { sh: 1 }), 'typing'],
+    [(t) => delete t.units.more, 'unit "more"'],
+    [(t) => (t.units.gone = 'x'), 'unknown unit "gone"'],
+    [(t) => delete t.stops['stop-two'], 'stop "stop-two"'],
+    [(t) => delete t.stops['stop-one'].summary, 'stop "stop-one"', 'summary'],
+    [(t) => (t.stops.gone = { name: 'x', title: 'x', summary: 'x' }), 'unknown stop "gone"'],
+    [(t) => delete t.items['word-ab'], 'item "word-ab"'],
+    [(t) => delete t.items['item-b'].meaning, 'item "item-b"', 'meaning'],
+    [(t) => (t.items['item-b'].reading = 7), 'item "item-b"', 'reading'],
+    [(t) => (t.items.gone = { meaning: 'x' }), 'unknown item "gone"'],
+    [(t) => delete t.items['item-a'].note, 'item "item-a"', 'note'],
+    [(t) => delete t.items['item-a'].confuse, 'item "item-a"', 'confuse'],
+    [(t) => (t.items['item-a'].confuse = { z: 'x' }), 'item "item-a"', 'confuse "b"'],
+    [(t) => (t.items['item-a'].confuse.z = 'x'), 'item "item-a"', 'unknown confuse "z"'],
+    [(t) => delete t.steps['stop-two:3'], 'step "stop-two:3"'],
+    [(t) => delete t.steps['stop-two:3'].hint, 'step "stop-two:3"', 'hint'],
+    [(t) => (t.steps['stop-two:3'].why = []), 'step "stop-two:3"', 'why'],
+    [(t) => delete t.steps['stop-two:3'].otherwise, 'step "stop-two:3"', 'otherwise'],
+    [(t) => (t.steps['stop-two:9'] = { hint: 'x' }), 'unknown step "stop-two:9"'],
+    [(t) => (t.steps.constructor = { hint: 'x' }), 'unknown step "constructor"'],
+  ];
+  for (const [mutate, ...fragments] of gaps) {
+    const translation = goodTranslation();
+    mutate(translation);
+    const problems = checkTranslation(pack, translation);
+    assert.ok(problems.some((problem) => fragments.every((each) => problem.includes(each))), `${fragments}: ${problems.join(' | ') || 'no problem'}`);
+  }
+  for (const broken of [null, 'text', [], {}]) assert.ok(checkTranslation(pack, broken).length > 0, JSON.stringify(broken));
+});
+
+test('both shipped Turkish texts are complete', async () => {
+  for (const name of ['japanese', 'spanish']) {
+    const dir = join(import.meta.dirname, '..', 'packs', name);
+    assert.deepEqual(checkTranslation(await readPack(dir), await readTranslation(dir, 'tr')), [], name);
+  }
+});
+
+async function translated(translation: unknown) {
+  const dir = await freshFolder();
+  await writePack(dir, goodPack());
+  if (translation !== undefined) {
+    await mkdir(join(dir, 'text'), { recursive: true });
+    await writeFile(join(dir, 'text', 'tr.json'), typeof translation === 'string' ? translation : JSON.stringify(translation));
+  }
+  return dir;
+}
+
+test('a course is read with its translations', async () => {
+  const problems: string[] = [];
+  const course = await readCoursePack(await translated(goodTranslation()), (problem) => void problems.push(problem));
+  assert.deepEqual([course.base.manifest.lineName, course.texts.tr?.manifest.lineName, course.texts.en, problems], ['Sample Line', 'Örnek Hattı', undefined, []]);
+});
+
+test('a missing, broken or incomplete translation leaves the course in English', async () => {
+  const none = await translated(undefined);
+  assert.equal(await readTranslation(none, 'tr'), undefined);
+  for (const [translation, said] of [[undefined, undefined], ['{ nonsense', /text\/tr\.json/], [{ ...goodTranslation(), units: {} }, /unit "basics"/], ['null', /text\/tr\.json/]] as const) {
+    const problems: string[] = [];
+    const course = await readCoursePack(await translated(translation), (problem) => void problems.push(problem));
+    assert.deepEqual([course.base.manifest.id, course.texts], ['sample', {}]);
+    if (said) assert.match(problems.join('\n'), said);
+    else assert.deepEqual(problems, []);
+  }
+});
+
+test('validate-packs checks translations', async () => {
+  const dir = await freshFolder();
+  await writePack(join(dir, 'sample'), goodPack());
+  await mkdir(join(dir, 'sample', 'text'));
+  await writeFile(join(dir, 'sample', 'text', 'tr.json'), JSON.stringify({ ...goodTranslation(), units: {} }));
+  const run = validate(dir);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /sample: [\s\S]*text\/tr\.json[\s\S]*unit "basics"/);
 });

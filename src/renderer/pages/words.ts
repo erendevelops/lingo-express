@@ -1,6 +1,6 @@
 // Words: everything met on the line, how well it is remembered and when it comes back.
 import type { Snapshot, WordRow } from '../../shared/types.ts';
-import { announce, courseText, h, svg } from '../dom.ts';
+import { announce, backOn, courseText, h, svg } from '../dom.ts';
 import { calm, onFrame, set, spring } from '../motion.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { snd } from '../sound.ts';
@@ -27,7 +27,7 @@ function table(words: WordRow[], lang: string): HTMLElement[] {
   const cell = (...content: (string | HTMLElement)[]) => h('span', { role: 'cell' }, ...content);
   const head = h('div', { role: 'row', class: 'columns' }, ...COLUMNS.map((name) => h('span', { role: 'columnheader' }, name)));
   const rows = words.map((word) => h('div', { role: 'row', class: 'word' },
-    cell(courseText('b', word.text, lang)), cell(word.reading), cell(word.meaning), cell(lamps(word.strength)), cell(word.comesBack)));
+    cell(courseText('b', word.text, lang)), cell(word.reading), cell(word.meaning), cell(lamps(word.strength)), cell(backOn(word.comesBack))));
   return [head, ...rows];
 }
 

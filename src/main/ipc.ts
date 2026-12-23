@@ -9,6 +9,7 @@ const text: Check = (value) => typeof value === 'string' && value.length <= MAX_
 const flag: Check = (value) => typeof value === 'boolean';
 const minutes: Check = (value) => Number.isFinite(value);
 const answer: Check = (value) => text(value) || (Array.isArray(value) && value.length <= MAX_LIST && value.every(text));
+const ui: Check = (value) => value === 'en' || value === 'tr';
 const textOrNull: Check = (value) => value === null || text(value);
 
 /** An object with no other fields than these. With `all`, every one of them must be there. */
@@ -34,7 +35,7 @@ export const CALLS: Record<string, Check[]> = {
   skip: [],
   openPc: [],
   close: [],
-  setSettings: [fields({ minutes, startWithWindows: flag, sounds: flag }, false)],
+  setSettings: [fields({ minutes, startWithWindows: flag, sounds: flag, ui }, false)],
   setLine: [text],
   placementStart: [text],
   placementAnswer: [textOrNull],

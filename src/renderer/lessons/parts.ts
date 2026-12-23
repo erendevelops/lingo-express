@@ -1,5 +1,5 @@
 // What the lessons share: the line of text under the window, the station sign and the row of tickets.
-import type { Pack } from '../../shared/types.ts';
+import type { Pack, Verdict } from '../../shared/types.ts';
 import { courseText, h, svg } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
 import type { Scene, Station } from '../scene.ts';
@@ -9,6 +9,15 @@ export const part = (selector: string) => document.querySelector<HTMLElement>(se
 
 export const BACK_TOMORROW = 'It’s back tomorrow.';
 export const sentences = (...each: (string | undefined)[]) => each.filter(Boolean).join(' ');
+/** What a verdict has to say beyond right or wrong. */
+export function said({ reason, spelling, order }: Verdict): string | undefined {
+  if (spelling) {
+    const { kind, text } = spelling;
+    if (kind === 'full') return `The full spelling is “${text}”.`;
+    return kind === 'nearly' ? `Nearly: it’s written “${text}”.` : `It’s written “${text}”.`;
+  }
+  return order === undefined ? reason : `The order is “${order}”.`;
+}
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** Said to a screen reader where the lamp and the colours say it to the eye. */

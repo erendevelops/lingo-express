@@ -2,7 +2,7 @@
 // ride it shows where the train got to and what was earned.
 import type { LineInfo, RideResult, Snapshot } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
-import { announce, button, courseText, h } from '../dom.ts';
+import { announce, backOn, button, courseText, h } from '../dom.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import type { Station } from '../scene.ts';
 import type { Page, ShellContext } from '../shell.ts';
@@ -10,7 +10,8 @@ import { snd } from '../sound.ts';
 
 const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
 const DAY_WORDS = { done: 'ridden', skipped: 'skipped', missed: 'missed', today: 'today', later: 'to come' };
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** Monday first, as the snapshot's week is. */
+const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const COUNTDOWN_SECONDS = 12;
 const NOT_OPENED = 'Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.';
 
@@ -215,30 +216,21 @@ function askSkip(context: ShellContext, row: HTMLElement, open: HTMLElement, lef
 }
 
 function pass(s: Snapshot, context: ShellContext): HTMLElement {
-  const days = s.week.map(({ label, state }, i) => {
+  const days = s.week.map(({ state }, i) => {
     // Today stays marked until it is ridden or skipped.
     const now = state === 'today' && i === s.today;
     const kind = state === 'done' ? 'did' : now ? 'now' : state === 'today' || state === 'later' ? undefined : state;
-    return h('span', { class: kind }, label, h('i'), h('span', { class: 'sr' }, DAY_WORDS[state]));
+    return h('span', { class: kind }, WEEK_LABELS[i]!, h('i'), h('span', { class: 'sr' }, DAY_WORDS[state]));
   });
   const top = h('small', {}, h('span', {}, `Commuter pass, ${s.line.manifest.lineName}`), h('span', {}, `Ride ${rideNumber(s)}`));
   return h('div', { class: 'tk pass' }, top, h('div', { class: 'week' }, ...days), skips(s, context));
 }
 
-/** How many days off a "comes back" text is, to put the soonest first. */
-function daysOff(when: string, today: number): number {
-  if (when === 'Today') return 0;
-  if (when === 'Tomorrow') return 1;
-  const day = WEEKDAYS.indexOf(when);
-  // The names count from Sunday, the snapshot's day from Monday.
-  return day < 0 ? 7 : (day - (today + 1) + 7) % 7 || 7;
-}
-
 function comingBack(s: Snapshot): HTMLElement {
   const { lang } = s.line.manifest;
-  const soonest = [...s.line.words].sort((a, b) => daysOff(a.comesBack, s.today) - daysOff(b.comesBack, s.today)).slice(0, 4);
+  const soonest = [...s.line.words].sort((a, b) => a.comesBack.days - b.comesBack.days).slice(0, 4);
   const rows = soonest.map((word) =>
-    h('li', {}, h('span', {}, courseText('b', word.text, lang), word.meaning), h('span', {}, word.comesBack)));
+    h('li', {}, h('span', {}, courseText('b', word.text, lang), word.meaning), h('span', {}, backOn(word.comesBack))));
   const list = rows.length ? h('ul', { class: 'due' }, ...rows) : h('p', {}, 'Nothing yet. What you meet on a ride comes back here.');
   return h('section', {}, h('h2', {}, 'Coming Back Next'), list);
 }

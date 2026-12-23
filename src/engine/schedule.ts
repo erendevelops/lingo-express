@@ -1,4 +1,4 @@
-import type { AppState, DayRecord } from '../shared/types.ts';
+import type { AppState, DayRecord, Ui } from '../shared/types.ts';
 
 const DAY_START_HOUR = 4;
 const SKIPS_PER_WEEK = 2;
@@ -37,12 +37,17 @@ export function weekKey(at: Date): string {
   return mondayOf(dayKey(at));
 }
 
-export function newState(line: string): AppState {
+/** The interface language a new install starts in. */
+export function uiFor(locale: string): Ui {
+  return locale.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+}
+
+export function newState(line: string, ui: Ui = 'en'): AppState {
   return {
     version: 1,
     firstRunDone: false,
     line,
-    settings: { minutes: 7, startWithWindows: false, sounds: true },
+    settings: { minutes: 7, startWithWindows: false, sounds: true, ui },
     skipDays: [],
     days: {},
     lines: {},

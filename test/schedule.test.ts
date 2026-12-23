@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday, weekKey } from '../src/engine/schedule.ts';
+import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday, uiFor, weekKey } from '../src/engine/schedule.ts';
 import type { AppState, DayStatus } from '../src/shared/types.ts';
 
 /** Local time, no zone. */
@@ -37,7 +37,7 @@ test('a new state has the default settings and no history', () => {
     version: 1,
     firstRunDone: false,
     line: 'line-a',
-    settings: { minutes: 7, startWithWindows: false, sounds: true },
+    settings: { minutes: 7, startWithWindows: false, sounds: true, ui: 'en' },
     skipDays: [],
     days: {},
     lines: {},
@@ -138,4 +138,9 @@ test('daylight saving does not shift days', () => {
 test('a done day later than today does not hide the real last ride', () => {
   const s = withDay(withDay(ready(), '2026-12-15T12:00', 'done'), '2026-12-30T12:00', 'done');
   assert.equal(daysAway(s, at('2026-12-23T12:00')), 8);
+});
+
+test('a new state can start in Turkish, and the system locale says which language', () => {
+  assert.equal(newState('line-a', 'tr').settings.ui, 'tr');
+  assert.deepEqual(['tr', 'tr-TR', 'TR', 'en-US', 'de', ''].map(uiFor), ['tr', 'tr', 'tr', 'en', 'en', 'en']);
 });

@@ -1,4 +1,5 @@
 // Builds elements. Text always goes in as text nodes, so nothing from a pack can become markup.
+import type { WordRow } from '../shared/types.ts';
 import { kick, spring } from './motion.ts';
 import { snd } from './sound.ts';
 
@@ -87,4 +88,15 @@ export function installPress(): void {
     const el = pressable(event.target);
     if (el?.isConnected && event.detail === 0) kick(el, 's', -2.2, 520, 15);
   });
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** When a word comes back: "Today", "Tomorrow", a weekday within the week, else the date. */
+export function backOn({ days, date }: WordRow['comesBack']): string {
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return days <= 6 ? WEEKDAYS[new Date(year, month - 1, day).getDay()]! : `${day} ${MONTHS[month - 1]}`;
 }

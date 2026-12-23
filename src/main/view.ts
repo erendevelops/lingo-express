@@ -4,20 +4,20 @@ import { dayKey, weekKey } from '../engine/schedule.ts';
 import type { AppState, LineInfo, LineProgress, Pack, Snapshot } from '../shared/types.ts';
 
 const STRIP_LENGTH = 10;
-const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function weekView(days: AppState['days'], now: Date): Snapshot['week'] {
   const today = dayKey(now);
   const [year, month, monday] = weekKey(now).split('-').map(Number) as [number, number, number];
   const firstUse = Object.keys(days).sort()[0];
-  return WEEK.map((label, index) => {
+  // Monday first.
+  return Array.from({ length: 7 }, (_, index) => {
     const key = dayKey(new Date(year, month - 1, monday + index, 12));
     const status = days[key]?.status;
-    if (status === 'done' || status === 'skipped') return { label, state: status };
-    if (key === today && status !== 'left-early') return { label, state: 'today' as const };
+    if (status === 'done' || status === 'skipped') return { state: status };
+    if (key === today && status !== 'left-early') return { state: 'today' as const };
     const unused = status === undefined && firstUse !== undefined && key > firstUse;
     const missed = key <= today && (status === 'partial' || status === 'left-early' || unused);
-    return { label, state: missed ? ('missed' as const) : ('later' as const) };
+    return { state: missed ? ('missed' as const) : ('later' as const) };
   });
 }
 

@@ -5,7 +5,7 @@ import { button, courseText, h } from '../dom.ts';
 import { calm, kick, onFrame, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, deal, phrase, saidRight, sentences } from './parts.ts';
+import { BACK_TOMORROW, deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 900;
 const LIT_AFTER_MS = 850;
@@ -84,7 +84,9 @@ export const read: Lesson = (step, pack, ui, answer) => {
     input.readOnly = true;
     check.setAttribute('aria-disabled', 'true');
     draw();
-    void answer(typed).then(({ correct, reason, wrongAt }) => {
+    void answer(typed).then((verdict) => {
+      const { correct, wrongAt } = verdict;
+      const reason = said(verdict);
       // The focus leaves before the button does.
       check.style.visibility = 'hidden';
       row.classList.add(correct ? 'good' : 'bad');

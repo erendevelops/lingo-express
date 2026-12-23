@@ -4,7 +4,7 @@ import { calm, kick, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { punch } from '../ticket.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, deal, phrase, saidRight, sentences } from './parts.ts';
+import { BACK_TOMORROW, deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const PULL_UP = 1500;
 const ROLL_MS = 330;
@@ -90,7 +90,8 @@ export const order: Lesson = (step, pack, ui, answer) => {
     const words = put.map((ticket) => ticket!.dataset.w!);
     for (const each of tickets) each.setAttribute('aria-disabled', 'true');
     for (const car of cars) car!.setAttribute('aria-disabled', 'true');
-    void answer(words).then(({ correct, wrongAt, reason }) => {
+    void answer(words).then((verdict) => {
+      const { correct, wrongAt } = verdict;
       if (correct) {
         cars.forEach((car, i) => ui.later(() => {
           car!.classList.add('ok');
@@ -120,7 +121,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
       }
       const whole = h('span', { lang }, item.text);
       const title = correct ? phrase(saidRight(), whole, '. Fully coupled.') : phrase('It won’t latch. It’s “', whole, '”.');
-      void ui.verdict(correct, title, correct ? (item.note ?? 'Every link holds.') : sentences(reason, BACK_TOMORROW));
+      void ui.verdict(correct, title, correct ? (item.note ?? 'Every link holds.') : sentences(said(verdict), BACK_TOMORROW));
     });
   };
 

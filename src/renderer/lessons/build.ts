@@ -4,7 +4,7 @@ import { calm, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { punch } from '../ticket.ts';
 import type { Lesson } from './lesson.ts';
-import { BACK_TOMORROW, capital, deal, phrase, saidRight, sentences } from './parts.ts';
+import { BACK_TOMORROW, capital, deal, phrase, said, saidRight, sentences } from './parts.ts';
 
 const CRUISE = 700;
 /** Time to see the last flap settle before the board is judged. */
@@ -96,7 +96,8 @@ export const build: Lesson = (step, pack, ui, answer) => {
     sent = true;
     const set = word.map((ticket) => ticket!.dataset.k!);
     for (const each of tickets) each.setAttribute('aria-disabled', 'true');
-    void answer(set).then(({ correct, reason }) => {
+    void answer(set).then((verdict) => {
+      const { correct } = verdict;
       board.classList.add(correct ? 'ok' : 'no');
       if (correct) {
         word.forEach((ticket, i) => {
@@ -116,7 +117,7 @@ export const build: Lesson = (step, pack, ui, answer) => {
       const title = correct
         ? phrase(saidRight(), spelled, `. ${capital(item.meaning)}.`)
         : phrase(`Not quite. “${item.meaning}” is `, spelled, '.');
-      const text = correct ? (item.note ?? 'Every flap is in its place.') : sentences(`You set ${set.join('')}.`, reason, BACK_TOMORROW);
+      const text = correct ? (item.note ?? 'Every flap is in its place.') : sentences(`You set ${set.join('')}.`, said(verdict), BACK_TOMORROW);
       void ui.verdict(correct, title, text);
     });
   };

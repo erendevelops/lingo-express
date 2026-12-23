@@ -43,7 +43,7 @@ test('stop steps are grouped by their type', () => {
   const groups = Object.fromEntries(
     [japanese, spanish].flatMap((pack) => allStops(pack).flatMap((_, stop) => firstSteps(context(pack, { stop })).map((step) => [step.type, step.group]))),
   );
-  assert.deepEqual(groups, { trace: 'Write', recognise: 'Recognise', meaning: 'Meaning', build: 'Build', read: 'Read', order: 'Word Order' });
+  assert.deepEqual(groups, { trace: 'trace', recognise: 'recognise', meaning: 'meaning', build: 'build', read: 'read', order: 'order' });
 });
 
 test('each item is introduced before its first step, and only then', () => {
@@ -94,7 +94,7 @@ test('due items come first, 14 at most for 7 minutes', () => {
   assert.equal(reviews(steps).length, 14);
   assert.deepEqual(steps.slice(0, 14), reviews(steps));
   assert.deepEqual(steps.slice(14).map((step) => step.item), allStops(japanese)[3]!.steps.map((step) => step.item));
-  for (const step of reviews(steps)) assert.deepEqual([step.group, step.introduce], ['Review', []]);
+  for (const step of reviews(steps)) assert.deepEqual([step.group, step.introduce], ['review', []]);
   assert.equal(new Set(steps.map((step) => step.key)).size, steps.length);
 });
 
@@ -230,7 +230,7 @@ test('a finished course gives practice of the eight weakest, never the same item
       assert.equal(steps.length, 8, `call ${call}`);
       for (const step of steps) {
         assert.notEqual(step.item, last, `call ${call}`);
-        assert.deepEqual([step.review, step.group, step.introduce], [true, 'Review', []]);
+        assert.deepEqual([step.review, step.group, step.introduce], [true, 'review', []]);
         keys.add(step.key);
         last = step.item;
         progress = { ...progress, cards: { ...progress.cards, [step.item]: grade(progress.cards[step.item], call % 3 > 0, at) } };
@@ -296,7 +296,7 @@ for (const [name, pack] of Object.entries(PACKS)) {
           for (const id of step.introduce) taught.add(id);
           assert.ok(taught.has(step.item), `${about}: asked before it was introduced`);
           assert.notEqual(step.item, 'っ');
-          assert.equal(step.review, step.group === 'Review', about);
+          assert.equal(step.review, step.group === 'review', about);
           assert.notEqual(step.item, last, `${about}: twice running`);
           if (step.type === 'recognise' || step.type === 'meaning') {
             // Four, unless the course has not reached that many of this kind yet.

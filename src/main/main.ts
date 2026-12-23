@@ -6,8 +6,8 @@ import { uptime } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
-import { readPack } from '../engine/pack.ts';
-import type { Pack } from '../shared/types.ts';
+import { readCoursePack, type CoursePack } from '../engine/pack.ts';
+import { uiFor } from '../engine/schedule.ts';
 import { dataDir, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
 import { Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
@@ -205,13 +205,16 @@ const host: Host = {
   },
 };
 
-async function loadPacks(): Promise<Pack[]> {
+/** The system's language. In development a test names it, so that it does not depend on the PC it runs on. */
+const systemLocale = () => (mode.dev ? (process.env.FORCELANGUAGE_LOCALE ?? 'en') : app.getLocale());
+
+async function loadPacks(): Promise<CoursePack[]> {
   // In development, a test can bring packs of its own.
   const dir = (mode.dev && process.env.FORCELANGUAGE_PACKS) || join(import.meta.dirname, '..', 'packs');
-  const packs: Pack[] = [];
+  const packs: CoursePack[] = [];
   for (const name of await readdir(dir).catch(() => [])) {
     try {
-      packs.push(await readPack(join(dir, name)));
+      packs.push(await readCoursePack(join(dir, name), (problem) => console.error(`Pack ${name}:`, problem)));
     } catch (error) {
       console.error(`Pack ${name}:`, error);
     }
@@ -233,6 +236,7 @@ async function start() {
       host,
       now: clock.now,
       bootTime: boot > 0 ? boot : Date.now() - uptime() * 1000,
+      locale: systemLocale(),
     });
   } catch (error) {
     return showFailure(error as Error);
@@ -309,6 +313,12 @@ function answerCalls(window: BrowserWindow, service: AppService) {
 
 const escape = (text: string) => text.replace(/[&<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
+/** The fixed words of the page below. There is no state to ask, so the system's language is used. */
+const FAILURE = {
+  en: { heading: 'ForceLanguage could not start', close: 'Close' },
+  tr: { heading: 'ForceLanguage açılamadı', close: 'TODO Close' },
+};
+
 /**
  * A plain window with the reason and a way out. Nothing here ever locks. It is shown also when the app
  * was started in the background: unseen, the process would stay and keep its single-instance lock.
@@ -317,10 +327,12 @@ function showFailure(error: Error) {
   console.error('ForceLanguage could not start:', error);
   failure = newWindow({ webPreferences: { sandbox: true, backgroundThrottling: false } });
   failure.on('closed', () => app.quit());
-  const html = `<!doctype html><meta charset="utf-8"><title>ForceLanguage</title>
+  const ui = uiFor(systemLocale());
+  const words = FAILURE[ui];
+  const html = `<!doctype html><html lang="${ui}"><meta charset="utf-8"><title>ForceLanguage</title>
 <body style="margin:40px;background:${PAPER};color:#1d2b26;font:18px 'Segoe UI',sans-serif">
-<h1>ForceLanguage could not start</h1><p>${escape(error.message)}</p>
-<button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">Close</button>`;
+<h1>${words.heading}</h1><p lang="en">${escape(error.message)}</p>
+<button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">${words.close}</button>`;
   void failure.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   reveal(mode, failure);
 }

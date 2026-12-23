@@ -1,11 +1,11 @@
 // Everything the app does, without Electron. The host shows the window and locks or opens the PC.
 // The rule throughout: whatever goes wrong, the PC ends up open.
 import { judge } from '../engine/answers.ts';
-import { allStops, checkPack } from '../engine/pack.ts';
+import { allStops, checkPack, type CoursePack } from '../engine/pack.ts';
 import { answerPlacement, applyPlacement, startPlacement, type PlacementState } from '../engine/placement.ts';
 import { grade } from '../engine/reviews.ts';
 import { firstSteps, moreSteps, newProgress } from '../engine/ride.ts';
-import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday } from '../engine/schedule.ts';
+import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday, uiFor } from '../engine/schedule.ts';
 import type { AppBridge, AppState, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
 import { RideClock } from './clock.ts';
 import { clampMinutes, type Store } from './store.ts';
@@ -44,6 +44,7 @@ interface Ride {
   steps: RideStep[];
   next: number;
   verdicts: Map<string, Verdict>;
+  /** The ids of the stops finished. */
   reached: string[];
   /** Whether each item answered was right the last time. */
   tickets: Map<string, boolean>;
@@ -52,6 +53,9 @@ interface Ride {
 }
 
 /** Calls into the host, which may be losing its window. Says whether the call worked. */
+/** An ended ride by ids, so that it can be told in whatever language is then chosen. */
+interface Ended { lineId: string; early: boolean; reached: string[]; tickets: [id: string, correct: boolean][]; opensPc: boolean }
+
 function attempt(call: () => void): boolean {
   try {
     call();
@@ -76,7 +80,7 @@ function usable(pack: Pack): boolean {
 
 export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #store: Store;
-  #packs: Map<string, Pack>;
+  #packs: Map<string, CoursePack>;
   #host: Host;
   #now: () => Date;
   #bootTime: number;
@@ -85,7 +89,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #lockedAt: Date | undefined;
   /** The running ride, or the last one, so that a repeated answer gets the same verdict. */
   #ride: Ride | undefined;
-  #result: RideResult | undefined;
+  #result: Ended | undefined;
   /** Set from the end of a locked ride until the host has been told to open the PC. */
   #opening: { since: number } | undefined;
   /** Set while the opening that a skip promised has still to come. Only opening ends it. */
@@ -97,7 +101,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #locks = 0;
   #ending = false;
 
-  private constructor(o: { store: Store; packs: Map<string, Pack>; host: Host; now: () => Date; bootTime: number }, state: AppState) {
+  private constructor(o: { store: Store; packs: Map<string, CoursePack>; host: Host; now: () => Date; bootTime: number }, state: AppState) {
     this.#store = o.store;
     this.#packs = o.packs;
     this.#host = o.host;
@@ -106,11 +110,12 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     this.#state = state;
   }
 
-  static async create(o: { store: Store; packs: Pack[]; host: Host; now: () => Date; bootTime: number }): Promise<AppService> {
-    const packs = new Map(o.packs.filter(usable).map((pack) => [pack.manifest.id, pack]));
+  /** `locale` is the system's, which a new install takes its language from. */
+  static async create(o: { store: Store; packs: CoursePack[]; host: Host; now: () => Date; bootTime: number; locale: string }): Promise<AppService> {
+    const packs = new Map(o.packs.filter((course) => usable(course.base)).map((course) => [course.base.manifest.id, course]));
     const first = packs.keys().next().value;
     if (first === undefined) throw new Error('No course pack could be loaded');
-    const app = new AppService({ ...o, packs }, await o.store.load(() => newState(first)));
+    const app = new AppService({ ...o, packs }, await o.store.load(() => newState(first, uiFor(o.locale))));
     await app.#settleForcedClose();
     return app;
   }
@@ -311,7 +316,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const lineId = this.#lineId();
     const today = this.#state.days[dayKey(now)]?.status;
     const ride: Ride = {
-      locked, lineId, pack: this.#packs.get(lineId)!, clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now),
+      locked, lineId, pack: this.#pack(lineId), clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now),
       // Extra rides do not use up tomorrow's lesson.
       extra: !locked && (today === 'done' || today === 'skipped'), usedAt: now.getTime(), leftOvernight: false,
       steps: [], next: 0, verdicts: new Map(), reached: [], tickets: new Map(), noMore: false, over: false,
@@ -371,16 +376,19 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     ride.over = true;
     const progress = this.#progress(ride.lineId);
     this.#setProgress(ride.lineId, { ...progress, rides: progress.rides + 1 });
-    this.#result = {
+    const ended: Ended = {
+      lineId: ride.lineId,
       early: timeUp && ride.steps.slice(ride.next).some((step) => !step.review),
       reached: ride.reached,
       // The missed ones are the ones to see again, so they are never the ones left out.
       tickets: [...ride.tickets]
         .sort(([, a], [, b]) => Number(a) - Number(b))
-        .slice(0, TICKETS)
-        .map(([id, correct]) => ({ text: ride.pack.items[id]!.text, meaning: ride.pack.items[id]!.meaning, correct })),
+        .slice(0, TICKETS),
       opensPc: ride.locked,
     };
+    // Told once now: a result that cannot be told fails the ride here, where that opens the PC.
+    this.#told(ended);
+    this.#result = ended;
     if (ride.locked) {
       this.#state = settleDay(this.#state, this.#lockedAt!, { status: 'done' });
       this.#lockedAt = undefined;
@@ -412,7 +420,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const at = stops.findIndex((stop) => stop.id === step.key.slice('stop:'.length, colon));
       const place = Number(step.key.slice(colon + 1)) + 1;
       const done = place === stops[at]!.steps.length;
-      if (done) ride.reached.push(stops[at]!.name);
+      if (done) ride.reached.push(stops[at]!.id);
       progress = { ...progress, stop: done ? at + 1 : at, step: done ? 0 : place };
     }
     this.#setProgress(ride.lineId, progress);
@@ -467,7 +475,24 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     return this.snapshot();
   }
 
+  #told({ lineId, early, reached, tickets, opensPc }: Ended): RideResult {
+    const pack = this.#pack(lineId);
+    const stops = allStops(pack);
+    return {
+      early,
+      reached: reached.map((id) => stops.find((stop) => stop.id === id)!.name),
+      tickets: tickets.map(([id, correct]) => ({ text: pack.items[id]!.text, meaning: pack.items[id]!.meaning, correct })),
+      opensPc,
+    };
+  }
+
   // Settings, lines and the welcome
+
+  /** The course in the language of the interface, or in English when it has no text in it. */
+  #pack(lineId: string): Pack {
+    const { base, texts } = this.#packs.get(lineId)!;
+    return texts[this.#state.settings.ui] ?? base;
+  }
 
   /** The saved line, or the first one while its pack is missing. */
   #lineId(): string {
@@ -487,6 +512,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (Number.isFinite(s.minutes)) settings.minutes = clampMinutes(s.minutes!);
     if (typeof s.startWithWindows === 'boolean') settings.startWithWindows = s.startWithWindows;
     if (typeof s.sounds === 'boolean') settings.sounds = s.sounds;
+    if (s.ui === 'en' || s.ui === 'tr') settings.ui = s.ui;
     this.#state = { ...this.#state, settings };
   }
 
@@ -532,8 +558,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   }
 
   async placementStart(line: string): Promise<{ step: RideStep | null; pack: Pack }> {
-    const pack = this.#packs.get(line);
-    if (!pack) throw new Error(`Unknown line: ${line}`);
+    if (!this.#packs.has(line)) throw new Error(`Unknown line: ${line}`);
+    const pack = this.#pack(line);
     this.#placement = { lineId: line, pack, state: startPlacement(pack) };
     return structuredClone({ step: this.#placement.state.asked.at(-1)!, pack });
   }
@@ -595,7 +621,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const now = this.#now();
       const phase = this.#phase();
       const lineId = this.#lineId();
-      const lines = [...this.#packs.values()].map((pack) => {
+      const lines = [...this.#packs.keys()].map((key) => {
+        const pack = this.#pack(key);
         const { id, lineName: name, glyph, lang, plannedRides, theme: { colour, paper, hatch } } = pack.manifest;
         return { id, name, glyph, lang, colour, rides: this.#progress(id).rides, plannedRides, stops: allStops(pack).length, paper, hatch };
       });
@@ -606,11 +633,11 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
         skipsLeft: skipsLeft(this.#state, now),
         week: weekView(this.#state.days, now),
         today: weekday(now),
-        line: lineView(this.#packs.get(lineId)!, this.#progress(lineId), now),
+        line: lineView(this.#pack(lineId), this.#progress(lineId), now),
         lines,
         // A ride with a stop's steps in it moves on, whenever it was begun.
         ...(phase === 'riding' && this.#ride!.extra && this.#ride!.steps.every((step) => step.review) && { practice: true }),
-        ...(phase === 'arrived' && { result: this.#result }),
+        ...(phase === 'arrived' && { result: this.#told(this.#result!) }),
       });
     });
   }

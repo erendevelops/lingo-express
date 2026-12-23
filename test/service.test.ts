@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setImmediate, setTimeout as sleep } from 'node:timers/promises';
-import { allStops, readPack } from '../src/engine/pack.ts';
+import { allStops, readCoursePack, readPack, type CoursePack } from '../src/engine/pack.ts';
 import { markKnown } from '../src/engine/reviews.ts';
 import { newState } from '../src/engine/schedule.ts';
 import { RideClock } from '../src/main/clock.ts';
@@ -24,7 +24,7 @@ const TODAY = '2026-12-23';
 const ready = (more: Partial<AppState> = {}): AppState => ({ ...newState('japanese'), firstRunDone: true, ...more });
 
 /** A service in its own folder, with a host that notes what it is asked and a clock the test moves. */
-async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; dir?: string } = {}) {
+async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; courses?: CoursePack[]; locale?: string; dir?: string } = {}) {
   const dir = o.dir ?? (await mkdtemp(join(tmpdir(), 'fl-app-')));
   const store = new Store(dir);
   // Some saves are not waited for by the service, so the test keeps hold of them all.
@@ -52,7 +52,8 @@ async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; dir?
   };
   const time = { ms: MORNING };
   const boot = { ms: BOOT };
-  const create = () => AppService.create({ store, packs: o.packs ?? [japanese, spanish], host, now: () => new Date(time.ms), bootTime: boot.ms });
+  const courses = o.courses ?? (o.packs ?? [japanese, spanish]).map((base) => ({ base, texts: {} }));
+  const create = () => AppService.create({ store, packs: courses, locale: o.locale ?? 'en', host, now: () => new Date(time.ms), bootTime: boot.ms });
   const app = await create();
 
   const made = {
@@ -564,7 +565,7 @@ test('settings are clamped, and the startup entry is touched only when it change
   await app.setSettings({ startWithWindows: true });
   await app.setSettings({ startWithWindows: true, sounds: false });
   assert.deepEqual(calls, ['startup true']);
-  assert.deepEqual((await saved()).settings, { minutes: 5, startWithWindows: true, sounds: false });
+  assert.deepEqual((await saved()).settings, { minutes: 5, startWithWindows: true, sounds: false, ui: 'en' });
 });
 
 test('the line can be changed, and progress on a line whose pack is gone is kept', async (t) => {
@@ -586,7 +587,6 @@ test('a snapshot shows the week, the lines, the stops, the strip and the words m
   await finishSteps(app, pack, steps);
   pass(420);
   const snapshot = await app.snapshot();
-  assert.deepEqual(snapshot.week.map((day) => day.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   assert.deepEqual(snapshot.week.map((day) => day.state), ['done', 'missed', 'done', 'later', 'later', 'later', 'later']);
   assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30, stops: 5, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
   assert.equal(snapshot.line.stops.length, allStops(japanese).length);
@@ -596,7 +596,7 @@ test('a snapshot shows the week, the lines, the stops, the strip and the words m
   assert.deepEqual(snapshot.line.strip.map((each) => each.text), [...'えおかきくけこさしす']);
   assert.deepEqual(snapshot.line.strip.map((each) => each.state), ['did', 'did', ...Array(5).fill('next'), 'later', 'later', 'later']);
   assert.equal(snapshot.line.words.length, allStops(japanese)[0]!.items.length);
-  assert.deepEqual(snapshot.line.words[0], { id: 'あ', text: 'あ', reading: 'a', meaning: japanese.items['あ']!.meaning, kind: 'character', strength: 1, comesBack: 'Friday', reviewed: false });
+  assert.deepEqual(snapshot.line.words[0], { id: 'あ', text: 'あ', reading: 'a', meaning: japanese.items['あ']!.meaning, kind: 'character', strength: 1, comesBack: { days: 2, date: '2026-12-25' }, reviewed: false });
 });
 
 test('what callers are given is a copy', async (t) => {
@@ -814,7 +814,7 @@ test('settings that cannot be saved are refused and left as they were', async (t
   assert.deepEqual(calls, []);
   store.save = save;
   await app.setSettings({ sounds: false });
-  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: false });
+  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: false, ui: 'en' });
 });
 
 /** Holds every save until the test says how it went: written, or refused. */
@@ -853,7 +853,7 @@ test('overlapping changes that all fail leave what was saved', async (t) => {
   assert.deepEqual(await done, [false, false, false, false]);
   const { settings } = await app.snapshot();
   assert.deepEqual([settings.minutes, settings.startWithWindows, calls], [7, false, []]);
-  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: true });
+  assert.deepEqual((await saved()).settings, { minutes: 7, startWithWindows: false, sounds: true, ui: 'en' });
 });
 
 test('overlapping changes start from what the one before left saved', async (t) => {
@@ -866,7 +866,7 @@ test('overlapping changes start from what the one before left saved', async (t) 
   await disk.answer(false);
   await disk.answer(true);
   assert.deepEqual(await done, [false, true]);
-  assert.deepEqual((await saved()).settings, { minutes: 9, startWithWindows: false, sounds: true });
+  assert.deepEqual((await saved()).settings, { minutes: 9, startWithWindows: false, sounds: true, ui: 'en' });
 });
 
 test('the startup entry is set only once the choice is saved', async (t) => {
@@ -1089,4 +1089,71 @@ test('the welcome sets the startup entry only once it is saved', async (t) => {
   await disk.answer(true);
   await done;
   assert.deepEqual(calls, ['startup true']);
+});
+
+// The interface language
+
+const courses = await Promise.all(['japanese', 'spanish'].map((name) => readCoursePack(join(import.meta.dirname, '..', 'packs', name), () => {})));
+const turkish = courses[0]!.texts.tr!;
+
+test('a new install takes Turkish from a Turkish system, and an existing one stays English', async (t) => {
+  const fresh = await setup(t, { courses, locale: 'tr-TR' });
+  const first = await fresh.app.snapshot();
+  assert.deepEqual([first.settings.ui, first.line.manifest.lineName, first.lines.map((line) => line.name)], ['tr', 'Japonca Hattı', ['Japonca Hattı', courses[1]!.texts.tr!.manifest.lineName]]);
+  const other = await setup(t, { courses, locale: 'de-DE' });
+  assert.equal((await other.app.snapshot()).settings.ui, 'en');
+  const state = ready();
+  delete (state.settings as { ui?: string }).ui;
+  const old = await setup(t, { courses, locale: 'tr-TR', state });
+  assert.equal((await old.app.snapshot()).settings.ui, 'en');
+});
+
+test('changing the interface language changes every text at once and keeps the progress', async (t) => {
+  const { app, saved } = await setup(t, { courses, state: ready() });
+  const english = await app.snapshot();
+  assert.equal(english.line.manifest.lineName, japanese.manifest.lineName);
+  const snapshot = await app.setSettings({ ui: 'tr' });
+  assert.equal((await saved()).settings.ui, 'tr');
+  assert.deepEqual([snapshot.line.manifest.lineName, snapshot.line.stops[0]!.title, snapshot.lines[0]!.name], ['Japonca Hattı', 'Beş ünlü', 'Japonca Hattı']);
+  assert.deepEqual(snapshot.line.stops.map((stop) => stop.id), english.line.stops.map((stop) => stop.id));
+  assert.equal((await app.placementStart('japanese')).pack.manifest.lineName, 'Japonca Hattı');
+  assert.equal((await app.startRide()).pack.items['あ']!.meaning, turkish.items['あ']!.meaning);
+});
+
+test('a course without a text in that language stays English', async (t) => {
+  const { app } = await setup(t, { locale: 'tr' });
+  const snapshot = await app.snapshot();
+  assert.deepEqual([snapshot.settings.ui, snapshot.line.manifest.lineName], ['tr', japanese.manifest.lineName]);
+});
+
+test('a ride under way keeps the pack it began with, and its arrival is told in the language now chosen', async (t) => {
+  const { app } = await setup(t, { courses, state: ready({ days: { [TODAY]: { status: 'done' } } }) });
+  const { steps, pack } = await app.startRide();
+  await app.setSettings({ ui: 'tr' });
+  const again = await app.startRide();
+  assert.equal(again.pack.manifest.lineName, japanese.manifest.lineName);
+  await finishSteps(app, pack, steps);
+  await app.endRide();
+  const inTurkish = (await app.snapshot()).result!;
+  assert.ok(inTurkish.tickets.length > 0);
+  for (const ticket of inTurkish.tickets) assert.equal(ticket.meaning, Object.values(turkish.items).find((item) => item.text === ticket.text)!.meaning);
+  const inEnglish = (await app.setSettings({ ui: 'en' })).result!;
+  for (const ticket of inEnglish.tickets) assert.equal(ticket.meaning, Object.values(japanese.items).find((item) => item.text === ticket.text)!.meaning);
+});
+
+test('an arrival after a change of language, and a restart between, show no crash and no mixture', async (t) => {
+  const first = await locked(t, { courses });
+  const { steps, pack } = await first.app.startRide();
+  await first.app.traced(steps[0]!.key, true);
+  first.pass(3);
+  const second = await setup(t, { courses, dir: first.dir, state: { ...(await first.saved()), settings: { ...(await first.saved()).settings, ui: 'tr' } } });
+  second.app.wake();
+  const ride = await second.app.startRide();
+  assert.equal(ride.pack.manifest.lineName, 'Japonca Hattı');
+  assert.equal(pack.manifest.lineName, japanese.manifest.lineName);
+  await finishSteps(second.app, ride.pack, ride.steps);
+  second.pass(420);
+  const snapshot = await second.app.snapshot();
+  assert.equal(snapshot.line.manifest.lineName, 'Japonca Hattı');
+  assert.deepEqual(snapshot.result!.reached, [allStops(turkish)[0]!.name]);
 });
