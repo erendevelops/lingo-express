@@ -21,7 +21,7 @@ describe('time running out', () => {
       document.querySelector('.choice').click();
     })()`);
     await app.wait(phase('arrived'), 15_000);
-    assert.equal(await text(app, 'h1'), 'Right on time.');
+    assert.equal(await text(app, 'h1'), 'Done for today.');
     assert.deepEqual(await app.js(`window.shown.filter((each) => /^(right|wrong|failed)|get through/.test(each))`), []);
     const now = await progress(data);
     assert.deepEqual([now.step, now.cards], [before.step, before.cards]);
@@ -40,7 +40,7 @@ describe('time running out', () => {
       await sleep(300);
     }
     await app.wait(phase('arrived'), 15_000);
-    assert.equal(await text(app, 'h1'), 'Right on time.');
+    assert.equal(await text(app, 'h1'), 'Done for today.');
     assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
     const now = await progress(data);
     assert.equal(now.step, place + 1);
@@ -74,7 +74,7 @@ describe('time running out', () => {
         await sleep(300);
       }
       await app.wait(phase('arrived'), 15_000);
-      assert.equal(await text(app, 'h1'), 'Right on time.');
+      assert.equal(await text(app, 'h1'), 'Done for today.');
       assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
       const now = await progress(data, line);
       assert.deepEqual([now.stop, now.step, now.cards], [before.stop, before.step, before.cards]);

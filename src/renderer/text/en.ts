@@ -7,6 +7,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
 const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
 const skipsLeft = (left: number) => `${left} ${left === 1 ? 'skip' : 'skips'} left`;
+const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' and ' : ', ', name] : [name]));
 
 export const en = {
   // Used on several screens.
@@ -78,16 +79,23 @@ export const en = {
     tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['Tomorrow: ', next, `.${extra ? ' Extra rides don’t use up tomorrow’s.' : ''}`],
     rideAhead: (ride: number): string => `Ride ${ride}.`,
     rideAfter: (ride: number, last: Node): (string | Node)[] => [`Ride ${ride}. You last stopped at `, last, '.'],
-    // The same after a ride.
-    onTime: 'Right on time.',
-    placeSavedEarly: 'Your place is saved. Tomorrow picks up where you stopped.',
-    arrived: 'You’ve arrived.',
+    // The same after a ride: the day's own, or an extra one or one ended early.
+    doneToday: 'Done for today.',
     rideOver: 'Ride over.',
+    // What was done, by the names of the stops: those finished, and how far into the current one.
+    finished: (names: Node[]): (string | Node)[] => ['finished ', ...list(names)],
+    started: (name: Node): (string | Node)[] => ['started ', name],
+    halfway: (name: Node): (string | Node)[] => ['got past halfway in ', name],
+    nearly: (name: Node): (string | Node)[] => ['nearly finished ', name],
+    /** One sentence of the four above. `many` is true when the first names more than one stop. */
+    did: (parts: (string | Node)[][], many: boolean): (string | Node)[] =>
+      ['You ', ...parts.flatMap((part, i) => (i ? [many ? ', and ' : ' and ', ...part] : part)), '.'],
+    /** When no stop was finished or moved in. Phrases count as words. */
+    practised: (signs: number, words: number): string => {
+      const counts = [signs && `${signs} ${signs === 1 ? 'sign' : 'signs'}`, words && `${words} ${words === 1 ? 'word' : 'words'}`];
+      return `You practised ${counts.filter(Boolean).join(' and ')}.`;
+    },
     placeSaved: 'Your place is saved.',
-    youAreHere: (name: Node): (string | Node)[] => ['You’re here: ', name],
-    /** Under `youAreHere`, when the PC is about to open. */
-    tomorrowStop: (next: Node): (string | Node)[] => ['Tomorrow: ', next, '.'],
-    nextStopSentence: (next: Node): (string | Node)[] => ['Next stop: ', next, '.'],
     lastStop: 'That was the last stop on the line.',
     // Buttons.
     openPc: 'Open My PC',
@@ -96,9 +104,8 @@ export const en = {
     /** Beside “Open My PC”, counting down. */
     opensIn: (seconds: number): string => `or it opens in ${seconds}`,
     notOpened: 'Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.',
-    // For screen readers: the picture, and the strip of stops under it.
+    // For screen readers: the picture.
     view: (lineName: string): string => `The view from the ${lineName}`,
-    stops: 'Stops',
     // The weekly ticket.
     thisWeek: 'This Week',
     pass: (lineName: string): string => `Commuter pass, ${lineName}`,
@@ -112,12 +119,27 @@ export const en = {
     /** `after` is how many skips are left once this one is used: 1 or none. */
     skipWarning: (after: number): string => `It won’t be made up later. You’ll have ${after ? `${after} skip` : 'no skips'} left until Monday.`,
     keepRide: 'Keep My Ride',
-    // The words coming back, and after a ride the words it asked about.
+    // The words coming back, and after a ride what it asked about. `extra` marks a ride after the day's own.
     comingBack: 'Coming Back Next',
     nothingYet: 'Nothing yet. What you meet on a ride comes back here.',
-    tickets: 'Today’s Tickets',
-    againTomorrow: 'again tomorrow',
+    whatYouDid: (extra: boolean): string => (extra ? 'What You Did on This Ride' : 'What You Did Today'),
+    rightFirst: (n: number): string => `${n} right first time`,
+    comeBack: (n: number): string => `${n} ${n === 1 ? 'comes' : 'come'} back tomorrow`,
     emergency: 'Emergency? Ctrl+Alt+Del always works, even mid-ride.',
+  },
+
+  // The line of stops, on Today and after a ride.
+  line: {
+    count: (done: number, stops: number): string => `${done} of ${stops} stops done`,
+    // Under a stop.
+    doneToday: 'done today',
+    here: 'you’re here',
+    // Read after each stop's name. `percent` is how much of the stop is done.
+    done: 'done',
+    hereState: (percent: number): string => `you’re here, ${percent}% done`,
+    toCome: 'to come',
+    /** What the list of stops is called for screen readers. */
+    stops: 'Stops',
   },
 
   // The Line Map.

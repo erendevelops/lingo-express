@@ -28,8 +28,14 @@ function pieces(value: unknown): string[] {
   if (typeof value !== 'function') return typeof value === 'object' ? Object.values(value!).flatMap(pieces) : [];
   const sentence = value as (...given: unknown[]) => unknown;
   return ['\u0001', 0, 1, 2]
-    // A sentence that takes a list cannot take a number.
-    .flatMap((given) => [sentence(...Array(sentence.length).fill(sentence.toString().includes("...summary") && typeof given === "number" ? [] : given))].flat())
+    // What a sentence takes may be a word, a list of words or a list of those, and not every trial fits it.
+    .flatMap((given) => [given, [given], [[given]]].flatMap((each) => {
+      try {
+        return [sentence(...Array(sentence.length).fill(each))].flat();
+      } catch {
+        return [];
+      }
+    }))
     .flatMap((said) => String(said).split(/\u0001|undefined|\d+/))
     .map((piece) => piece.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''))
     .filter((piece) => piece.length >= 7);

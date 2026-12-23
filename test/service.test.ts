@@ -256,7 +256,7 @@ test('a 7-minute ride with constant activity ends at 420 seconds and opens the P
   assert.deepEqual(calls, ['lock', 'changed', 'time-up']);
   const snapshot = await app.snapshot();
   assert.deepEqual([snapshot.phase, snapshot.locked], ['arrived', false]);
-  assert.deepEqual(snapshot.result, { early: true, reached: [], tickets: [], opensPc: true });
+  assert.deepEqual(snapshot.result, { early: true, opensPc: true, extra: false, complete: true, reached: [], moved: false, items: [] });
   assert.equal((await saved()).days[TODAY]!.status, 'done');
   assert.equal(snapshot.line.rides, 1);
 
@@ -391,8 +391,8 @@ test('when under 90 seconds are left there is no more, and the ride can be ended
   assert.deepEqual([snapshot.phase, snapshot.locked], ['arrived', false]);
   assert.equal(snapshot.result!.early, false);
   assert.equal(snapshot.result!.opensPc, true);
-  assert.deepEqual(snapshot.result!.reached, allStops(japanese).slice(0, 2).map((stop) => stop.name));
-  assert.equal(snapshot.result!.tickets.length, 8);
+  assert.deepEqual(snapshot.result!.reached, allStops(japanese).slice(0, 2).map((stop) => stop.id));
+  assert.deepEqual([snapshot.result!.complete, snapshot.result!.moved, snapshot.result!.extra], [true, false, false]);
   assert.equal(snapshot.line.rides, 1);
   assert.equal((await saved()).days[TODAY]!.status, 'done');
   assert.ok(!calls.includes('time-up'));
@@ -402,21 +402,107 @@ test('when under 90 seconds are left there is no more, and the ride can be ended
   assert.equal(opened(), 1);
 });
 
-test('tickets show each item once with its latest result, the wrong ones among them', async (t) => {
+test('every item practised is told once, and one missed stays missed though answered right later', async (t) => {
   const { app, pass } = await locked(t);
   const { steps, pack } = await app.startRide();
-  // Ten characters and words, the last of them missed; the first item is missed and then got right.
-  await app.traced(steps[0]!.key, true);
-  for (const step of steps.slice(1, 5)) await app.traced(step.key, true);
-  await app.answer(steps[5]!.key, 'no such sound');
-  await finishSteps(app, pack, steps.slice(6, 14));
-  await app.answer(steps[14]!.key, 'no such meaning');
+  const first = steps.findIndex((step) => step.type === 'meaning');
+  const missed = steps[first]!.item;
+  assert.ok(steps.slice(first + 1).some((step) => step.item === missed && step.type !== 'trace'), 'asked again later');
+  await finishSteps(app, pack, steps.slice(0, first));
+  await app.answer(steps[first]!.key, 'no such sound');
+  await finishSteps(app, pack, steps.slice(first + 1));
   pass(420);
-  const { tickets } = (await app.snapshot()).result!;
-  assert.equal(tickets.length, 8);
-  assert.equal(new Set(tickets.map((ticket) => ticket.text)).size, 8);
-  assert.deepEqual(tickets.filter((ticket) => !ticket.correct).map((ticket) => ticket.text), ['あ', 'いい']);
-  assert.deepEqual(tickets[0], { text: 'あ', meaning: japanese.items['あ']!.meaning, correct: false });
+  const { items } = (await app.snapshot()).result!;
+  const graded = [...new Set(steps.map((step) => step.item))];
+  assert.ok(graded.length > 8, 'more than the old eight');
+  assert.deepEqual(items.map((item) => item.id), graded);
+  assert.deepEqual(items.filter((item) => item.missed).map((item) => item.id), [missed]);
+  const { kind, text, reading, meaning } = japanese.items[missed]!;
+  assert.deepEqual(items.find((item) => item.id === missed), { id: missed, kind, text, reading, meaning, missed: true });
+});
+
+test('a long ride tells all of its items, about forty of them', async (t) => {
+  const { app, pass, saved } = await locked(t, { state: ready({ settings: { ...newState('japanese').settings, minutes: 10 } }) });
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  for (let stop = 1; stop < 5; stop++) await finishSteps(app, pack, await app.more());
+  const graded = Object.keys((await saved()).lines.japanese!.cards);
+  assert.ok(graded.length >= 40, String(graded.length));
+  pass(600);
+  const { items } = (await app.snapshot()).result!;
+  assert.deepEqual(items.map((item) => item.id).sort(), graded.sort());
+});
+
+test('a ride that ran out of time or of things to do is complete, one ended early is not', async (t) => {
+  const timed = await locked(t);
+  const ride = await timed.app.startRide();
+  await finishSteps(timed.app, ride.pack, ride.steps);
+  await finishSteps(timed.app, ride.pack, (await timed.app.more()).slice(0, 3));
+  timed.pass(420);
+  const { result, line } = await timed.app.snapshot();
+  assert.deepEqual([result!.complete, result!.moved, result!.early, result!.reached], [true, true, true, ['hiragana-a']]);
+  assert.deepEqual(line.place, { stop: 'hiragana-ka', done: 3, of: allStops(japanese)[1]!.steps.length });
+
+  const free = await setup(t, { state: ready({ days: { [TODAY]: { status: 'done' } } }) });
+  await free.app.startRide();
+  const ended = (await free.app.endRide()).result!;
+  assert.deepEqual([ended.complete, ended.extra, ended.moved, ended.items], [false, true, false, []]);
+});
+
+for (const status of ['welcome', 'left-early'] as const) {
+  test(`a complete ride on a ${status} day marks it ridden, and the next one that day is extra`, async (t) => {
+    const { app, pass, saved, calls } = await setup(t, { state: ready({ days: { [TODAY]: { status } } }) });
+    const { steps, pack } = await app.startRide();
+    await finishSteps(app, pack, steps);
+    pass(420);
+    const first = await app.snapshot();
+    assert.deepEqual([first.result!.complete, first.result!.extra, first.result!.opensPc], [true, false, false]);
+    assert.deepEqual((await saved()).days, { [TODAY]: { status: 'done' } });
+    assert.equal(first.week[2]!.state, 'done');
+    // Nothing is locked or opened by it.
+    assert.deepEqual(calls, ['time-up']);
+
+    await app.startRide();
+    assert.equal((await app.endRide()).result!.extra, true);
+  });
+
+  test(`a ride ended early on a ${status} day leaves the day as it was`, async (t) => {
+    const { app, saved } = await setup(t, { state: ready({ days: { [TODAY]: { status } } }) });
+    const { steps, pack } = await app.startRide();
+    await finishSteps(app, pack, steps.slice(0, 2));
+    const { result } = await app.endRide();
+    assert.deepEqual([result!.complete, result!.extra, result!.moved], [false, false, true]);
+    assert.deepEqual((await saved()).days, { [TODAY]: { status } });
+    await app.startRide();
+    assert.equal((await app.endRide()).result!.extra, false);
+  });
+}
+
+test('past the last stop there is no place, and a practice ride moves nothing', async (t) => {
+  const stops = allStops(japanese);
+  const state = ready({ lines: { japanese: { cards: {}, stop: stops.length - 1, step: 0, rides: 40, placed: false } } });
+  const { app, pass } = await locked(t, { state });
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  pass(420);
+  const last = await app.snapshot();
+  assert.deepEqual(last.line.place, { stop: '', done: 0, of: 0 });
+  assert.deepEqual([last.result!.reached, last.result!.moved], [[stops.at(-1)!.id], false]);
+  assert.ok(last.line.stops.every((stop) => stop.state === 'did'));
+
+  await app.openPc();
+  await app.startRide();
+  assert.deepEqual((await app.snapshot()).practice, true);
+  const practised = (await app.endRide()).result!;
+  assert.deepEqual([practised.reached, practised.moved], [[], false]);
+});
+
+test('an old save loads, with its days and rides as they were', async (t) => {
+  const days: AppState['days'] = { '2026-12-21': { status: 'left-early' }, '2026-12-22': { status: 'welcome' } };
+  const state = ready({ days, lines: { japanese: { cards: {}, stop: 1, step: 4, rides: 3, placed: false } } });
+  const { app } = await setup(t, { state });
+  const snapshot = await app.snapshot();
+  assert.deepEqual([snapshot.phase, snapshot.line.rides, snapshot.line.place], ['free', 3, { stop: 'hiragana-ka', done: 4, of: 22 }]);
 });
 
 test('a ride taken while free changes no day and opens nothing', async (t) => {
@@ -547,13 +633,11 @@ test('a new line drops the last ride’s result, and is refused while that ride 
   assert.deepEqual([snapshot.phase, snapshot.result], ['free', undefined]);
 });
 
-test('a line of single signs is pictured by them, any other by its stops', async (t) => {
+test('a stop named after a single sign is read as that sign is', async (t) => {
   const { app } = await setup(t, { state: ready() });
   const signs = (await app.snapshot()).line;
-  assert.equal(signs.strip[0]!.text, 'あ');
   assert.deepEqual([signs.stops[0]!.reading, signs.stops[1]!.reading], ['a', 'ka']);
   const names = (await app.setLine('spanish')).line;
-  assert.deepEqual(names.strip.map((each) => each.text), allStops(spanish).map((stop) => stop.name));
   assert.equal(names.stops[0]!.reading, undefined);
 });
 
@@ -580,7 +664,7 @@ test('the line can be changed, and progress on a line whose pack is gone is kept
   assert.equal((await saved()).line, 'spanish');
 });
 
-test('a snapshot shows the week, the lines, the stops, the strip and the words met', async (t) => {
+test('a snapshot shows the week, the lines, the stops, the place and the words met', async (t) => {
   const days: AppState['days'] = { '2026-12-21': { status: 'done' } };
   const { app, pass } = await locked(t, { state: ready({ days }) });
   const { steps, pack } = await app.startRide();
@@ -591,10 +675,7 @@ test('a snapshot shows the week, the lines, the stops, the strip and the words m
   assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30, stops: 5, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
   assert.equal(snapshot.line.stops.length, allStops(japanese).length);
   assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did', reading: 'a' });
-  assert.equal(snapshot.line.strip.length, 10);
-  // The stop after the one just finished is in the middle, with a little of each neighbour.
-  assert.deepEqual(snapshot.line.strip.map((each) => each.text), [...'えおかきくけこさしす']);
-  assert.deepEqual(snapshot.line.strip.map((each) => each.state), ['did', 'did', ...Array(5).fill('next'), 'later', 'later', 'later']);
+  assert.deepEqual(snapshot.line.place, { stop: 'hiragana-ka', done: 0, of: allStops(japanese)[1]!.steps.length });
   assert.equal(snapshot.line.words.length, allStops(japanese)[0]!.items.length);
   assert.deepEqual(snapshot.line.words[0], { id: 'あ', text: 'あ', reading: 'a', meaning: japanese.items['あ']!.meaning, kind: 'character', strength: 1, comesBack: { days: 2, date: '2026-12-25' }, reviewed: false });
 });
@@ -973,7 +1054,7 @@ for (const status of ['done', 'skipped'] as const) {
       time.ms += 1000;
     }
     const snapshot = await app.endRide();
-    assert.deepEqual(snapshot.result!.reached, []);
+    assert.deepEqual([snapshot.result!.reached, snapshot.result!.extra], [[], true]);
     const extra = await saved();
     assert.deepEqual(place(extra), [1, 2]);
     assert.notDeepEqual(extra.lines.japanese!.cards['あ'], before);
@@ -1135,10 +1216,10 @@ test('a ride under way keeps the pack it began with, and its arrival is told in 
   await finishSteps(app, pack, steps);
   await app.endRide();
   const inTurkish = (await app.snapshot()).result!;
-  assert.ok(inTurkish.tickets.length > 0);
-  for (const ticket of inTurkish.tickets) assert.equal(ticket.meaning, Object.values(turkish.items).find((item) => item.text === ticket.text)!.meaning);
+  assert.ok(inTurkish.items.length > 0);
+  for (const item of inTurkish.items) assert.equal(item.meaning, turkish.items[item.id]!.meaning);
   const inEnglish = (await app.setSettings({ ui: 'en' })).result!;
-  for (const ticket of inEnglish.tickets) assert.equal(ticket.meaning, Object.values(japanese.items).find((item) => item.text === ticket.text)!.meaning);
+  for (const item of inEnglish.items) assert.equal(item.meaning, japanese.items[item.id]!.meaning);
 });
 
 test('an arrival after a change of language, and a restart between, show no crash and no mixture', async (t) => {
@@ -1155,5 +1236,5 @@ test('an arrival after a change of language, and a restart between, show no cras
   second.pass(420);
   const snapshot = await second.app.snapshot();
   assert.equal(snapshot.line.manifest.lineName, 'Japonca Hattı');
-  assert.deepEqual(snapshot.result!.reached, [allStops(turkish)[0]!.name]);
+  assert.deepEqual(snapshot.result!.reached, [allStops(turkish)[0]!.id]);
 });

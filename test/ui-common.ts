@@ -113,7 +113,7 @@ export const POOR_CONTRAST = `(() => {
 
 /** Everything that reaches past the side of the window, or makes something scroll sideways. */
 export const SIDEWAYS = `(() => {
-  const wide = [...document.querySelectorAll('html, body, #dash, .side, .page, .cols, .unit, .head')]
+  const wide = [...document.querySelectorAll('html, body, #dash, .side, .page, .cols, .line, .head')]
     .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.className || el.tagName);
   const out = [...document.querySelectorAll('button, h1, h2, p, li, .tk, .hero')]
     .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.textContent.slice(0, 40));

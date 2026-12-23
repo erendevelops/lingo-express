@@ -5,6 +5,7 @@ import type { Texts } from './index.ts';
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const STRENGTHS = ['Hepsi', 'Zayıflıyor', 'Oturuyor', 'Sağlam'];
 const EXTRA = ' Ek yolculuklar yarınkinin yerine geçmez.';
+const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' ve ' : ', ', name] : [name]));
 
 export const tr: Texts = {
   common: {
@@ -62,14 +63,16 @@ export const tr: Texts = {
     tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['Yarın: ', next, `.${extra ? EXTRA : ''}`],
     rideAhead: (ride: number): string => `${ride}. yolculuk.`,
     rideAfter: (ride: number, last: Node): (string | Node)[] => [`${ride}. yolculuk. Son durduğun yer: `, last, '.'],
-    onTime: 'Tam vaktinde.',
-    placeSavedEarly: 'Yerin kaydedildi. Yarın kaldığın yerden devam edeceksin.',
-    arrived: 'Vardın.',
+    doneToday: 'Bugünlük bu kadar.',
     rideOver: 'Yolculuk bitti.',
+    finished: (names: Node[]): (string | Node)[] => [...list(names), names.length > 1 ? ' duraklarını bitirdin' : ' durağını bitirdin'],
+    started: (name: Node): (string | Node)[] => [name, ' durağına başladın'],
+    halfway: (name: Node): (string | Node)[] => [name, ' durağının yarısını geçtin'],
+    nearly: (name: Node): (string | Node)[] => [name, ' durağını bitirmek üzeresin'],
+    did: (parts: (string | Node)[][], _many: boolean): (string | Node)[] => [...parts.flatMap((part, i) => (i ? [', ', ...part] : part)), '.'],
+    practised: (signs: number, words: number): string =>
+      `${[signs && `${signs} harf`, words && `${words} kelime`].filter(Boolean).join(' ve ')} çalıştın.`,
     placeSaved: 'Yerin kaydedildi.',
-    youAreHere: (name: Node): (string | Node)[] => ['Buradasın: ', name],
-    tomorrowStop: (next: Node): (string | Node)[] => ['Yarın: ', next, '.'],
-    nextStopSentence: (next: Node): (string | Node)[] => ['Sıradaki durak: ', next, '.'],
     lastStop: 'Hattın son durağı buydu.',
     openPc: 'Bilgisayarımı Aç',
     depart: 'Yola Çık',
@@ -77,7 +80,6 @@ export const tr: Texts = {
     opensIn: (seconds: number): string => `ya da ${seconds} saniyede kendi açılır`,
     notOpened: 'Bilgisayarın buradan açılmadı. Birkaç saniye içinde kendi açılır. Açılmazsa Ctrl+Alt+Del’e bas.',
     view: (lineName: string): string => `Trenden manzara, ${lineName}`,
-    stops: 'Duraklar',
     thisWeek: 'Bu Hafta',
     pass: (lineName: string): string => `Haftalık bilet, ${lineName}`,
     weekLabels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
@@ -89,9 +91,20 @@ export const tr: Texts = {
     keepRide: 'Atlama, Yola Çıkacağım',
     comingBack: 'Sırada Tekrar Gelecekler',
     nothingYet: 'Henüz bir şey yok. Yolculukta karşılaştıkların burada tekrar gelir.',
-    tickets: 'Bugünün Biletleri',
-    againTomorrow: 'yarın tekrar',
+    whatYouDid: (extra: boolean): string => (extra ? 'Bu Yolculukta Ne Yaptın?' : 'Bugün Ne Yaptın?'),
+    rightFirst: (n: number): string => `İlk seferde bildiklerin: ${n}`,
+    comeBack: (n: number): string => `Yarın tekrar gelecekler: ${n}`,
     emergency: 'Acil bir durum mu var? Ctrl+Alt+Del yolculuk sırasında bile çalışır.',
+  },
+
+  line: {
+    count: (done: number, stops: number): string => `${stops} duraktan ${done} tanesi bitti`,
+    doneToday: 'bugün bitti',
+    here: 'buradasın',
+    done: 'bitti',
+    hereState: (percent: number): string => `buradasın, %${percent} tamamlandı`,
+    toCome: 'sırada',
+    stops: 'Duraklar',
   },
 
   map: {

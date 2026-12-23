@@ -7,7 +7,7 @@ import type { Scene } from '../scene.ts';
 import { showRide, type RideSidebar } from '../shell.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
-import { arrivalStation, nextStop } from './today.ts';
+import { arrivalStation } from './today.ts';
 
 export const CRUISE = 620;
 const FIRST_LIGHT = 0.2;
@@ -29,8 +29,7 @@ function leavePage() {
 /** Shows the ride's screen, for the lessons to fill. `from` is the small window on Today, which grows into the large one. */
 export function enterRide(s: Snapshot, start: Start, o: { scene: Scene; endRide(): void; from?: DOMRect }): { at(groups: string[], place: number): void } {
   const { scene, from } = o;
-  // A ride of practice arrives where the line was last left.
-  const destination = s.practice ? arrivalStation(s).text : (nextStop(s.line)?.name ?? s.line.stops.at(-1)!.name);
+  const destination = arrivalStation(s).text;
   const total = s.settings.minutes * 60;
   const sidebar = showRide(destination, s.locked);
   ride = { sidebar, groups: [], total };
@@ -80,7 +79,7 @@ export async function arrive(s: Snapshot, scene: Scene): Promise<DOMRect> {
   const win = part('#win');
   ride?.sidebar.at(ride.groups, ride.groups.length);
   ride?.sidebar.time(0, false);
-  ride?.sidebar.arriving();
+  ride?.sidebar.arriving(station.text);
   win.replaceChildren();
   part('#sill').replaceChildren();
   const name = courseText('span', station.text, s.line.manifest.lang);

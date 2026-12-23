@@ -13,7 +13,7 @@ import { isMuted, setMuted, snd } from './sound.ts';
 import { clockLocale, t } from './text/index.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
-export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
+export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(station: string): void }
 /** What the pages can ask of the app. */
 export interface ShellContext {
   scene: Scene;
@@ -350,6 +350,10 @@ export function showRide(destination: string, locked: boolean): RideSidebar {
       const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString(clockLocale(), { hour: 'numeric', minute: '2-digit' });
       eta.textContent = held ? t().shell.waiting : t().shell[locked ? 'pcOpens' : 'arrives'](arrival);
     },
-    arriving: () => void (eta.textContent = t().shell.arriving),
+    // The ride may have gone on past the stop it set out for.
+    arriving(station) {
+      eta.textContent = t().shell.arriving;
+      destinationStop.textContent = station;
+    },
   };
 }

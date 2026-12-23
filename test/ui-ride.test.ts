@@ -26,7 +26,7 @@ describe('a whole ride', () => {
     assert.deepEqual([line.stop, line.step], [1, 0]);
     assert.ok(Object.values(line.cards).every((card) => card.lastCorrect));
     await app.wait(`/or it opens in \\d+/.test(document.querySelector('.go')?.textContent)`);
-    assert.equal(await text(app, 'h1'), 'You’re here: あ');
+    assert.equal(await text(app, '.head p'), 'You finished あ.');
     assert.equal(await focused(app), 'Open My PC');
     await assertSound(app);
   });

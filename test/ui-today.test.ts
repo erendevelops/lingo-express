@@ -148,9 +148,9 @@ describe('Today', () => {
     assert.equal(await app.js(`document.querySelectorAll('.week .did').length`), 2);
     assert.match(await text(app, '.pass'), /Commuter pass, Japanese Line/);
     assert.match(await text(app, '.skips'), /2 skips left/);
-    assert.equal(await app.js(`document.querySelectorAll('.unit li').length`), 10);
-    assert.equal(await text(app, '.unit li.next b'), 'か');
-    assert.equal(await app.js(`document.querySelector('.unit li.next b').lang`), 'ja');
+    assert.equal(await app.js(`document.querySelectorAll('.line li').length`), 18);
+    assert.equal(await text(app, '.line li.here b'), 'か');
+    assert.equal(await app.js(`document.querySelector('.line li.here b').lang`), 'ja');
     assert.match(await text(app, '.page'), /Emergency\? Ctrl\+Alt\+Del always works, even mid-ride\./);
     assert.doesNotMatch(await text(app, '.page'), /fluent speaker/);
 
@@ -286,8 +286,8 @@ describe('Today', () => {
     await app.click('.menu button:nth-child(2)');
     await app.wait(phase('free'));
     await app.wait(`/Next stop: /.test(document.querySelector('h1').textContent)`);
-    assert.equal(await app.js(`document.querySelectorAll('.got').length`), 0);
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.unit b')].map((each) => each.textContent)`), ['Vowels', 'ñ · ll', 'Hola', 'Names', 'el · la']);
+    assert.equal(await app.js(`document.querySelectorAll('.sum').length`), 0);
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.line b')].map((each) => each.textContent)`), ['Vowels', 'ñ · ll', 'Hola', 'Names', 'el · la']);
     assert.deepEqual(app.errors, []);
   });
 
@@ -379,13 +379,14 @@ describe('a ride', () => {
     assert.equal(await text(app, '[role=timer] span'), 'Arriving');
     assert.equal(await app.js(`document.querySelector('.linebtn').getAttribute('aria-disabled')`), 'true');
     await app.wait(phase('arrived'), 15_000);
-    await heading(app, 'You’re here: あ');
+    await heading(app, 'Done for today.');
+    assert.equal(await text(app, '.head p'), 'You finished あ.');
     // The PC has yet to open, so the line stays.
     assert.equal(await app.js(`document.querySelector('.linebtn').getAttribute('aria-disabled')`), 'true');
     await app.wait(`/or it opens in \\d+/.test(document.querySelector('.go')?.textContent)`);
     assert.equal(await focused(app), 'Open My PC');
-    assert.equal(await app.js(`document.querySelectorAll('.got .tk.punched').length`), 2);
-    assert.match(await text(app, '.page'), /Today’s Tickets/);
+    assert.equal(await app.js(`document.querySelectorAll('.wds li').length`), 2);
+    assert.match(await text(app, '.page'), /What You Did Today.*2 right first time/);
     assert.ok(!(await labels(app)).includes('Ride Again'));
     await sleep(1500);
     await assertSound(app);
@@ -406,7 +407,7 @@ describe('a ride', () => {
       await app.key('Shift');
       await sleep(500);
     }
-    await heading(app, 'Right on time.');
+    await heading(app, 'Done for today.');
     await sleep(500);
     await choose(app, /^Open My PC$/);
     await app.wait(phase('free'));
@@ -421,8 +422,8 @@ describe('a ride', () => {
     await app.wait(phase('riding'));
     await app.wait(`[...document.querySelectorAll('.leave')].some((each) => each.textContent === 'End Ride')`);
     await sleep(800);
-    // Practice only: the line ends at the stop last passed, not at tomorrow's.
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.step')].map((each) => each.textContent)`), ['Review', 'あ']);
+    // Practice only: the ride goes to where the train already stands.
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.step')].map((each) => each.textContent)`), ['Review', 'か']);
     assert.deepEqual(app.errors, []);
     await choose(app, /^End Ride$/);
     await app.wait(phase('arrived'), 10_000);

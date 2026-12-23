@@ -24,7 +24,6 @@ const MORE_SECONDS = 90;
 const SAME_BOOT_MS = 60_000;
 /** The time left is written down whenever this much more of it has gone. */
 const SAVE_EVERY_SECONDS = 5;
-const TICKETS = 8;
 
 interface Ride {
   locked: boolean;
@@ -46,14 +45,16 @@ interface Ride {
   verdicts: Map<string, Verdict>;
   /** The ids of the stops finished. */
   reached: string[];
-  /** Whether each item answered was right the last time. */
-  tickets: Map<string, boolean>;
+  /** The ids of the stops that had a step of theirs done. */
+  stepped: Set<string>;
+  /** The items answered, and whether each was ever missed. */
+  practised: Map<string, boolean>;
   noMore: boolean;
   over: boolean;
 }
 
 /** An ended ride by ids, so that it can be told in whatever language is then chosen. */
-interface Ended { lineId: string; early: boolean; reached: string[]; tickets: [id: string, correct: boolean][]; opensPc: boolean }
+interface Ended extends Omit<RideResult, 'items'> { lineId: string; items: [id: string, missed: boolean][] }
 
 /** Calls into the host, which may be losing its window. Says whether the call worked. */
 function attempt(call: () => void): boolean {
@@ -319,7 +320,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       locked, lineId, pack: this.#pack(lineId), clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now),
       // Extra rides do not use up tomorrow's lesson.
       extra: !locked && (today === 'done' || today === 'skipped'), usedAt: now.getTime(), leftOvernight: false,
-      steps: [], next: 0, verdicts: new Map(), reached: [], tickets: new Map(), noMore: false, over: false,
+      steps: [], next: 0, verdicts: new Map(), reached: [], stepped: new Set(), practised: new Map(), noMore: false, over: false,
     };
     ride.steps = firstSteps(this.#rideContext(ride));
     this.#result = undefined;
@@ -354,7 +355,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       ride.secondsLeft = secondsLeft;
       this.#send('tick', { secondsLeft, held });
       if (ended) {
-        this.#finish(ride, true);
+        this.#finish(ride, true, true);
         void this.#save();
         this.#send('time-up', { secondsLeft, held });
       } else if (ride.locked && ride.savedSeconds - secondsLeft >= SAVE_EVERY_SECONDS) {
@@ -372,19 +373,21 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     }
   }
 
-  #finish(ride: Ride, timeUp: boolean) {
+  /** `complete` when the time ran out or nothing was left to do. */
+  #finish(ride: Ride, timeUp: boolean, complete: boolean) {
     ride.over = true;
     const progress = this.#progress(ride.lineId);
     this.#setProgress(ride.lineId, { ...progress, rides: progress.rides + 1 });
+    const current = allStops(ride.pack)[progress.stop];
     const ended: Ended = {
       lineId: ride.lineId,
       early: timeUp && ride.steps.slice(ride.next).some((step) => !step.review),
-      reached: ride.reached,
-      // The missed ones are the ones to see again, so they are never the ones left out.
-      tickets: [...ride.tickets]
-        .sort(([, a], [, b]) => Number(a) - Number(b))
-        .slice(0, TICKETS),
       opensPc: ride.locked,
+      extra: ride.extra,
+      complete,
+      reached: ride.reached,
+      moved: current !== undefined && ride.stepped.has(current.id),
+      items: [...ride.practised],
     };
     // Told once now: a result that cannot be told fails the ride here, where that opens the PC.
     this.#told(ended);
@@ -393,6 +396,11 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       this.#state = settleDay(this.#state, this.#lockedAt!, { status: 'done' });
       this.#lockedAt = undefined;
       this.#opening = { since: this.#now().getTime() };
+    } else if (complete) {
+      // A whole ride on the setup day, or on a day that was left early, is that day's ride.
+      const now = this.#now();
+      const status = this.#state.days[dayKey(now)]?.status;
+      if (status === 'welcome' || status === 'left-early') this.#state = settleDay(this.#state, now, { status: 'done' });
     }
   }
 
@@ -411,7 +419,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (correct !== undefined) {
       const card = Object.hasOwn(progress.cards, step.item) ? progress.cards[step.item] : undefined;
       progress = { ...progress, cards: { ...progress.cards, [step.item]: grade(card, correct, this.#now()) } };
-      ride.tickets.set(step.item, correct);
+      ride.practised.set(step.item, ride.practised.get(step.item) === true || !correct);
     }
     if (!step.review) {
       // The key of a stop's step is `stop:<id of the stop>:<place of the step>`.
@@ -420,6 +428,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const at = stops.findIndex((stop) => stop.id === step.key.slice('stop:'.length, colon));
       const place = Number(step.key.slice(colon + 1)) + 1;
       const done = place === stops[at]!.steps.length;
+      ride.stepped.add(stops[at]!.id);
       if (done) ride.reached.push(stops[at]!.id);
       progress = { ...progress, stop: done ? at + 1 : at, step: done ? 0 : place };
     }
@@ -469,20 +478,20 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const ranOut = ride !== undefined && ride.next === ride.steps.length && (ride.noMore || ride.secondsLeft < MORE_SECONDS);
     if (this.#lockedAt && !ranOut) throw new Error('The ride is not over yet');
     if (ride) {
-      this.#guard(() => this.#finish(ride, false));
+      this.#guard(() => this.#finish(ride, false, ranOut));
       await this.#save();
     }
     return this.snapshot();
   }
 
-  #told({ lineId, early, reached, tickets, opensPc }: Ended): RideResult {
+  #told({ lineId, items, ...ended }: Ended): RideResult {
     const pack = this.#pack(lineId);
-    const stops = allStops(pack);
     return {
-      early,
-      reached: reached.map((id) => stops.find((stop) => stop.id === id)!.name),
-      tickets: tickets.map(([id, correct]) => ({ text: pack.items[id]!.text, meaning: pack.items[id]!.meaning, correct })),
-      opensPc,
+      ...ended,
+      items: items.map(([id, missed]) => {
+        const { kind, text, reading, meaning } = pack.items[id]!;
+        return { id, kind, text, reading, meaning, missed };
+      }),
     };
   }
 

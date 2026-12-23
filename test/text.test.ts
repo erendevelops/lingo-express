@@ -19,8 +19,15 @@ test('both tables have the same entries, each taking the same values', () => {
 
 test('no entry of either table is empty', () => {
   const empty = (value: unknown, at = ''): string[] => {
-    // Every sentence takes numbers or words, and a number does for either.
-    if (typeof value === 'function') return empty((value as (...given: unknown[]) => unknown)(...Array(value.length).fill(5)), at);
+    // Every sentence takes numbers, words or lists of them. A number does for the first two, a list of one for the rest.
+    if (typeof value === 'function') {
+      const sentence = (given: unknown) => (value as (...given: unknown[]) => unknown)(...Array(value.length).fill(given));
+      try {
+        return empty(sentence(5), at);
+      } catch {
+        return empty(sentence([5]), at);
+      }
+    }
     if (typeof value === 'string') return value.trim() ? [] : [at];
     return Object.entries(value as object).flatMap(([key, each]) => empty(each, `${at}.${key}`));
   };
