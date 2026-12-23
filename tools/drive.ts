@@ -32,7 +32,8 @@ export function startApp(o: StartOptions): ChildProcess {
 
 export interface Driver {
   js<T>(code: string): Promise<T>;
-  click(sel: string): Promise<void>;
+  /** Once it stands still. More than one press comes as fast as a double click does. */
+  click(sel: string, times?: number): Promise<void>;
   key(k: string): Promise<void>;
   type(s: string): Promise<void>;
   drag(points: [number, number][]): Promise<void>;
@@ -167,7 +168,7 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
       wait,
       errors,
       exited,
-      async click(sel) {
+      async click(sel, times = 1) {
         // What is still springing into place could slip from under the pointer between press and release.
         const at = await js<[number, number]>(`(async () => {
           const el = document.querySelector(${JSON.stringify(sel)});
@@ -184,8 +185,10 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
           }
           return place;
         })()`);
-        await mouse('mousePressed', at);
-        await mouse('mouseReleased', at, false);
+        for (let press = 0; press < times; press++) {
+          await mouse('mousePressed', at);
+          await mouse('mouseReleased', at, false);
+        }
       },
       async key(k) {
         const text = k === 'Enter' ? '\r' : k.length === 1 ? k : undefined;

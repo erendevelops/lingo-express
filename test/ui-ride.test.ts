@@ -190,8 +190,7 @@ describe('interruptions', () => {
     await ready(app);
     const s = await screen(app);
     const wrong = await app.js<string>(`[...document.querySelectorAll('.choice')].find((b) => b.querySelector('strong').textContent !== 'a').dataset.key`);
-    await app.click(`.choice[data-key="${wrong}"]`);
-    await app.click(`.choice[data-key="${wrong}"]`);
+    await app.click(`.choice[data-key="${wrong}"]`, 2);
     for (const key of ['1', '2', '3', '4', 'Enter', '1']) await app.key(key);
     await ready(app, 'wrong');
     for (const key of ['1', '2', '3', '4']) await app.key(key);
