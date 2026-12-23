@@ -94,7 +94,7 @@
   {"id":"くるま","kind":"word","text":"くるま","reading":"kuruma","meaning":"car","source":"Written for ForceLanguage","reviewed":false},
   {"id":"あめ","kind":"word","text":"あめ","reading":"ame","meaning":"rain","source":"Written for ForceLanguage","reviewed":false},
   {"id":"わ","kind":"character","text":"わ","reading":"wa","meaning":"the sound wa","source":"Kana chart, standard Hepburn","reviewed":false,"confuse":{"re":"“Re” is れ, which ends by flicking outwards, while わ curves round and back in."}},
-  {"id":"を","kind":"character","text":"を","reading":"o","accept":["wo"],"meaning":"the sound o, which marks the object of a verb","note":"Sounds like お, and is used only to mark the object of a verb.","source":"Kana chart, standard Hepburn","reviewed":false},
+  {"id":"を","kind":"character","text":"を","reading":"o","accept":["wo"],"meaning":"the sound o, which marks the object of a verb","note":"Sounds like お, and is used to mark the object of a verb.","source":"Kana chart, standard Hepburn","reviewed":false},
   {"id":"ん","kind":"character","text":"ん","reading":"n","accept":["nn"],"meaning":"the sound n","source":"Kana chart, standard Hepburn","reviewed":false},
   {"id":"わたし","kind":"word","text":"わたし","reading":"watashi","accept":["watasi"],"meaning":"I, me","source":"Written for ForceLanguage","reviewed":false},
   {"id":"かわ","kind":"word","text":"かわ","reading":"kawa","meaning":"river","source":"Written for ForceLanguage","reviewed":false},

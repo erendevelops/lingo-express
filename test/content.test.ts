@@ -61,6 +61,14 @@ for (const name of ['japanese', 'spanish']) {
     assert.deepEqual(checkPack({ manifest, units, items: await json(dir, 'items.json'), strokes }), []);
   });
 
+  test(`${name}: the steps of each stop are grouped by exercise`, async () => {
+    const order = ['trace', 'recognise', 'meaning', 'build', 'read', 'order'];
+    for (const stop of allStops(await load(name))) {
+      const found = stop.steps.map((step) => order.indexOf(step.type));
+      assert.deepEqual(found, [...found].sort((a, b) => a - b), stop.id);
+    }
+  });
+
   test(`${name}: nothing is marked reviewed, and every item is stepped on`, async () => {
     const pack = await load(name);
     assert.ok(items(pack).every((item) => item.reviewed === false && item.id === item.text));
@@ -166,14 +174,18 @@ test('japanese: every common spelling of a word is accepted, and nothing else', 
   assert.ok(!pack.items['じゅう']!.accept!.includes('ju'));
 });
 
-test('japanese: each word gets a meaning step, then build or read in turn', async () => {
+test('japanese: each word gets a meaning step, and build or read in turn', async () => {
   const pack = await load('japanese');
   for (const stop of allStops(pack)) {
     const words = stop.items.filter((id) => pack.items[id]!.kind === 'word');
     const asked = stop.steps.filter((step) => words.includes(step.item));
     assert.deepEqual(
       asked.map((step) => [step.item, step.type, step.ask]),
-      words.flatMap((word, index) => [[word, 'meaning', undefined], index % 2 ? [word, 'read', 'reading'] : [word, 'build', undefined]]),
+      [
+        ...words.map((word) => [word, 'meaning', undefined]),
+        ...words.filter((_, index) => index % 2 === 0).map((word) => [word, 'build', undefined]),
+        ...words.filter((_, index) => index % 2 === 1).map((word) => [word, 'read', 'reading']),
+      ],
       stop.id,
     );
   }
@@ -392,7 +404,7 @@ test('japanese: characters that sound like another say so', async () => {
   const pack = await load('japanese');
   assert.equal(pack.items['ぢ']!.note, 'Sounds the same as じ, and is rare.');
   assert.equal(pack.items['づ']!.note, 'Sounds the same as ず, and is rare.');
-  assert.equal(pack.items['を']!.note, 'Sounds like お, and is used only to mark the object of a verb.');
+  assert.equal(pack.items['を']!.note, 'Sounds like お, and is used to mark the object of a verb.');
 });
 
 test('spanish: every item has the planned reading guide and meaning', async () => {
