@@ -1,0 +1,87 @@
+// What main does when something happens. Electron is only named for its types, so that all of this
+// can be tried with stand-ins.
+import { resolve } from 'node:path';
+import type { BrowserWindow, PowerMonitor, WebContents } from 'electron';
+import { each, SILENT, type Lock } from './lock.ts';
+import type { AppService } from './service.ts';
+import { longestIdle, overnightReturn } from './triggers.ts';
+
+const IDLE_POLL_MS = 30_000;
+
+/**
+ * Where the state is kept. Development has a folder of its own, so that it can neither change real
+ * progress nor keep the real app from starting.
+ */
+export function dataDir(env: NodeJS.ProcessEnv, userData: string, dev: boolean): string {
+  return resolve(env.FORCELANGUAGE_DATA || (dev ? `${userData}-dev` : userData));
+}
+
+export interface LetGo { log(line: string): void; setAside(): void; released(): void; restartPage(): void }
+
+/** The lock let go by itself and the window is free. Whatever fails here, the service hears of it. */
+export function letGo(reason: string, o: LetGo): void {
+  each(
+    () => o.log(`lock released: ${reason}`),
+    o.setAside,
+    o.released,
+    // A frozen page would stay frozen.
+    () => void (reason === SILENT && o.restartPage()),
+  );
+}
+
+export function watchPage(contents: WebContents, lock: Pick<Lock, 'fail'>): void {
+  contents.on('render-process-gone', (_event, details) => lock.fail(`the screen crashed (${details.reason})`));
+  contents.on('preload-error', (_event, _path, error) => {
+    console.error(error);
+    lock.fail('the preload script failed');
+  });
+  contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
+    // -3 is a load that was replaced by another one.
+    if (isMainFrame && code !== -3) lock.fail(`the page failed to load (${description})`);
+  });
+}
+
+/** Windows is shutting down or signing out, so the ride waits for next time. */
+export function watchSession(window: BrowserWindow, service: Pick<AppService, 'systemEnding'>): void {
+  window.on('session-end', () => void service.systemEnding());
+}
+
+/** Every time the PC may have come back to its user, the service decides whether to lock. */
+export function watchPower(powerMonitor: PowerMonitor, lock: Pick<Lock, 'pause' | 'resume' | 'awake'>, service: Pick<AppService, 'wake'>): void {
+  powerMonitor.on('lock-screen', () => lock.pause('screen'));
+  powerMonitor.on('suspend', () => lock.pause('sleep'));
+  powerMonitor.on('unlock-screen', () => {
+    lock.awake();
+    service.wake();
+  });
+  powerMonitor.on('resume', () => {
+    lock.resume('sleep');
+    service.wake();
+  });
+  let away = 0;
+  setInterval(() => {
+    const idle = powerMonitor.getSystemIdleTime();
+    // In case Windows reported a lock or a sleep and not its end.
+    if (powerMonitor.getSystemIdleState(60) === 'active') lock.awake();
+    // Whether a ride is due is the service's to say.
+    if (overnightReturn(away, idle, true)) service.wake();
+    away = longestIdle(away, idle);
+  }, IDLE_POLL_MS);
+}
+
+export interface StartFailure { background: boolean; cleanup(): void; showFailure(error: Error): void; quit(): void }
+
+/**
+ * Runs the rest of the start. When it throws, the app must not stay behind unseen with its
+ * single-instance lock: it says why in a window, or, started in the background, it ends.
+ */
+export async function startSafely(start: () => Promise<void>, o: StartFailure): Promise<void> {
+  try {
+    await start();
+  } catch (error) {
+    each(o.cleanup);
+    console.error('ForceLanguage could not start:', error);
+    if (o.background) o.quit();
+    else o.showFailure(error as Error);
+  }
+}

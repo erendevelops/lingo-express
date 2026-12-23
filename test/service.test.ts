@@ -1,4 +1,5 @@
 import { test, type TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -172,6 +173,18 @@ test('waking on a day with a ride due locks the PC, once', async (t) => {
   assert.deepEqual([snapshot.phase, snapshot.locked], ['due', true]);
   await app.systemEnding();
   assert.deepEqual((await saved()).days[TODAY], { status: 'partial', secondsLeft: 420, bootTime: BOOT, endedBySystem: true });
+});
+
+test('the record that Windows is ending is on disk before the call returns', async (t) => {
+  const { app, dir, pass, saved } = await locked(t);
+  await app.startRide();
+  pass(100);
+  await saved();
+  const ending = app.systemEnding();
+  // Nothing is awaited between the call and this read: Windows may end the process right here.
+  const { days } = JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')) as AppState;
+  assert.deepEqual([days[TODAY]!.endedBySystem, days[TODAY]!.secondsLeft], [true, 320]);
+  await ending;
 });
 
 test('a lock left overnight moves to the new day', async (t) => {

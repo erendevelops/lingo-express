@@ -14,6 +14,11 @@ const root = join(import.meta.dirname, '..');
 /** Where the Electron package says its program is. */
 const electron = createRequire(import.meta.url)('electron') as string;
 
+/** A wait that fails the test instead of hanging it. */
+export function within<T>(work: Promise<T>, what: string, ms = 10_000): Promise<T> {
+  return Promise.race([work, sleep(ms, undefined, { ref: false }).then(() => { throw new Error(`Still waiting after ${ms} ms: ${what}`); })]);
+}
+
 export interface StartOptions { data: string; args?: string[]; env?: Record<string, string> }
 
 /** Starts the built app. The three settings that keep it harmless cannot be overridden. */
@@ -81,7 +86,7 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
     process.removeListener('exit', orphan);
     if (child.exitCode === null && child.signalCode === null) {
       child.kill();
-      await exited;
+      await within(exited, 'the app to end');
     }
   };
 

@@ -230,6 +230,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (this.#opening) this.#open();
   }
 
+  /** The record is on disk before this returns: Windows may end the process as soon as it does. */
   async systemEnding(): Promise<void> {
     this.#ending = true;
     const at = this.#lockedAt ?? this.#now();
@@ -237,7 +238,12 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (record?.status !== 'partial') return;
     const secondsLeft = this.#running()?.locked ? this.#ride!.secondsLeft : record.secondsLeft;
     this.#state = settleDay(this.#state, at, { ...record, secondsLeft, endedBySystem: true });
-    await this.#save();
+    try {
+      this.#store.saveNow(this.#state);
+    } catch (error) {
+      console.error('Could not save:', error);
+      await this.#save();
+    }
   }
 
   // The ride

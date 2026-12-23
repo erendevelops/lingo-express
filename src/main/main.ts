@@ -3,18 +3,18 @@ import { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, type BrowserWi
 import { appendFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { uptime } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
 import { readPack } from '../engine/pack.ts';
 import type { Pack } from '../shared/types.ts';
+import { dataDir, letGo, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
-import { Lock, modeFrom, PAPER, reveal, setAside, setStartup, SILENT, startWatchdog, takeover } from './lock.ts';
+import { Lock, modeFrom, PAPER, processRunning, reveal, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
 import { Store } from './store.ts';
-import { longestIdle, overnightReturn, serviceClock } from './triggers.ts';
+import { serviceClock } from './triggers.ts';
 
-const IDLE_POLL_MS = 30_000;
 const WATCHDOG_MS = 10_000;
 const LOCK_TEST_MS = 20_000;
 const LOCK_TEST_HARD_MS = 23_000;
@@ -26,7 +26,7 @@ const background = process.argv.includes('--background');
 const page = join(import.meta.dirname, '..', 'renderer', 'index.html');
 
 // The data folder comes first: the single-instance lock belongs to it.
-const data = resolve(process.env.FORCELANGUAGE_DATA || app.getPath('userData'));
+const data = dataDir(process.env, app.getPath('userData'), mode.dev);
 mkdirSync(data, { recursive: true });
 app.setPath('userData', data);
 writeLog(join(data, 'main.log'));
@@ -58,6 +58,7 @@ let service: AppService | undefined;
 /** The window that says why the app could not start. */
 let failure: BrowserWindow | undefined;
 let pageLoaded = false;
+let ticking: ReturnType<typeof setInterval> | undefined;
 let quitting = false;
 
 // An error in main while locked must not leave the lock standing.
@@ -74,7 +75,7 @@ for (const event of ['uncaughtException', 'unhandledRejection'] as const) {
 if (lockTest) {
   setTimeout(() => {
     try {
-      lock?.release();
+      lock?.fail('the lock test is over');
     } finally {
       console.log('lock test over');
       app.exit(0);
@@ -151,36 +152,25 @@ function mainWindow(): BrowserWindow {
     if (!fromOwnPage(event.url, page)) event.preventDefault();
   });
   contents.on('will-attach-webview', (event) => event.preventDefault());
-  contents.on('render-process-gone', (_event, details) => lock?.fail(`the screen crashed (${details.reason})`));
-  contents.on('preload-error', (_event, _path, error) => {
-    console.error(error);
-    lock?.fail('the preload script failed');
-  });
-  contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
-    // -3 is a load that was replaced by another one.
-    if (isMainFrame && code !== -3) lock?.fail(`the page failed to load (${description})`);
-  });
   window.on('close', (event) => {
     if (quitting) return;
     event.preventDefault();
     if (!lock?.locked) window.hide();
   });
-  // Windows is shutting down or signing out, so the ride waits for next time.
-  window.on('session-end', () => void service?.systemEnding());
   return window;
 }
 
 /** The lock let go by itself. The window is already free. */
-function letGo(reason: string) {
-  console.log(`lock released: ${reason}`);
-  if (!win) return;
-  setAside(mode, win);
-  service?.released();
-  if (reason === SILENT) {
-    // A frozen page would stay frozen.
-    win.webContents.forcefullyCrashRenderer();
-    win.webContents.reload();
-  }
+function lockLetGo(reason: string) {
+  letGo(reason, {
+    log: (line) => console.log(line),
+    setAside: () => win && setAside(mode, win),
+    released: () => service?.released(),
+    restartPage: () => {
+      win?.webContents.forcefullyCrashRenderer();
+      win?.webContents.reload();
+    },
+  });
 }
 
 const host: Host = {
@@ -189,8 +179,7 @@ const host: Host = {
     console.log('locking');
     revive(win);
     reveal(mode, win);
-    const asked = lock;
-    void asked.engage().then(() => void (asked.locked && console.log('locked')));
+    void lock.engage();
   },
   openPc() {
     console.log('PC opened');
@@ -234,7 +223,25 @@ async function start() {
     return showFailure(error as Error);
   }
 
+  await startSafely(() => openWindow(service!, clock), {
+    background,
+    cleanup() {
+      lock?.release();
+      // Locked or not before, the window is now gone and the service must know it.
+      service!.released();
+      win?.destroy();
+      win = lock = undefined;
+      clearInterval(ticking);
+    },
+    showFailure,
+    quit: () => app.quit(),
+  });
+}
+
+async function openWindow(service: AppService, clock: ReturnType<typeof serviceClock>) {
   win = mainWindow();
+  watchPage(win.webContents, { fail: (reason) => lock?.fail(reason) });
+  watchSession(win, service);
   lock = new Lock({
     start: () =>
       startWatchdog({
@@ -244,8 +251,9 @@ async function start() {
         timeoutMs: WATCHDOG_MS,
         ...(lockTest && { hardMs: LOCK_TEST_HARD_MS }),
       }),
-    takeover: takeover(mode, { win, screen, Cover: BrowserWindow }),
-    letGo,
+    takeover: takeover(mode, { win, screen, Cover: BrowserWindow, taskManagerOpen: () => processRunning('Taskmgr.exe') }),
+    engaged: () => console.log('locked'),
+    letGo: lockLetGo,
   });
   answerCalls(win, service);
 
@@ -257,36 +265,13 @@ async function start() {
     console.error(error);
   }
 
-  setInterval(() => {
+  ticking = setInterval(() => {
     clock.advance();
-    service!.tick();
+    service.tick();
   }, clock.intervalMs);
-  watchPower(lock, service);
+  watchPower(powerMonitor, lock, service);
   service.wake();
   if (!lock.locked && !background) reveal(mode, win);
-}
-
-/** Every time the PC may have come back to its user, the service decides whether to lock. */
-function watchPower(lock: Lock, service: AppService) {
-  powerMonitor.on('lock-screen', () => lock.pause('screen'));
-  powerMonitor.on('suspend', () => lock.pause('sleep'));
-  powerMonitor.on('unlock-screen', () => {
-    lock.awake();
-    service.wake();
-  });
-  powerMonitor.on('resume', () => {
-    lock.resume('sleep');
-    service.wake();
-  });
-  let away = 0;
-  setInterval(() => {
-    const idle = powerMonitor.getSystemIdleTime();
-    // In case Windows reported a lock or a sleep and not its end.
-    if (powerMonitor.getSystemIdleState(60) === 'active') lock.awake();
-    // Whether a ride is due is the service's to say.
-    if (overnightReturn(away, idle, true)) service.wake();
-    away = longestIdle(away, idle);
-  }, IDLE_POLL_MS);
 }
 
 /** Only the app's own page, in the main window, is answered. */

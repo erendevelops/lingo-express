@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { newState } from '../src/engine/schedule.ts';
 import type { AppState } from '../src/shared/types.ts';
-import { launch, startApp } from '../tools/drive.ts';
+import { launch, startApp, within } from '../tools/drive.ts';
 
 const root = join(import.meta.dirname, '..');
 
@@ -53,7 +53,7 @@ function run(t: TestContext, o: Parameters<typeof startApp>[0]) {
   const child = startApp(o);
   const exited = once(child, 'exit');
   cleanup(t).closers.push(async () => {
-    if (child.kill()) await exited;
+    if (child.kill()) await within(exited, 'the app to end');
   });
   return { child, exited };
 }
@@ -136,7 +136,7 @@ test('started in the background with nothing due it stays hidden, and a second l
   await sleep(1000);
   assert.doesNotMatch(await log(data), /window shown/);
 
-  const [code] = await run(t, { data }).exited;
+  const [code] = await within(run(t, { data }).exited, 'the second launch to end');
   assert.equal(code, 0, 'the second launch gives way to the first');
   assertOutOfSight(await logged(data, /window shown/));
 });
@@ -185,10 +185,11 @@ test('the lock test releases and quits after 20 seconds, whatever else happens',
   const data = await folder(t, true);
   const started = Date.now();
   const { exited } = run(t, { data, env: { FORCELANGUAGE_LOCK_TEST: '1' } });
-  await Promise.race([exited, sleep(30_000, undefined, { ref: false }).then(() => assert.fail('still running'))]);
+  await within(exited, 'the lock test to end', 30_000);
   assert.ok(Date.now() - started >= 19_000);
   const text = await log(data);
   assert.match(text, / locked\n/);
+  assert.match(text, /lock released: the lock test is over/);
   assert.match(text, /lock test over/);
 });
 
@@ -204,5 +205,5 @@ test('when the app cannot start it says why in a plain window that never locks',
   assert.doesNotMatch(text, /locking/);
   assertOutOfSight(text);
   await app.click('button').catch(() => {});
-  await app.exited;
+  await within(app.exited, 'the app to end');
 });

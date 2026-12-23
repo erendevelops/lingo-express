@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -47,6 +48,42 @@ test('each save keeps the previous state as a backup and leaves no temporary fil
   await store.save(sample());
   assert.deepEqual(JSON.parse(await read('state.bak.json')), fresh());
   assert.deepEqual((await readdir(dir)).sort(), ['state.bak.json', 'state.json']);
+});
+
+test('a save without waiting is on disk at once, with the backup kept and no temporary file', async (t) => {
+  const { store, dir, read } = await folder(t);
+  await store.save(fresh());
+  store.saveNow(sample());
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), sample());
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.bak.json'), 'utf8')), fresh());
+  await store.save(sample());
+  assert.deepEqual((await readdir(dir)).sort(), ['state.bak.json', 'state.json']);
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
+});
+
+test('a save without waiting is not overtaken by an older one under way', async (t) => {
+  const { store, read } = await folder(t);
+  await store.save(fresh());
+  const older = store.save(fresh());
+  // Let the older save get as far as the disk.
+  await setTimeout(1);
+  store.saveNow(sample());
+  await older;
+  await store.save(sample());
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
+
+  const another = store.save(fresh());
+  store.saveNow(sample());
+  await another;
+  // saveNow queued its own state again, behind the older one.
+  await setTimeout(500);
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
+});
+
+test('a save without waiting works before the folder exists', async (t) => {
+  const { store, read } = await folder(t);
+  store.saveNow(sample());
+  assert.deepEqual(JSON.parse(await read('state.json')), sample());
 });
 
 test('two saves at once leave valid JSON, with the last one on top', async (t) => {

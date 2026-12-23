@@ -1,7 +1,8 @@
 // The lock. Everything that can take the computer away from its user is in this file, behind `modeFrom`,
 // and the order here is fixed: the watchdog first, then the window; on the way out the window first.
 // Electron is only named for its types, so that all of this can be tried without it.
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import type { BrowserWindow, Screen } from 'electron';
 import { beatCounter } from './triggers.ts';
@@ -13,7 +14,13 @@ const TICK_MS = 500;
 export const SILENT = 'the screen stopped responding';
 /** With this many ticks and no beat from the screen (8 s), the lock is let go. */
 const SILENT_TICKS = 16;
-const READY_MS = 5000;
+/** For each of the two tries at starting the watchdog: a cold sign-in with a virus scan is slow. */
+const READY_MS = 7500;
+const SEARCH_MS = 1500;
+/** Task Manager may start a little after the focus is lost. */
+const LOOK_AGAIN_MS = [1000, 3000];
+/** How often the lock looks, while it has stepped back, whether Task Manager is still there. */
+const STEPPED_BACK_MS = 2000;
 
 export interface Mode {
   dev: boolean;
@@ -53,8 +60,20 @@ export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSett
 
 export interface Takeover { apply(): void; undo(): void }
 
+/**
+ * Whether a program with this image name runs. A search that fails or takes too long says no, so that
+ * nothing wrong here can keep the lock stepped back.
+ */
+export function processRunning(image: string, tool = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tasklist.exe')): Promise<boolean> {
+  return new Promise((resolve) => {
+    execFile(tool, ['/FI', `IMAGENAME eq ${image}`, '/NH'], { windowsHide: true, timeout: SEARCH_MS }, (error, stdout) => {
+      resolve(!error && stdout.toLowerCase().includes(image.toLowerCase()));
+    });
+  });
+}
+
 /** Each step on its own: one that fails must not keep the others from happening. */
-function each(...steps: (() => void)[]) {
+export function each(...steps: (() => void)[]) {
   for (const step of steps) {
     try {
       step();
@@ -64,11 +83,23 @@ function each(...steps: (() => void)[]) {
   }
 }
 
-export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow }): Takeover {
+/**
+ * The window part of the lock. Task Manager is the way out in an emergency, so while it runs the lock
+ * stops being on top and leaves the focus alone.
+ */
+export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; taskManagerOpen(): Promise<boolean> }): Takeover {
   if (!mode.takeOver) return { apply() {}, undo() {} };
   const { win, screen, Cover } = o;
   let covers: BrowserWindow[] = [];
   let applied = false;
+  /** On top and holding the focus: not before the first look for Task Manager, and not while it runs. */
+  let onTop = false;
+  let steppedBack = false;
+  /** Changes with every apply and undo, so that an answer from before is not used. */
+  let turn = 0;
+  let looking = false;
+  let again: ReturnType<typeof setTimeout> | undefined;
+  const soon = new Set<ReturnType<typeof setTimeout>>();
 
   const uncover = () => {
     for (const cover of covers.splice(0)) each(() => cover.isDestroyed() || cover.destroy());
@@ -86,17 +117,65 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       covers.push(blank);
       // Again, because a screen with another scale can change the size at creation.
       blank.setBounds(bounds);
-      blank.setAlwaysOnTop(true, 'screen-saver');
+      if (onTop) blank.setAlwaysOnTop(true, 'screen-saver');
       blank.showInactive();
     }
+  };
+  const restore = () => {
+    if (win.isMinimized()) win.restore();
   };
   const hold = () => {
     win.focus();
     win.moveTop();
   };
-  const onBlur = () => each(hold);
-  const onMinimize = () => each(() => win.restore(), hold);
-  const onScreens = () => each(() => win.setKiosk(false), () => win.setKiosk(true), cover, hold);
+  const takePlace = () => {
+    onTop = true;
+    steppedBack = false;
+    clearTimeout(again);
+    each(restore, () => win.setAlwaysOnTop(true, 'screen-saver'), ...covers.map((c) => () => c.setAlwaysOnTop(true, 'screen-saver')), hold);
+  };
+  const stepBack = () => {
+    if (!steppedBack) {
+      onTop = false;
+      steppedBack = true;
+      each(() => win.setAlwaysOnTop(false), ...covers.map((c) => () => c.setAlwaysOnTop(false)));
+    }
+    clearTimeout(again);
+    again = setTimeout(look, STEPPED_BACK_MS);
+  };
+  /** Looks for Task Manager, then takes the lock's place or steps back from it. One look at a time. */
+  async function look() {
+    if (looking || !applied) return;
+    looking = true;
+    const asked = turn;
+    let running = false;
+    try {
+      running = await o.taskManagerOpen();
+    } catch (error) {
+      console.error(error);
+    }
+    looking = false;
+    // The lock was taken off meanwhile, and perhaps put on again, which needs an answer of its own.
+    if (asked !== turn) return void look();
+    if (running) stepBack();
+    else takePlace();
+  }
+
+  const onBlur = () => {
+    void look();
+    for (const ms of LOOK_AGAIN_MS) {
+      const timer = setTimeout(() => {
+        soon.delete(timer);
+        void look();
+      }, ms);
+      soon.add(timer);
+    }
+  };
+  const onMinimize = () => void look();
+  const onScreens = () => {
+    each(() => win.setKiosk(false), () => win.setKiosk(true), cover);
+    if (onTop) each(hold);
+  };
   const onMetrics = (_event?: unknown, _display?: unknown, changed?: string[]) => {
     // Kiosk mode itself changes the work area, which must not start this over.
     if (!changed || changed.some((what) => what !== 'workArea')) onScreens();
@@ -105,19 +184,25 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
   return {
     apply() {
       applied = true;
+      onTop = steppedBack = false;
+      turn++;
+      restore();
       win.setKiosk(true);
-      win.setAlwaysOnTop(true, 'screen-saver');
       cover();
-      hold();
       win.on('blur', onBlur);
       win.on('minimize', onMinimize);
       screen.on('display-added', onScreens);
       screen.on('display-removed', onScreens);
       screen.on('display-metrics-changed', onMetrics);
+      void look();
     },
     undo() {
       if (!applied) return;
       applied = false;
+      turn++;
+      clearTimeout(again);
+      for (const timer of soon) clearTimeout(timer);
+      soon.clear();
       each(
         () => win.removeListener('blur', onBlur),
         () => win.removeListener('minimize', onMinimize),
@@ -136,8 +221,17 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
 
 export interface Guard { arm(): void; beat(): void; disarm(): void; stop(): void; onDeath(fn: () => void): void }
 
-/** Starts the watchdog process and resolves once it says it is ready. Rejects when it cannot be started. */
-export function startWatchdog(o: { exe: string; script: string; pid: number; timeoutMs: number; hardMs?: number }): Promise<Guard> {
+export interface WatchdogOptions { exe: string; script: string; pid: number; timeoutMs: number; hardMs?: number; readyMs?: number }
+
+/** Starts the watchdog process and resolves once it says it is ready. Rejects when two tries both fail. */
+export function startWatchdog(o: WatchdogOptions): Promise<Guard> {
+  return tryWatchdog(o).catch((error: Error) => {
+    console.error(`The watchdog did not start, trying once more: ${error.message}`);
+    return tryWatchdog(o);
+  });
+}
+
+function tryWatchdog(o: WatchdogOptions): Promise<Guard> {
   return new Promise((resolve, reject) => {
     const args = [o.script, String(o.pid), String(o.timeoutMs), ...(o.hardMs ? [String(o.hardMs)] : [])];
     const child = spawn(o.exe, args, { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
@@ -150,7 +244,7 @@ export function startWatchdog(o: { exe: string; script: string; pid: number; tim
       reject(new Error(why));
       death();
     };
-    const late = setTimeout(() => failed('it was not ready in time'), READY_MS);
+    const late = setTimeout(() => failed('it was not ready in time'), o.readyMs ?? READY_MS);
     child.on('error', (error) => failed(error.message));
     child.on('exit', (code) => failed(`it ended with code ${code}`));
     child.stdin!.on('error', () => {});
@@ -177,6 +271,8 @@ export type Pause = 'screen' | 'sleep';
 export interface LockParts {
   start(): Promise<Guard>;
   takeover: Takeover;
+  /** The window is locked. */
+  engaged?(): void;
   /** The lock has let go by itself. The window is already free when this is called. */
   letGo(reason: string): void;
   tickMs?: number;
@@ -215,6 +311,8 @@ export class Lock {
     }
     if (turn !== this.#turn) return guard.stop();
     this.#guard = guard;
+    // Armed from here to the release, also while the PC is locked or asleep.
+    guard.arm();
     this.#watch();
     guard.onDeath(() => {
       if (turn === this.#turn) this.fail('the watchdog died');
@@ -222,20 +320,27 @@ export class Lock {
     if (turn !== this.#turn) return;
     try {
       this.#parts.takeover.apply();
+      this.#parts.engaged?.();
     } catch (error) {
       this.fail(`the window could not be locked: ${(error as Error).message}`);
     }
   }
 
-  /** Starts, or after a pause restarts, both checks from zero. */
+  /**
+   * Checks the screen's beats, from zero. While the PC is locked or asleep the screen is not expected
+   * to beat, and main beats to the watchdog in its place, so that a main that hangs is still ended.
+   */
   #watch() {
     clearInterval(this.#timer);
-    if (this.#paused.size > 0) return;
+    const ms = this.#parts.tickMs ?? TICK_MS;
+    if (this.#paused.size > 0) {
+      this.#timer = setInterval(() => this.#guard?.beat(), ms);
+      return;
+    }
     this.#silence = beatCounter(this.#parts.silentTicks ?? SILENT_TICKS);
     this.#timer = setInterval(() => {
       if (this.#silence.tick()) this.fail(SILENT);
-    }, this.#parts.tickMs ?? TICK_MS);
-    this.#guard?.arm();
+    }, ms);
   }
 
   release(): void {
@@ -259,12 +364,10 @@ export class Lock {
     this.#guard?.beat();
   }
 
-  /** The PC is locked or asleep: nothing is expected to beat. */
+  /** The PC is locked or asleep: the screen is not expected to beat. */
   pause(why: Pause): void {
     this.#paused.add(why);
-    if (!this.#guard) return;
-    clearInterval(this.#timer);
-    this.#guard.disarm();
+    if (this.#guard) this.#watch();
   }
 
   resume(why: Pause): void {

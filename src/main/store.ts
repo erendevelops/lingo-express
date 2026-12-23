@@ -1,5 +1,6 @@
 // Keeps the state on disk. A damaged or half-written file must never stop the app, so writing
 // goes through a temporary file, a backup is kept, and everything read back is checked.
+import { copyFileSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
@@ -185,6 +186,24 @@ export class Store {
       await rm(this.#path(name));
     }
     return fallback();
+  }
+
+  /**
+   * Saves before it returns, for when Windows is about to end the process. The steps are those of `save`,
+   * with a temporary file of its own. The state is then queued too, so that a save that was already
+   * under way cannot leave an older one on top.
+   */
+  saveNow(s: AppState): void {
+    const text = JSON.stringify(s);
+    mkdirSync(this.#dir, { recursive: true });
+    writeFileSync(this.#path('state.end.tmp.json'), text, { flush: true });
+    try {
+      copyFileSync(this.#path('state.json'), this.#path('state.bak.json'));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    renameSync(this.#path('state.end.tmp.json'), this.#path('state.json'));
+    this.save(s).catch((error) => console.error('Could not save:', error));
   }
 
   /** Saves one at a time, in the order asked. */
