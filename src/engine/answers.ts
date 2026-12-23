@@ -19,6 +19,22 @@ const withoutAccents = (text: string) =>
       letter + (letter === 'n' && marks.includes('\u0303') ? '\u0303' : ''))
     .normalize('NFC');
 
+/**
+ * `Verdict.wrongAt` counts in the answer as it was compared. This finds that place among the characters
+ * typed, so that the screen can mark it. Nothing is marked when the answer was only too short.
+ */
+export function typedIndex(typed: string, ask: 'reading' | 'text', wrongAt: number): number | undefined {
+  const chars = [...typed.normalize('NFC')];
+  const compared = (text: string) => (ask === 'reading' ? asReading(text) : withoutAccents(asText(text)));
+  for (let i = 0; i < chars.length; i++) {
+    // A letter after the prefix keeps a space at its end from being trimmed away.
+    if (compared(`${chars.slice(0, i + 1).join('')}x`).length - 1 <= wrongAt) continue;
+    while (i < chars.length - 1 && /\s/.test(chars[i]!)) i++;
+    return i;
+  }
+  return undefined;
+}
+
 /** Where two texts or lists first differ. */
 function firstDifference(given: ArrayLike<string>, right: ArrayLike<string>): number {
   let at = 0;

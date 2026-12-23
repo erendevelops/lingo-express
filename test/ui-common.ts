@@ -91,6 +91,8 @@ export const POOR_CONTRAST = `(() => {
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const behind = (el) => {
     for (; el; el = el.parentElement) {
+      // What the scene's canvas paints behind an element, where the element says so.
+      if (el.dataset.behind) return parse(el.dataset.behind);
       const colour = parse(getComputedStyle(el).backgroundColor);
       if ((colour[3] ?? 1) > 0.5) return colour;
     }

@@ -3,7 +3,8 @@ import type { Snapshot } from '../shared/types.ts';
 import { app, plain } from './bridge.ts';
 import { announce, installPress } from './dom.ts';
 import { calm, set, setDrawing, spring } from './motion.ts';
-import { arrive, enterRide, tickRide } from './pages/ride.ts';
+import { initRide, runRide, stopRide } from './lessons/lesson.ts';
+import { arrive, tickRide } from './pages/ride.ts';
 import { startCountdown, stopCountdown } from './pages/today.ts';
 import { showWelcome } from './pages/welcome.ts';
 import { Scene } from './scene.ts';
@@ -65,6 +66,19 @@ installPress();
 const scene = new Scene(document.getElementById('scene') as HTMLCanvasElement);
 const context: ShellContext = { scene, refresh, keep, depart: () => void depart(), endRide: () => void endRide(), go: openPage, redraw: redrawPage };
 initShell(context);
+/** Whether the ride now running has reached the screen. */
+let entered = false;
+initRide({
+  scene,
+  riding(s) {
+    entered = true;
+    latest = s;
+    keepSnapshot(s);
+    root.dataset.phase = 'riding';
+  },
+  endRide: () => void endRide(),
+  refresh: (s) => void refresh(s),
+});
 
 let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' = 'none';
 /** The snapshot that the pages now show. */
@@ -111,6 +125,8 @@ function render(s: Snapshot) {
     if (view !== 'ride') void rejoin();
     return;
   }
+  // Whatever lesson is on screen ends here, with no answer.
+  stopRide();
   if (view === 'ride' && s.phase === 'arrived') return void arrival();
   today(s);
 }
@@ -131,30 +147,29 @@ async function refresh(next?: Snapshot) {
   if (turn === asked) render(s);
 }
 
-/** Into the ride: after Depart, or when the page was loaded again. `from` is Today's window. */
-async function rejoin(from?: DOMRect) {
+/** Into the ride: after Depart, or when the page was loaded again. */
+async function rejoin(fromToday = false) {
   view = 'ride';
-  let start;
+  entered = false;
+  let end: Snapshot;
   try {
-    start = await app.startRide();
+    end = await runRide();
   } catch (error) {
-    // After a reload there is no page to fall back to, and asking again would only go round.
+    // A ride that was under way and cannot go on is a broken page, and is not caught here. Nor is there a
+    // page to fall back to after a reload, and asking again would only go round.
     const text = document.querySelector('.head p');
-    if (!from || !text) return broke();
+    if (entered) throw error;
+    if (!fromToday || !text) return broke();
     view = 'pages';
     text.textContent = plain(error);
     announce(plain(error));
     return;
   }
-  const s = await app.snapshot();
-  latest = s;
-  keepSnapshot(s);
-  enterRide(s, start, { scene, from, endRide: context.endRide });
-  root.dataset.phase = 'riding';
+  await refresh(end);
 }
 
 async function depart() {
-  if (view === 'pages') await rejoin(document.querySelector('.hero')?.getBoundingClientRect());
+  if (view === 'pages') await rejoin(true);
 }
 
 async function endRide() {

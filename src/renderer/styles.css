@@ -290,9 +290,87 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .msg h1 { font: 600 clamp(1.5rem, 2.6vw, 2.125rem)/1.15 var(--type); text-wrap: balance; }
 .msg p { margin-top: 5px; color: var(--ink-2); font-size: 1.125rem; }
 #sill { display: flex; align-items: center; gap: 16px; min-height: 122px; padding: 0 3px; }
-/* PLACEHOLDER until the exercises are built */
-.placeholder { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 14px; width: min(420px, 90%); padding: 22px; border: 3px dashed var(--ink); border-radius: 9px; background: var(--page); text-align: center; }
-.placeholder p { color: var(--ink-2); }
+.msg h1 [lang] { font-weight: 700; }
+.msg p { overflow-wrap: break-word; }
+.lamp { flex: none; width: 58px; height: 58px; display: grid; place-items: center; border: 6px solid #17201d; border-radius: 50%; color: #fff; }
+.lamp svg { width: 28px; }
+.lamp.ok { background: var(--go); }
+.lamp.no { background: var(--stop); }
+.msg .btn { margin-right: 3px; }
+/* Room for a push-button under the tickets' line. */
+#sill > .btn { margin-bottom: 3px; }
+
+.choice.long strong { font-size: 1.375rem; line-height: 1.3; }
+
+/* The fogged glass */
+#pad { position: absolute; inset: 0; border-radius: var(--radius); touch-action: none; cursor: crosshair; }
+
+/* The word in the tunnel */
+.dark { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; overflow: hidden; border-radius: var(--radius); text-align: center; color: #ffe9b0; text-shadow: 0 0 34px rgba(255, 205, 110, .5); container-type: size; }
+.dark span { font-size: min(10rem, 62cqh, 84cqw / var(--chars)); line-height: 1.15; }
+.dark.meant span { font: 600 min(6rem, 40cqh, max(2.5rem, 160cqw / var(--chars)))/1.15 var(--type); text-wrap: balance; }
+
+/* The split-flap board */
+.flapboard { --flap: 116px; position: absolute; left: 50%; top: 14%; translate: -50% 0; min-width: min(330px, 100% - 16px); max-height: 100%; padding: 14px 16px 12px; background: #151a19; border-radius: 10px; box-shadow: 0 10px 0 -4px #0a0d0c, 0 18px 30px rgba(0, 0, 0, .35); transform-origin: 50% -80px; color: #fff; }
+.flapboard::before { content: ""; position: absolute; left: 40px; right: 40px; bottom: 100%; height: var(--rod, 80px); border: solid #17201d; border-width: 0 5px; }
+.flaps { display: flex; justify-content: center; gap: 10px; }
+.flapboard p { display: flex; justify-content: space-between; gap: 24px; padding: 9px 4px 0; line-height: 1.25; }
+.flapboard p span:last-child { color: #ffd45c; }
+.flap { --high: calc(var(--flap) * 128 / 116); position: relative; flex: none; width: var(--flap); height: var(--high); padding: 0; border: 0; background: none; perspective: 420px; cursor: pointer; }
+.flap:focus-visible { outline-color: #fff; }
+.flap span { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; background: #2a312f; color: #fff; backface-visibility: hidden; }
+.flap span::after { content: attr(data-k); position: absolute; left: 0; width: 100%; height: var(--high); font: 700 calc(var(--flap) * .72 / var(--chars, 1) * (1 + (var(--chars, 1) - 1) * .35))/var(--high) var(--sign); text-align: center; white-space: nowrap; }
+.flap .t { top: 0; border-radius: 8px 8px 0 0; border-bottom: 1.5px solid #0a0d0c; }
+.flap .t::after { top: 0; }
+.flap .b { bottom: 0; border-radius: 0 0 8px 8px; background: #323a37; border-top: 1.5px solid #0a0d0c; }
+.flap .b::after { bottom: 0; }
+.flap .lt { transform-origin: 50% 100%; }
+.flap .lb { transform-origin: 50% 0; transform: rotateX(90deg); }
+.flapboard.ok .flap span { background: #0f6b3c; }
+.flapboard.no .flap span { background: #8f1d17; }
+.tk.kana { text-align: center; }
+.tk.kana strong { font-size: 2.75rem; line-height: 1.3; font-family: var(--sign); }
+.tk.coupler { text-align: center; }
+.tk.coupler strong { font-size: 1.75rem; overflow-wrap: anywhere; }
+
+/* The reading is stamped one letter at a time */
+.tk.write { flex: 0 1 calc(var(--boxes) * 49px + 27px); cursor: text; }
+.cells { position: relative; display: flex; gap: 5px; margin-top: 7px; }
+.cells i { position: relative; flex: 1; min-width: 0; height: 44px; display: grid; place-items: center; background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 2px rgba(13, 26, 22, .4); font: 600 1.625rem/1 var(--type); font-style: normal; white-space: pre; }
+.cells i.at { box-shadow: inset 0 0 0 3px var(--ink); }
+.cells i.at::after { content: ""; position: absolute; left: 50%; top: 10px; width: 3px; height: 24px; margin-left: -1.5px; background: var(--ink); animation: caret 1.05s steps(1) infinite; }
+.cells i.at.full::after { left: 5px; }
+.cells i.picked { background: var(--line); }
+@keyframes caret { 50% { opacity: 0; } }
+.cells input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 1.625rem; cursor: text; user-select: text; }
+.cells.bad i.wrong { background: var(--stop); color: #fff; box-shadow: none; }
+.cells.good i.full { background: var(--go); color: #fff; box-shadow: none; }
+
+/* The coupling yard */
+.rails { position: absolute; left: 0; right: 0; bottom: 13%; height: 13px; background: linear-gradient(#59646a 0 5px, transparent 5px), repeating-linear-gradient(90deg, #6e4a34 0 20px, transparent 20px 40px); }
+.yard { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; transform-origin: 50% 100%; height: 128px; display: flex; justify-content: center; align-items: flex-end; gap: 16px; padding-bottom: 19px; }
+/* Carriages roll in and out past the ends, and are not seen beyond the window. */
+#win:has(> .yard) { overflow: hidden; border-radius: var(--radius); }
+.car, .bay { position: relative; width: 156px; height: 92px; flex: none; }
+.bay { height: 80px; margin-bottom: 9px; border: 3px dashed rgba(13, 26, 22, .55); border-bottom: 0; border-radius: 8px 8px 0 0; background: rgba(255, 255, 255, .28); }
+.bay .car { position: absolute; left: -3px; bottom: -12px; }
+.car { padding: 0; border: 0; background: none; font: 600 1.875rem/1 var(--type); color: var(--ink); cursor: pointer; }
+.car .body { position: absolute; inset: 0 0 13px; display: grid; place-items: center; background: #fbfdfb; border: 3px solid var(--ink); border-radius: 9px 9px 3px 3px; border-bottom: 13px solid var(--line); box-shadow: inset 0 -3px 0 var(--ink); transition: background .2s; }
+.car .body span { white-space: nowrap; }
+.car::before, .car::after { content: ""; position: absolute; bottom: 0; width: 25px; height: 25px; border: 6px solid var(--ink); border-radius: 50%; background: #aebac0; z-index: 1; }
+.car::before { left: 19px; }
+.car::after { right: 19px; }
+.hook { position: absolute; z-index: 2; left: -19px; bottom: 21px; width: 22px; height: 11px; background: var(--ink); border-radius: 4px; transition: background .2s; }
+.car.ok .body { background: #d5eadb; }
+.car.ok .hook { background: var(--go); }
+.car.no .body { background: #f6d7d4; }
+.car.no .hook { background: var(--stop); }
+.car[aria-disabled="true"] { cursor: default; }
+.loco { cursor: default; }
+.loco .body { border-radius: 46px 9px 3px 3px; background: var(--line); border-bottom-color: #fbfdfb; }
+.loco .body::before, .loco .body::after { content: ""; position: absolute; top: 12px; width: 44px; height: 24px; background: #17303f; }
+.loco .body::before { left: 24px; border-radius: 16px 3px 3px 3px; }
+.loco .body::after { right: 13px; border-radius: 3px; }
 
 /* ---------- Welcome ---------- */
 .courses { display: flex; gap: 22px; margin-top: 30px; padding: 0 3px; }
@@ -369,6 +447,19 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
   .tickets .tk strong { font-size: 1.5rem; }
   .btn { padding: 0 20px; }
   #ui { --left: 20px; padding: var(--top, 130px) 20px 20px; }
+  .msg { flex-wrap: wrap; gap: 14px; }
+  .msg > div { flex-basis: calc(100% - 80px); }
+  .msg > .btn { margin-left: auto; }
+  #sill { flex-wrap: wrap; gap: 10px; }
+  #sill > .choice { flex: 1 1 40%; min-height: 74px; }
+  #sill > .choice strong { font-size: 1.5rem; }
+  #sill > .choice.long strong { font-size: 1.125rem; }
+  #sill > .kana { padding: 6px; }
+  #sill > .kana strong { font-size: 2rem; }
+  #sill > .coupler { padding: 8px; }
+  #sill > .coupler strong { font-size: 1.375rem; }
+  .tk.write { flex: 1 1 100%; }
+  #sill > .write ~ .btn { margin-left: auto; }
 }
 @media (max-width: 1000px) {
   .unit b.glyphs { font-size: 1.3125rem; }

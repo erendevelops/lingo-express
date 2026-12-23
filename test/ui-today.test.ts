@@ -246,7 +246,7 @@ describe('Today', () => {
     const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }) });
     await app.wait(phase('free'));
     await choose(app, /^Ride Again$/);
-    await app.wait(`document.querySelector('.placeholder button') !== null`);
+    await app.wait(`[...document.querySelectorAll('.leave')].some((each) => each.textContent === 'End Ride')`);
     await choose(app, /^End Ride$/);
     await app.wait(phase('arrived'), 10_000);
     await app.click('.linebtn');
@@ -286,7 +286,7 @@ describe('Today', () => {
         await app.wait(phase('free'));
         await check(true);
         await choose(app, /^Ride Again$/);
-        await app.wait(`document.querySelector('.placeholder button') !== null`);
+        await app.wait(`[...document.querySelectorAll('.leave')].some((each) => each.textContent === 'End Ride')`);
         await check(false);
         await choose(app, /^End Ride$/);
         await app.wait(phase('arrived'), 10_000);
@@ -318,7 +318,7 @@ describe('a ride', () => {
     await app.wait(phase('riding'));
     await app.wait(`document.querySelector('[role=timer] b')?.textContent !== ''`);
     assert.equal(await text(app, '.stops .step[aria-current]'), 'Read');
-    assert.match(await text(app, '.placeholder'), /ends when the time is up/);
+    await app.wait(`document.getElementById('ui').dataset.type === 'read'`);
     assert.ok(!(await labels(app)).includes('End Ride'));
     assert.notEqual(await focused(app), 'BODY');
 
@@ -326,8 +326,20 @@ describe('a ride', () => {
     await app.wait(`!window.before && ${phase('riding')}`);
     await app.wait(`document.querySelector('[role=timer] b') !== null`);
 
-    // Both questions answered, so the stop is reached.
-    await app.js(`app.startRide().then(async ({ steps, pack }) => { for (const s of steps) await app.answer(s.key, pack.items[s.item].reading) })`);
+    // Both questions answered on the screen, so the stop is reached. Each word is introduced first.
+    await app.js(`app.startRide().then(({ pack }) => void (window.items = pack.items))`);
+    await app.wait(`window.items !== undefined`);
+    for (let answered = 0; answered < 2; ) {
+      await app.wait(`document.getElementById('ui').dataset.ready !== undefined && /intro|asking|right/.test(document.getElementById('ui').dataset.state)`);
+      const { state, item } = await app.js<{ state: string; item: string }>(`({ ...document.getElementById('ui').dataset })`);
+      if (state === 'asking') {
+        await app.js(`document.querySelector('.cells input').focus()`);
+        await app.type(await app.js<string>(`window.items[${JSON.stringify(item)}].reading`));
+        await app.key('Enter');
+        await app.wait(`document.getElementById('ui').dataset.state === 'right'`);
+        answered++;
+      } else await app.click('#next');
+    }
     for (let i = 0; i < 300 && !(await app.js(`document.querySelector('[role=timer] span')?.textContent === 'Arriving'`)); i++) {
       if (i % 5 === 0) await app.key('Shift');
       await sleep(100);
@@ -375,7 +387,7 @@ describe('a ride', () => {
     await app.wait(phase('free'));
     await choose(app, /^Ride Again$/);
     await app.wait(phase('riding'));
-    await app.wait(`document.querySelector('.placeholder button') !== null`);
+    await app.wait(`[...document.querySelectorAll('.leave')].some((each) => each.textContent === 'End Ride')`);
     await sleep(800);
     assert.deepEqual(app.errors, []);
     await choose(app, /^End Ride$/);

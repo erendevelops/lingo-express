@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { judge } from '../src/engine/answers.ts';
+import { judge, typedIndex } from '../src/engine/answers.ts';
 import { allStops, readPack } from '../src/engine/pack.ts';
 import type { Pack, RideStep, StepType } from '../src/shared/types.ts';
 
@@ -105,4 +105,13 @@ test('meaning takes the chosen meaning', () => {
 
 test('a trace is checked on screen, so a finished one is right', () => {
   assert.deepEqual(judge(ride('trace', 'あ'), japanese, 'あ'), { correct: true });
+});
+
+test('a place in the cleaned answer is found again in what was typed', () => {
+  assert.equal(typedIndex('k-a o', 'reading', 2), 4);
+  assert.equal(typedIndex('  kab', 'reading', 2), 4);
+  assert.equal(typedIndex('¿Buenos  dias xx', 'text', 11), 14);
+  assert.equal(typedIndex('la  cosa', 'text', 4), 5);
+  // Too short: there is no letter to mark.
+  assert.equal(typedIndex('ka', 'reading', 2), undefined);
 });

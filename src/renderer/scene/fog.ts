@@ -10,6 +10,8 @@ export interface FogLayer {
   demo: { stroke: number; part: number } | null;
   dot: Point | null;
   fade(p: Point[]): void;
+  /** Wipes away everything written. */
+  clear(): void;
   toStroke(clientX: number, clientY: number): Point;
 }
 
@@ -148,6 +150,8 @@ export class Fog implements FogLayer {
     for (; this.#dripped < this.done.length; this.#dripped++) {
       const end = this.done[this.#dripped]!.at(-1);
       if (end) this.#drips.push({ x: end[0], y: end[1] + 2, length: 0, most: 9 + rnd(this.#dripped + 2) * 13 });
+      // The first stroke also sends a drop down the middle of the pane.
+      if (this.#dripped === 0) this.#drips.push({ x: 60, y: 60, length: 0, most: 24 });
     }
     for (const drip of this.#drips) {
       drip.length = calm ? drip.most : Math.min(drip.most, drip.length + dt * (8 + drip.length * 0.8));

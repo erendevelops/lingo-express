@@ -5,6 +5,8 @@ import { app, plain } from '../bridge.ts';
 import { lever, toggle } from '../controls.ts';
 import { announce, button, courseText, h } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
+import { signLabel } from '../lessons/parts.ts';
+import { QUESTIONS } from '../lessons/recognise.ts';
 import type { Scene } from '../scene.ts';
 import { showSteps } from '../shell.ts';
 import { snd } from '../sound.ts';
@@ -31,8 +33,7 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
 
   const VIEW = 'The view from the train';
   const canvas = h('canvas', { role: 'img', 'aria-label': VIEW }) as HTMLCanvasElement;
-  /** What the sign says, for those who cannot see it. Never how it is read: that is the question. */
-  const signed = (text: string) => canvas.setAttribute('aria-label', `A station sign reading ${text}`);
+  const signed = (text: string) => canvas.setAttribute('aria-label', signLabel(text));
   const hero = h('div', { class: 'hero' }, canvas);
   const page = () => document.querySelector<HTMLElement>('.page')!;
 
@@ -167,9 +168,8 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       }
     };
     const tickets = choiceTickets(step.options ?? [], (option) => void answer(option));
-    const recognise = step.type === 'recognise';
-    show('check', recognise ? 'Which station is this?' : 'What does this sign say?',
-      recognise ? 'Pick the ticket with the matching sound.' : 'Pick the ticket with the matching meaning.',
+    const [title, sentence] = QUESTIONS[step.type === 'recognise' ? 'reading' : 'meaning'];
+    show('check', title, sentence,
       [
         h('div', { class: 'tickets' }, ...tickets),
         actions(button('I Don’t Know This', { onclick: () => void answer(null) }), button('Start From the Beginning', {

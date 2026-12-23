@@ -44,6 +44,9 @@ export class Scene {
   #mistGoal = 0;
   #wipe = 0;
   #wiping = false;
+  #held = false;
+  /** When the tunnel was told to end. */
+  #tunnelShut: number | undefined;
   #clack = 0;
   #now = 0;
 
@@ -77,8 +80,28 @@ export class Scene {
     this.#light = clamp(goal);
   }
 
+  /** Runs at this speed, leaving behind any station not yet reached. */
   cruise(speed: number): void {
     this.#cruise = speed;
+    if (speed > 0 && this.#target !== null) {
+      this.#target = null;
+      this.#arrived?.();
+      this.#arrived = undefined;
+    }
+  }
+
+  /** Stops the train while nobody is there. A station it is pulling in to, it still reaches. */
+  hold(on: boolean): void {
+    this.#held = on;
+  }
+
+  /** Comes to a stand this far on. */
+  pullUp(distance: number): void {
+    const left = this.#tunnel && this.#tunnel.to < 1e8 ? Math.max(0, this.#tunnel.to - this.#distance) : 0;
+    if (this.#tunnel && this.#tunnel.to > 1e8) this.tunnel(false);
+    this.#cruise = 0;
+    this.#target = this.#distance + distance + left;
+    if (calm.matches) this.#halt();
   }
 
   /** A fresh view at this time of day, already at this speed and with nothing left of a journey. */
@@ -134,11 +157,17 @@ export class Scene {
     const open = this.#tunnel && this.#tunnel.to > 1e8 ? this.#tunnel : null;
     const width = this.#window().w;
     if (on) {
-      if (!open) this.#tunnel = { from: this.#distance + width * 0.62 + 80, to: 1e9 };
+      // Ended by the lesson before and wanted again at once: it never ended.
+      if (this.#tunnel && this.#tunnelShut === this.#now) this.#tunnel.to = 1e9;
+      // A train that does not move for those who ask for less motion is in the tunnel at once.
+      else if (!open) this.#tunnel = { from: this.#distance + (calm.matches ? -width : width * 0.62 + 80), to: 1e9 };
     } else if (this.#speed < 1 && this.#cruise < 1 && this.#target === null) {
       // A standing train would never leave it.
       this.#tunnel = null;
-    } else if (open) open.to = this.#distance + width * 0.55;
+    } else if (open) {
+      open.to = this.#distance + width * 0.55;
+      this.#tunnelShut = this.#now;
+    }
   }
 
   brake(): void {
@@ -151,6 +180,7 @@ export class Scene {
     const mark = document.getElementById('mark');
     if (mark) kick(mark, 'r', power * 130, 260, 9);
     document.querySelectorAll<HTMLElement>('#sill .tk').forEach((ticket, i) => kick(ticket, 'x', power * (210 + rnd(i) * 120), 170, 13));
+    for (const board of document.querySelectorAll<HTMLElement>('.flapboard')) kick(board, 'r', power * 26, 170, 13);
   }
 
   growFrom(r: DOMRect): void {
@@ -196,7 +226,7 @@ export class Scene {
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
       this.#braking = Math.max(0, this.#braking - h);
-      let want = calm.matches ? 0 : this.#cruise;
+      let want = calm.matches || this.#held ? 0 : this.#cruise;
       if (this.#target !== null) want = Math.min(1150, (this.#target - this.#distance) * 1.9);
       if (this.#braking) want *= 0.12;
       const pull = clamp((want - this.#speed) * (this.#target !== null ? 8 : 2.2), -2600, 1100);

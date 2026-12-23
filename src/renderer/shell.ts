@@ -12,7 +12,7 @@ import type { Scene } from './scene.ts';
 import { isMuted, setMuted, snd } from './sound.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
-export interface RideSidebar { at(group: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
+export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(): void }
 /** What the pages can ask of the app. */
 export interface ShellContext {
   scene: Scene;
@@ -294,25 +294,43 @@ function muteButton(): HTMLElement {
 
 const clockTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-export function showRide(groups: string[], destination: string, locked: boolean): RideSidebar {
+/** No more groups of a ride than this are on the line at once. */
+const GROUPS_SHOWN = 6;
+
+export function showRide(destination: string, locked: boolean): RideSidebar {
   riding(true);
   shutMenu();
   // The page that was left goes once it has faded out.
   setTimeout(() => {
     if (part('#dash').classList.contains('ride')) part('.page').replaceChildren();
   }, 600);
-  const line = steps([...groups, courseText('span', destination, latest.line.manifest.lang)]);
+  const destinationStop = courseText('span', destination, latest.line.manifest.lang);
+  let line = steps([destinationStop]);
+  let shown = '';
   const time = h('b');
   const eta = h('span');
   const timer = h('div', { role: 'timer', 'aria-label': 'Time left' }, time, eta);
   const end = locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => context.endRide() }, EXIT(), 'End Ride');
   markY = 0;
   sidebar('Today’s ride', linePick(latest, false), line.stops, [h('div', { class: 'clock' }, timer, muteButton()), end]);
-  part('.stops').style.setProperty('--n', String(groups.length + 1));
-  fitRide();
-  line.at(0);
+  part('.stops').style.setProperty('--n', '1');
   return {
-    at: line.at,
+    at(groups, place) {
+      // One group stays behind the train, and the destination is always at the end.
+      const from = Math.max(0, Math.min(place - 1, groups.length - GROUPS_SHOWN));
+      const labels = groups.slice(from, from + GROUPS_SHOWN);
+      if (JSON.stringify(labels) !== shown) {
+        shown = JSON.stringify(labels);
+        line = steps([...labels, destinationStop]);
+        const stops = part('.stops');
+        for (const stop of stops.querySelectorAll('.step')) stop.remove();
+        stops.prepend(...line.stops);
+        stops.style.setProperty('--n', String(line.stops.length));
+        fitRide();
+      }
+      // The destination follows the last group, however many are out of sight.
+      line.at(place >= groups.length ? labels.length : place - from);
+    },
     time(secondsLeft, held) {
       const seconds = Math.max(0, Math.ceil(secondsLeft));
       time.textContent = clockTime(seconds);
