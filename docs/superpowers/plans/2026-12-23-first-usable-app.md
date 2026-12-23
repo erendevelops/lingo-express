@@ -356,6 +356,8 @@ export type PageId = 'today' | 'map' | 'words' | 'settings'
 ```
 Any tunnel must be fully out of view before the scene stops: `arriveAt` and `tunnel(false)` guarantee it.
 
+The page beats only while it works: `alive()` once a second, stopped for good by an uncaught error, an unhandled rejection or a failed render, so that main lets go of the PC and reloads the page. Every pointer, key or wheel input calls `activity()`, at most once a second. `Ride Again` is offered only after the PC has been opened.
+
 Welcome (phase `welcome`, unlocked, same visual language): choose a line; ride length lever; for a new line, `Do you know some already?` with `Check What I Know` or `Start From the Beginning`; how skips and the emergency exit work in plain words; a `Start with Windows` switch (off by default) and `Finish`. State clearly: `This is a commitment tool, not security. Ctrl+Alt+Del always works.`
 
 Today follows the mockup for phases `due`, `free` and `arrived`, including the skip question inside the weekly ticket, `Today’s Tickets`, `Open My PC` with the 12-second countdown, and the emergency note while locked. If the pack has unreviewed items, show `This course hasn’t been checked by a fluent speaker yet.` on the Line Map page, not on Today.
