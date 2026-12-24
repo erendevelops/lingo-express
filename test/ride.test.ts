@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { judge } from '../src/engine/answers.ts';
 import { allStops, readPack } from '../src/engine/pack.ts';
 import { grade, markKnown } from '../src/engine/reviews.ts';
-import { firstSteps, moreSteps, newProgress, reviewCap, type RideContext } from '../src/engine/ride.ts';
+import { againAfter, askAgain, firstSteps, moreSteps, newProgress, reviewCap, type RideContext } from '../src/engine/ride.ts';
 import type { LineProgress, Pack, RideStep } from '../src/shared/types.ts';
 
 const load = (name: string) => readPack(join(import.meta.dirname, '..', 'packs', name));
@@ -21,7 +21,7 @@ const cardsFor = (ids: string[]) => Object.fromEntries(ids.filter((id) => id !==
 /** Cards answered today, so none is due. */
 const freshFor = (ids: string[]) => Object.fromEntries(ids.filter((id) => id !== 'っ').map((id) => [id, markKnown(day(23, 8))]));
 const reviews = (steps: RideStep[]) => steps.filter((step) => step.review);
-const rightOption = (pack: Pack, step: RideStep) => pack.items[step.item]![step.type === 'recognise' ? 'reading' : 'meaning'];
+const rightOption = (pack: Pack, step: RideStep) => pack.items[step.item]![step.type === 'recognise' ? 'reading' : step.type === 'recall' ? 'text' : 'meaning'];
 
 test('a new line starts empty', () => {
   assert.deepEqual(newProgress(), { cards: {}, stop: 0, step: 0, rides: 0, placed: false });
@@ -43,15 +43,77 @@ test('stop steps are grouped by their type', () => {
   const groups = Object.fromEntries(
     [japanese, spanish].flatMap((pack) => allStops(pack).flatMap((_, stop) => firstSteps(context(pack, { stop })).map((step) => [step.type, step.group]))),
   );
-  assert.deepEqual(groups, { trace: 'trace', recognise: 'recognise', meaning: 'meaning', build: 'build', read: 'read', order: 'order' });
+  assert.deepEqual(groups, { trace: 'trace', recognise: 'recognise', meaning: 'meaning', build: 'build', recall: 'recall', read: 'read', order: 'order' });
 });
 
 test('each item is introduced before its first step, and only then', () => {
   const steps = firstSteps(context(japanese));
   const introduced = steps.flatMap((step) => step.introduce);
-  assert.deepEqual(introduced, allStops(japanese)[0]!.items);
+  assert.deepEqual([...introduced].sort(), [...allStops(japanese)[0]!.items].sort());
   assert.deepEqual(steps[0]!.introduce, ['あ']);
   assert.deepEqual(steps[5]!.introduce, []);
+});
+
+test('a few new words are met before any of them is asked, and the last one met is not asked first', () => {
+  for (const pack of [japanese, spanish]) {
+    for (const [stop] of allStops(pack).entries()) {
+      const steps = firstSteps(context(pack, { cards: freshFor(stopItems(pack, 0, stop)), stop }));
+      const words = steps.filter((step) => step.introduce.some((id) => pack.items[id]!.kind !== 'character'));
+      for (const step of words) {
+        const about = `${step.key} ${step.introduce}`;
+        assert.ok(step.introduce.filter((id) => id !== 'っ').length <= 3, about);
+        // A stop with a single new word has no other to put in between.
+        const fresh = allStops(pack)[stop]!.items.filter((id) => pack.items[id]!.kind !== 'character');
+        if (fresh.length > 1) assert.notEqual(step.introduce.at(-1), step.item, about);
+      }
+    }
+  }
+  assert.deepEqual(firstSteps(context(japanese, { step: 10 }))[0]!.introduce.length, 3);
+});
+
+test('four new words are met as two and two', () => {
+  const item = (id: string) => ({ id, kind: 'word' as const, text: id, reading: id, meaning: `the ${id}`, source: 'test', reviewed: false });
+  const ids = ['a', 'b', 'c', 'd'];
+  const pack: Pack = {
+    ...spanish, items: Object.fromEntries(ids.map((id) => [id, item(id)])),
+    units: [{ id: 'u', name: 'u', stops: [{ id: 's', name: 's', title: 's', summary: 's', items: ids, steps: ids.map((id) => ({ type: 'meaning' as const, item: id })) }] }],
+  };
+  assert.deepEqual(firstSteps(context(pack)).map((step) => step.introduce), [['b', 'a'].reverse(), [], ['c', 'd'], []]);
+});
+
+test('a word is recalled among words that mean something else', () => {
+  for (const pack of [japanese, spanish]) {
+    const all = allStops(pack);
+    const steps = all.flatMap((_, stop) => firstSteps(context(pack, { cards: freshFor(stopItems(pack, 0, stop)), stop }))).filter((step) => step.type === 'recall');
+    assert.ok(steps.length > 10);
+    for (const step of steps) {
+      const { text, meaning } = pack.items[step.item]!;
+      assert.ok(new Set(step.options).size === step.options!.length && step.options!.length >= 2, step.key);
+      assert.ok(step.options!.includes(text), step.key);
+      const others = Object.values(pack.items).filter((each) => each.text !== text && step.options!.includes(each.text));
+      assert.ok(others.every((each) => each.meaning !== meaning), step.key);
+    }
+  }
+});
+
+test('a missed question comes back as practice, its answers in another order', () => {
+  const step = firstSteps(context(japanese)).find((each) => each.type === 'recognise')!;
+  const [once, twice] = [askAgain(step, 1), askAgain(step, 2)];
+  assert.deepEqual([once.type, once.item, once.review, once.group, once.introduce], [step.type, step.item, true, 'review', []]);
+  assert.equal(new Set([step.key, once.key, twice.key]).size, 3);
+  assert.deepEqual([...once.options!].sort(), [...step.options!].sort());
+  assert.notDeepEqual([once.options, twice.options], [step.options, step.options]);
+});
+
+test('it waits for three others, and never stands next to its own word', () => {
+  const coming = (...items: string[]) => items.map((item) => ({ item }) as RideStep);
+  assert.equal(againAfter(coming('b', 'c', 'd', 'e'), 'a'), 3);
+  assert.equal(againAfter(coming('b', 'c'), 'a'), 2);
+  assert.equal(againAfter(coming('b', 'c', 'a', 'd', 'e'), 'a'), 4);
+  assert.equal(againAfter(coming('b', 'c', 'd', 'a', 'e'), 'a'), 5);
+  assert.equal(againAfter(coming('b'), 'a'), undefined);
+  assert.equal(againAfter(coming('b', 'c', 'a'), 'a'), undefined);
+  assert.equal(againAfter([], 'a'), undefined);
 });
 
 test('an item with a card is not introduced again', () => {
@@ -63,7 +125,7 @@ test('an item with no step of its own is introduced with the item listed after i
   const stop = allStops(japanese).length - 1;
   const cards = freshFor(stopItems(japanese, 0, stop));
   const steps = firstSteps(context(japanese, { cards, stop }));
-  assert.deepEqual(steps[0]!.introduce, ['っ', 'きって']);
+  assert.deepEqual(steps[0]!.introduce, ['っ', 'がっこう', 'きって', 'ざっし']);
   assert.equal(steps.flatMap((step) => step.introduce).filter((id) => id === 'っ').length, 1);
   // Resuming after that step does not show it again.
   const resumed = firstSteps(context(japanese, { cards: { ...cards, ...freshFor(['きって']) }, stop, step: 1 }));
@@ -98,13 +160,12 @@ test('due items come first, 14 at most for 7 minutes', () => {
   assert.equal(new Set(steps.map((step) => step.key)).size, steps.length);
 });
 
-test('characters are reviewed by recognising, words by meaning or reading in turn, phrases by meaning', () => {
+test('characters are reviewed by recognising, words by meaning, reading and recalling in turn, phrases by meaning and recalling', () => {
   const words = firstSteps(context(japanese, { cards: cardsFor(['い', 'いえ', 'あう', 'あお']), stop: 1 }));
   assert.deepEqual(reviews(words).map((step) => [step.item, step.type, step.ask]), [
     ['い', 'recognise', undefined],
-    // いえ and あう have read steps; あお is only ever built, so it is asked for its meaning.
     ['いえ', 'read', 'reading'],
-    ['あう', 'meaning', undefined],
+    ['あう', 'recall', undefined],
     ['あお', 'meaning', undefined],
   ]);
   const phrases = firstSteps(context(spanish, { cards: cardsFor(['casa', 'mesa', 'por favor', 'buenos días']), stop: 3 }));
@@ -112,7 +173,7 @@ test('characters are reviewed by recognising, words by meaning or reading in tur
     ['casa', 'meaning', undefined],
     ['mesa', 'read', 'text'],
     ['por favor', 'meaning', undefined],
-    ['buenos días', 'meaning', undefined],
+    ['buenos días', 'recall', undefined],
   ]);
 });
 
@@ -259,7 +320,7 @@ function coin() {
 
 function answerFor(pack: Pack, step: RideStep, right: boolean): string | string[] {
   const item = pack.items[step.item]!;
-  if (step.type === 'recognise' || step.type === 'meaning') {
+  if (step.type === 'recognise' || step.type === 'meaning' || step.type === 'recall') {
     return right ? rightOption(pack, step) : step.options!.find((option) => option !== rightOption(pack, step))!;
   }
   if (step.type === 'build' || step.type === 'order') return right ? step.answer! : [...step.answer!].reverse().concat('x');
@@ -298,13 +359,15 @@ for (const [name, pack] of Object.entries(PACKS)) {
           assert.notEqual(step.item, 'っ');
           assert.equal(step.review, step.group === 'review', about);
           assert.notEqual(step.item, last, `${about}: twice running`);
-          if (step.type === 'recognise' || step.type === 'meaning') {
+          if (step.type === 'recognise' || step.type === 'meaning' || step.type === 'recall') {
             // Four, unless the course has not reached that many of this kind yet.
             const stopIndex = stops.findIndex((stop) => stop.items.includes(step.item));
             const reachable = new Set([...taught, ...stops[stopIndex]!.items]);
             const answers = new Set([...reachable].map((id) => pack.items[id]!)
               .filter((item) => item.kind === pack.items[step.item]!.kind && item.id !== 'っ')
-              .map((item) => item[step.type === 'recognise' ? 'reading' : 'meaning']));
+              // Another word for the same thing would be right too.
+              .filter((item) => step.type !== 'recall' || item.id === step.item || item.meaning !== pack.items[step.item]!.meaning)
+              .map((item) => item[step.type === 'recognise' ? 'reading' : step.type === 'recall' ? 'text' : 'meaning']));
             assert.equal(step.options!.length, Math.max(2, Math.min(4, answers.size)), about);
             assert.equal(new Set(step.options).size, step.options!.length, about);
             assert.ok(step.options!.every((option) => answers.has(option)), about);

@@ -14,21 +14,23 @@ import { assertSound, choose, heading, labels, learner, phase, root, SIZES, star
 
 const japanese = allStops(packs.japanese);
 
-/** Answers this many steps of the running ride through the bridge, the first meaning asked wrongly when `miss`. */
+/** Answers this many of the course's own steps through the bridge, the first meaning asked wrongly when `miss`. */
 const answer = (app: Driver, count: number, miss = false) => app.js(`(async () => {
   let missed = ${!miss}, left = ${count};
   let { steps, pack } = await app.startRide();
   while (left > 0 && steps.length) {
-    for (const step of steps.slice(0, left)) {
-      const item = pack.items[step.item];
+    for (let i = 0; i < steps.length && left > 0; i++) {
+      const step = steps[i], item = pack.items[step.item];
       if (step.type === 'trace') await app.traced(step.key, true);
       else {
-        let right = step.type === 'recognise' ? item.reading : step.type === 'meaning' ? item.meaning
-          : step.answer ?? (step.ask === 'reading' ? item.reading : item.text);
+        let right = { recognise: item.reading, meaning: item.meaning, recall: item.text }[step.type]
+          ?? step.answer ?? (step.ask === 'reading' ? item.reading : item.text);
         if (!missed && step.type === 'meaning') { right = 'no such thing'; missed = true; }
-        await app.answer(step.key, right);
+        const { again } = await app.answer(step.key, right);
+        // A missed question comes back, which moves nothing on.
+        if (again) steps.splice(i + 1 + again.after, 0, again.step);
       }
-      left--;
+      if (!step.key.startsWith('again:')) left--;
     }
     if (left > 0) steps = await app.more();
   }
@@ -42,7 +44,7 @@ function fresh(stop: string, step: number, change: Partial<AppState> = {}, line:
   return state;
 }
 
-/** A free ride of this many answers, ended with End Ride. */
+/** A free ride of this many answers, ended with End Ride, up to its last sign. */
 async function ride(t: TestContext, o: Start, count: number, miss = false) {
   const started = await start(t, o);
   const { app } = started;
@@ -52,8 +54,17 @@ async function ride(t: TestContext, o: Start, count: number, miss = false) {
   if (count) await answer(app, count, miss);
   await choose(app, /^(End Ride|Yolculuğu Bitir)$/);
   await app.wait(phase('arrived'), 10_000);
+  await app.wait(OVER);
   return started;
 }
+
+/** The last sign takes input. */
+const OVER = `document.getElementById('ui').dataset.state === 'over' && document.getElementById('ui').dataset.ready !== undefined`;
+const toToday = async (app: Driver) => {
+  await choose(app, /^(Back to Today|Bugün Sayfasına Dön)$/);
+  await app.wait(`document.querySelector('.line') !== null`);
+};
+const steps = (stop: number) => japanese[stop]!.steps.length;
 
 /** Each stop of the line as a screen reader reads it. */
 const read = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('.line li')].map((li) =>
@@ -89,9 +100,9 @@ test('Today shows every stop of the unit, with the current one’s share of step
   assert.equal(await text(app, '.sect span'), '1 of 18 stops done');
   const said = await read(app);
   assert.equal(said.length, 18);
-  assert.deepEqual(said.slice(0, 3), ['あ, done', 'か, you’re here, 59% done', 'さ, to come']);
+  assert.deepEqual(said.slice(0, 3), ['あ, done', `か, you’re here, ${Math.round(1300 / steps(1))}% done`, 'さ, to come']);
   assert.equal(await text(app, '.line .here em'), 'you’re here');
-  assert.equal(await app.js(`document.querySelector('.line .here').style.getPropertyValue('--part')`), '59');
+  assert.equal(await app.js(`document.querySelector('.line .here').style.getPropertyValue('--part')`), String(Math.round(1300 / steps(1))));
   assert.equal(await app.js(`document.querySelector('.line b').lang`), 'ja');
   assert.equal(await app.js(`document.querySelectorAll('.line .did i svg').length`), 1);
   await atEverySize(app, async () => {
@@ -161,86 +172,86 @@ test('the five stops of a course with longer names are all there, whole', async 
   }
 });
 
-for (const [from, count, sentence] of [
-  [0, 5, 'You started か.'],
-  [8, 3, 'You got past halfway in か.'],
-  [17, 2, 'You nearly finished か.'],
-  [20, 2, 'You finished か.'],
-  [20, 5, 'You finished か and started さ.'],
-  [21, 25, 'You finished か and さ, and started た.'],
+for (const [what, count, line] of [
+  ['only signs', 5, '5 new signs. All remembered.'],
+  ['one sign', 1, '1 new sign. All remembered.'],
+  ['nothing', 0, 'Your place is saved.'],
 ] as const) {
-  test(`after ${count} steps from step ${from}: “${sentence}”`, async (t) => {
-    const { app } = await ride(t, { state: fresh('hiragana-ka', from), reducedMotion: true }, count);
-    assert.equal(await text(app, '.head p'), sentence);
+  test(`the end of a ride with ${what} says “${line}”`, async (t) => {
+    const { app } = await ride(t, { state: fresh('hiragana-ka', 0), reducedMotion: true }, count);
     // Ended with End Ride, so not the day's ride yet.
-    assert.equal(await text(app, 'h1'), 'Ride over.');
-    assert.equal(await app.js(`document.querySelector('.head p .course-text').lang`), 'ja');
+    assert.equal(await text(app, '#face h1'), 'Ride over.');
+    assert.equal(await text(app, '#face p'), line);
+    assert.deepEqual(await all(app, '#win button'), count ? ['Back to Today', 'See the Words'] : ['Back to Today']);
+    assert.equal(await text(app, '[role=timer]'), '', 'no PC to open, and so no countdown');
   });
 }
 
-test('the finish screen says what was done, and what comes back', async (t) => {
-  const { app } = await ride(t, { state: fresh('hiragana-ka', 0) }, 22 + 13, true);
-  // The ticks, the ring and the signs are still to land.
-  const hidden = () => app.js<number>(`[...document.querySelectorAll('.signs li, .wds li, .backs li, .line i')].filter((el) => el.style.opacity === '0').length`);
-  assert.ok((await hidden()) > 0);
-  assert.equal(await text(app, '.head p'), 'You finished か and got past halfway in さ.');
-  assert.equal(await text(app, '.sum h2'), 'What You Did Today');
-  const signs = await all(app, '.signs li');
-  const words = await all(app, '.wds b');
-  assert.deepEqual(await all(app, '.sum h3'), [`${signs.length + words.length} right first time`, '1 comes back tomorrow']);
-  assert.ok(signs.includes('か') && signs.includes('き'), signs.join());
-  assert.deepEqual(await all(app, '.backs b'), ['あか']);
-  assert.equal(await text(app, '.backs li'), 'あかakared');
-  assert.ok(!words.includes('あか'), 'answered right later, and still only among what comes back');
+test('the words of the ride are shown when asked for, what comes back first', async (t) => {
+  const { app } = await ride(t, { state: fresh('hiragana-ka', 0) }, steps(1), true);
+  const words = japanese[1]!.items.length - 5;
+  assert.equal(await text(app, '#face p'), `5 new signs and ${words} new words. 1 to practise again tomorrow.`);
+  assert.equal(await app.js(`document.querySelectorAll('.learnt').length`), 0);
+  await atEverySize(app);
+  await choose(app, /^See the Words$/);
+  assert.deepEqual(await all(app, '#win button'), ['Back to Today']);
+  const rows = await all(app, '.learnt li');
+  assert.equal(rows.length, 5 + words);
+  assert.match(rows[0]!, /again tomorrow$/);
+  assert.equal(rows.filter((row) => row.includes('again tomorrow')).length, 1);
+  assert.equal(await app.js(`document.querySelector('.learnt b').lang`), 'ja');
+  assert.equal(await app.js(`document.activeElement.className`), 'learnt');
+  await atEverySize(app);
+});
+
+test('Today after a ride shows how far the line has got', async (t) => {
+  const { app } = await ride(t, { state: fresh('hiragana-ka', 0) }, steps(1) + 13);
+  await toToday(app);
   assert.equal(await text(app, '.sect span'), '2 of 18 stops done');
   assert.deepEqual(await all(app, '.line em'), ['done today', 'you’re here']);
   // A stop finished today is read as that, and only once.
   assert.deepEqual((await read(app)).slice(0, 2), ['あ, done', 'か, done today']);
-  assert.match(await text(app, '.pass small'), /Ride 1$/);
+  assert.match(await text(app, '.pass small'), /Ride 2$/);
   assert.ok((await labels(app)).includes('Ride Again'));
-  // What was done comes before the week, so it is also first where the two are one under the other.
-  assert.deepEqual(await all(app, '.cols h2'), ['What You Did Today', 'This Week']);
-  // Once it has all landed.
+  assert.deepEqual(await all(app, '.cols h2'), ['This Week', 'Coming Back Next']);
+  assert.equal(await app.js(`document.getElementById('ui').hidden`), true);
+  // The ticks and the ring land.
   await sleep(2500);
-  assert.equal(await hidden(), 0);
+  assert.equal(await app.js(`[...document.querySelectorAll('.line i')].filter((el) => el.style.opacity === '0').length`), 0);
   await atEverySize(app);
 });
 
-test('a finish screen with about forty items scrolls under its heading', async (t) => {
+test('about forty words scroll on their sign, with the button in sight', async (t) => {
   const state = fresh('hiragana-a', 0, { settings: { ...learner().settings, minutes: 10 } });
   const { app } = await ride(t, { state, size: [760, 760], reducedMotion: true }, 100);
-  const items = await app.js<number>(`document.querySelectorAll('.signs li, .wds li, .backs li').length`);
+  await choose(app, /^See the Words$/);
+  const items = await app.js<number>(`document.querySelectorAll('.learnt li').length`);
   assert.ok(items >= 35, String(items));
-  await app.js(`document.querySelector('.page').scrollTop = 9999`);
-  await sleep(300);
-  const [top, page, button, bottom] = await app.js<number[]>(`(() => {
-    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-    return [box('.head').top, box('.page').top, box('.go button').bottom, box('.page').bottom];
+  const [content, room, button, bottom] = await app.js<number[]>(`(() => {
+    const list = document.querySelector('.learnt');
+    return [list.scrollHeight, list.clientHeight, document.getElementById('next').getBoundingClientRect().bottom, document.getElementById('win').getBoundingClientRect().bottom];
   })()`);
-  assert.ok(Math.abs(top! - page!) < 1, 'the heading stays at the top');
+  assert.ok(content! > room!, `${content} in ${room}`);
   assert.ok(button! < bottom!);
   await assertSound(app);
 });
 
 test('with less motion everything stands where it belongs at once', async (t) => {
-  const { app } = await ride(t, { state: fresh('hiragana-ka', 20), reducedMotion: true }, 5);
-  assert.deepEqual(await app.js(`[...document.querySelectorAll('.page *')].filter((el) => el.style.opacity === '0' || /translate3d\\((?!0px, ?0px)/.test(el.style.transform)).map((el) => el.tagName + ' ' + el.className + ' ' + el.style.cssText)`), []);
+  const { app } = await ride(t, { state: fresh('hiragana-ka', steps(1) - 2), reducedMotion: true }, 5);
+  const moved = (within: string) => app.js(`[...document.querySelectorAll('${within}')].filter((el) => el.style.opacity === '0' || /translate3d\\((?!0px, ?0px)/.test(el.style.transform)).map((el) => el.tagName + ' ' + el.className + ' ' + el.style.cssText)`);
+  assert.deepEqual(await moved('#win *'), []);
+  await toToday(app);
+  assert.deepEqual(await moved('.page *'), []);
 });
 
 test('an extra ride is “Ride over.”, and moves nothing', async (t) => {
   const state = learner({ days: withToday({ status: 'done' }) });
   const { app } = await ride(t, { state, reducedMotion: true }, 6);
-  await heading(app, 'Ride over.');
-  assert.match(await text(app, '.head p'), /^You practised (\d+ signs?)?( and )?(\d+ words?)?\.$/);
-  assert.equal(await text(app, '.sum h2'), 'What You Did on This Ride');
+  assert.equal(await text(app, '#face h1'), 'Ride over.');
+  assert.match(await text(app, '#face p'), /^You practised (\d+ signs?)?( and )?(\d+ words?)?\. All remembered\.$/);
+  await toToday(app);
   assert.deepEqual(await all(app, '.line em'), ['you’re here']);
-  assert.match(await text(app, '.pass small'), /Ride 9$/);
-});
-
-test('a ride ended with nothing answered keeps what comes back', async (t) => {
-  const { app } = await ride(t, { state: learner({ days: withToday({ status: 'done' }) }), reducedMotion: true }, 0);
-  assert.equal(await text(app, '.head p'), 'Your place is saved.');
-  assert.deepEqual(await all(app, '.cols h2'), ['This Week', 'Coming Back Next']);
+  assert.match(await text(app, '.pass small'), /Ride 10$/);
 });
 
 test('a free ride that runs past 04:00 into an open day is “Ride over.”', async (t) => {
@@ -256,54 +267,64 @@ test('a free ride that runs past 04:00 into an open day is “Ride over.”', as
   }
   await app.wait(phase('arrived'), 10_000);
   assert.equal(await app.js(`app.snapshot().then((s) => s.result.complete && !s.result.extra && s.week[s.today].state === 'today')`), true);
-  assert.equal(await text(app, 'h1'), 'Ride over.');
+  assert.equal(await text(app, '#face h1'), 'Ride over.');
 });
 
-test('the last stop of the line has its own sentence, and nowhere left to be', async (t) => {
+test('after the last stop of the line there is nowhere left to be', async (t) => {
   const last = japanese.at(-1)!;
   const { app } = await ride(t, { state: fresh(last.id, 0), reducedMotion: true }, last.steps.length);
-  assert.equal(await text(app, '.head p'), `You finished ${last.name}. That was the last stop on the line.`);
+  await toToday(app);
+  assert.equal(await text(app, '.page h1'), 'You’ve reached the end of the line.');
   assert.equal(await text(app, '.sect span'), '18 of 18 stops done');
   assert.deepEqual(await all(app, '.line em'), ['done today']);
   assert.equal((await read(app)).filter((each) => each.includes(', done')).length, 18);
   await atEverySize(app);
-  // A ride of practice goes to the last stop.
+  // There is still practice to ride for.
   await choose(app, /^Ride Again$/);
   await app.wait(phase('riding'));
-  await app.wait(`document.querySelector('.stops .step') !== null`);
-  assert.equal((await all(app, '.stops .step')).at(-1), last.name);
+  await app.wait(`document.getElementById('ui').dataset.state === 'asking'`);
 });
 
-test('a locked ride with nothing left to do is done for today, and arrives at the stop you are at', async (t) => {
-  const state = at('japanese', 'hiragana-ka', 20, { change: { days: withToday({ status: 'partial', secondsLeft: 60 }) } });
+test('a locked ride is done for today, counts down to the PC, and waits longer for who reads the words', async (t) => {
+  const state = at('japanese', 'hiragana-ka', steps(1) - 2, { change: { days: withToday({ status: 'partial', secondsLeft: 60 }) } });
   const { app } = await start(t, { state });
   await app.wait(phase('due'));
   await choose(app, /^Depart$/);
   await app.wait(phase('riding'));
-  await app.wait(`document.querySelector('.stops .step') !== null`);
-  assert.equal((await all(app, '.stops .step')).at(-1), 'か');
+  await app.wait(`document.getElementById('ui').dataset.state === 'asking'`);
   await answer(app, 2);
   // As the screen does when main has no more to give, and then drawn again from main.
   await app.js(`app.endRide().then(() => true)`);
   await app.js(`location.reload()`);
   await app.wait(phase('arrived'), 10_000);
+  await app.wait(OVER);
   await heading(app, 'Done for today.');
-  assert.ok((await labels(app)).includes('Open My PC'));
+  assert.deepEqual(await all(app, '#win button'), ['Open My PC', 'See the Words']);
+  const left = async () => Number((await text(app, '[role=timer] b')).split(':')[1]);
+  assert.equal(await text(app, '[role=timer] span'), 'PC opens in');
+  const before = await left();
+  assert.ok(before <= 12, String(before));
+  await sleep(1500);
+  assert.ok((await left()) < before);
+  await choose(app, /^See the Words$/);
+  await sleep(1200);
+  assert.ok((await left()) > 30);
+  await choose(app, /^Open My PC$/);
+  await app.wait(phase('free'));
+  await app.wait(`document.querySelector('.line .here') !== null`);
   assert.equal(await text(app, '.line .here b'), 'さ');
 });
 
-test('the finish screen follows the interface into Turkish', async (t) => {
-  const { app } = await ride(t, { state: fresh('hiragana-ka', 0), reducedMotion: true }, 22 + 13, true);
-  await app.js(`document.querySelector('[data-page=settings]').click()`);
-  await app.wait(`document.querySelector('[data-ui=tr]') !== null`);
-  await app.js(`document.querySelector('[data-ui=tr]').click()`);
-  await app.wait(`document.documentElement.lang === 'tr'`);
-  await app.js(`document.querySelector('[data-page=today]').click()`);
-  await app.wait(`document.querySelector('.sum') !== null`);
-  assert.equal(await text(app, 'h1'), 'Yolculuk bitti.');
-  assert.equal(await text(app, '.head p'), 'か durağını bitirdin, さ durağının yarısını geçtin.');
+test('the end of a ride and Today after it are in Turkish', async (t) => {
+  const { app } = await ride(t, { state: inTurkish(fresh('hiragana-ka', 0)), reducedMotion: true }, steps(1) + 13, true);
+  assert.equal(await text(app, '#face h1'), 'Yolculuk bitti.');
+  assert.match(await text(app, '#face p'), /^\d+ yeni .+ öğrendin\. Yarın tekrar çalışacakların: 1\.$/);
+  await assertScreen(app);
+  await choose(app, /^Kelimeleri Gör$/);
+  assert.match((await all(app, '.learnt li'))[0]!, /yarın tekrar$/);
+  await assertScreen(app);
+  await toToday(app);
   assert.equal(await text(app, '.sect span'), '18 duraktan 2 tanesi bitti');
-  assert.equal(await text(app, '.sum h2'), 'Bugün Ne Yaptın?');
   assert.deepEqual(await all(app, '.line em'), ['bugün bitti', 'buradasın']);
   await assertScreen(app);
 });

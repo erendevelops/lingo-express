@@ -1,5 +1,5 @@
 // The dashboard: a sidebar that is a stretch of line, with a small train at the chosen stop, and the page
-// beside it. In a ride the same line carries the ride's steps.
+// beside it. In a ride both make way for the window.
 import type { Snapshot } from '../shared/types.ts';
 import { app } from './bridge.ts';
 import { courseText, h, svg } from './dom.ts';
@@ -9,11 +9,10 @@ import { settingsPage } from './pages/settings.ts';
 import { todayPage } from './pages/today.ts';
 import { wordsPage } from './pages/words.ts';
 import type { Scene } from './scene.ts';
-import { isMuted, setMuted, snd } from './sound.ts';
-import { clockLocale, t } from './text/index.ts';
+import { snd } from './sound.ts';
+import { t } from './text/index.ts';
 
 export type PageId = 'today' | 'map' | 'words' | 'settings';
-export interface RideSidebar { at(groups: string[], place: number): void; time(secondsLeft: number, held: boolean): void; arriving(station: string): void }
 /** What the pages can ask of the app. */
 export interface ShellContext {
   scene: Scene;
@@ -54,7 +53,6 @@ export function initShell(c: ShellContext): void {
   addEventListener('pointerdown', (event) => {
     if (!(event.target as Element).closest?.('.linepick')) shutMenu();
   });
-  addEventListener('resize', fitRide);
 }
 
 const part = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -64,9 +62,10 @@ const EXIT = () => svg(['M4 26V4h13v22zM21 10l5 5-5 5M12 15h13'], { box: '0 0 30
 function riding(on: boolean) {
   part('#dash').classList.toggle('ride', on);
   part('#ui').hidden = part('#scene').hidden = !on;
-  part('.page').inert = on;
-  // A ride's words and window do not stay behind, unseen, once it is over.
-  if (!on) for (const each of ['#win', '#msg', '#sill']) part(each).replaceChildren();
+  part('.page').inert = part('.side').inert = on;
+  // Nothing of the ride before stays on the window, seen or unseen.
+  for (const each of ['#face', '#msg', '#sill', '#prog']) part(each).replaceChildren();
+  part('#win').classList.remove('quiet', 'misted');
 }
 
 function sidebar(label: string, pick: HTMLElement, stops: HTMLElement[], foot: (HTMLElement | null)[]) {
@@ -250,15 +249,13 @@ export function showPages(s: Snapshot, page?: PageId, still = false): void {
   riding(false);
   let wanted = page ?? current;
   if (s.locked && wanted === 'settings') wanted = 'today';
-  // Until the ride just ridden has opened the PC, its line stays.
-  const opening = s.phase === 'arrived' && s.result!.opensPc;
   const leave = s.locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), t().shell.close);
-  sidebar(t().shell.main, linePick(s, !s.locked && !opening), PAGES.map(([id]) => stopButton(s, id)), [leave]);
+  sidebar(t().shell.main, linePick(s, !s.locked), PAGES.map(([id]) => stopButton(s, id)), [leave]);
   turn(s, wanted, undefined, still);
   if (!still) focusPage();
 }
 
-// Steps: a ride's, and the welcome's
+// The welcome's steps
 
 /** The line of steps, the train at the one being done. */
 function steps(labels: (string | HTMLElement)[]) {
@@ -283,77 +280,12 @@ export function showSteps(s: Snapshot, labels: string[], place: number): void {
   line.at(place);
 }
 
-/** Narrow windows have the sidebar above the ride's window. */
-function fitRide() {
-  if (part('#dash').classList.contains('ride')) part('#ui').style.setProperty('--top', `${part('.side').offsetHeight + 14}px`);
-}
-
-const SPEAKER = 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z';
-
-function muteButton(): HTMLElement {
-  const button = h('button', { type: 'button', class: 'icon', 'data-press': true, 'aria-label': t().shell.muteSounds });
-  const paint = () => {
-    const waves = isMuted() ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11';
-    button.replaceChildren(svg([SPEAKER, waves], { width: 2.4 }));
-    button.setAttribute('aria-pressed', String(isMuted()));
-  };
-  button.onclick = () => {
-    setMuted(!isMuted());
-    paint();
-  };
-  paint();
-  return button;
-}
-
-const clockTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-
-/** No more groups of a ride than this are on the line at once. */
-const GROUPS_SHOWN = 6;
-
-export function showRide(destination: string, locked: boolean): RideSidebar {
+/** The window of a ride takes the whole screen. */
+export function showWindow(): void {
   riding(true);
   shutMenu();
   // The page that was left goes once it has faded out.
   setTimeout(() => {
     if (part('#dash').classList.contains('ride')) part('.page').replaceChildren();
   }, 600);
-  const destinationStop = courseText('span', destination, latest.line.manifest.lang);
-  let line = steps([destinationStop]);
-  let shown = '';
-  const time = h('b');
-  const eta = h('span');
-  const timer = h('div', { role: 'timer', 'aria-label': t().shell.timeLeft }, time, eta);
-  const end = locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => context.endRide() }, EXIT(), t().shell.endRide);
-  markY = 0;
-  sidebar(t().shell.todaysRide, linePick(latest, false), line.stops, [h('div', { class: 'clock' }, timer, muteButton()), end]);
-  part('.stops').style.setProperty('--n', '1');
-  return {
-    at(groups, place) {
-      // One group stays behind the train, and the destination is always at the end.
-      const from = Math.max(0, Math.min(place - 1, groups.length - GROUPS_SHOWN));
-      const labels = groups.slice(from, from + GROUPS_SHOWN);
-      if (JSON.stringify(labels) !== shown) {
-        shown = JSON.stringify(labels);
-        line = steps([...labels, destinationStop]);
-        const stops = part('.stops');
-        for (const stop of stops.querySelectorAll('.step')) stop.remove();
-        stops.prepend(...line.stops);
-        stops.style.setProperty('--n', String(line.stops.length));
-        fitRide();
-      }
-      // The destination follows the last group, however many are out of sight.
-      line.at(place >= groups.length ? labels.length : place - from);
-    },
-    time(secondsLeft, held) {
-      const seconds = Math.max(0, Math.ceil(secondsLeft));
-      time.textContent = clockTime(seconds);
-      const arrival = new Date(Date.now() + seconds * 1000).toLocaleTimeString(clockLocale(), { hour: 'numeric', minute: '2-digit' });
-      eta.textContent = held ? t().shell.waiting : t().shell[locked ? 'pcOpens' : 'arrives'](arrival);
-    },
-    // The ride may have gone on past the stop it set out for.
-    arriving(station) {
-      eta.textContent = t().shell.arriving;
-      destinationStop.textContent = station;
-    },
-  };
 }

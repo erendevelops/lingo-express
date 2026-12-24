@@ -5,7 +5,6 @@ import { app, plain } from '../bridge.ts';
 import { languageChoice, lever, toggle } from '../controls.ts';
 import { announce, button, courseText, h } from '../dom.ts';
 import { calm, set, spring } from '../motion.ts';
-import { question as questionFor } from '../lessons/recognise.ts';
 import type { Scene } from '../scene.ts';
 import { showSteps } from '../shell.ts';
 import { snd } from '../sound.ts';
@@ -206,7 +205,8 @@ export function showWelcome(first: Snapshot, context: WelcomeContext): void {
       }
     };
     const tickets = choiceTickets(step.options ?? [], (option) => void answer(option));
-    const [title, sentence] = questionFor(step.type === 'recognise' ? 'reading' : 'meaning');
+    const ask = t().choice;
+    const [title, sentence] = step.type === 'recognise' ? [ask.whichStation, ask.pickSound] : [ask.signSays, ask.pickMeaning];
     show('check', title, sentence,
       [
         h('div', { class: 'tickets' }, ...tickets),

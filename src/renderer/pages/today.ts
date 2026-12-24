@@ -1,61 +1,13 @@
-// Today: the next stop, the window, the line of stops, the commuter pass and what comes back. After a
-// ride it says what was done.
-import type { LineInfo, RideResult, Snapshot } from '../../shared/types.ts';
+// Today: the next stop, the window, the line of stops, the commuter pass and what comes back.
+import type { LineInfo, Snapshot } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
-import { announce, backOn, button, courseText, h, svg } from '../dom.ts';
+import { announce, backOn, button, courseText, h } from '../dom.ts';
 import { lineOfStops } from '../line.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import type { Station } from '../scene.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
-
-const COUNTDOWN_SECONDS = 12;
-
-// The countdown to the PC opening, which outlasts the page it is shown on.
-
-let countdown: { left: number; timer: ReturnType<typeof setInterval> | undefined; failed?: boolean } | undefined;
-
-function paintCountdown() {
-  const label = document.getElementById('auto');
-  if (!label || !countdown) return;
-  label.textContent = countdown.failed ? t().today.notOpened : countdown.timer ? t().today.opensIn(countdown.left) : '';
-}
-
-async function openNow(context: ShellContext) {
-  if (countdown) {
-    clearInterval(countdown.timer);
-    countdown.timer = undefined;
-  }
-  paintCountdown();
-  snd.open();
-  try {
-    await app.openPc();
-  } catch (error) {
-    console.warn(error);
-    if (countdown) countdown.failed = true;
-    announce(t().today.notOpened);
-    return paintCountdown();
-  }
-  await context.refresh();
-}
-
-/** Starts once for each arrival. */
-export function startCountdown(context: ShellContext): void {
-  if (countdown) return paintCountdown();
-  countdown = { left: COUNTDOWN_SECONDS, timer: undefined };
-  countdown.timer = setInterval(() => {
-    countdown!.left--;
-    if (countdown!.left <= 0) void openNow(context);
-    else paintCountdown();
-  }, 1000);
-  paintCountdown();
-}
-
-export function stopCountdown(): void {
-  clearInterval(countdown?.timer);
-  countdown = undefined;
-}
 
 // What the window shows
 
@@ -79,22 +31,13 @@ export function arrivalStation(s: Snapshot): Station {
 
 // The parts of the page
 
-/** After a ride its own number, before one the next. */
-const rideNumber = (s: Snapshot) => {
-  const { rides } = s.lines.find((line) => line.id === s.line.manifest.id)!;
-  return s.phase === 'arrived' ? rides : rides + 1;
-};
+/** The number of the next ride. */
+const rideNumber = (s: Snapshot) => s.lines.find((line) => line.id === s.line.manifest.id)!.rides + 1;
 
 function headline(s: Snapshot): { title: (string | Node)[]; text: (string | Node)[] } {
   const { lang } = s.line.manifest;
   const named = (name: string) => courseText('span', name, lang);
   const words = t().today;
-  const result = s.phase === 'arrived' ? s.result : undefined;
-  if (result) {
-    // A free ride over 04:00 ends on a day that it was not ridden on.
-    const title = result.complete && !result.extra && s.week[s.today]!.state === 'done' ? words.doneToday : words.rideOver;
-    return { title: [title], text: summary(s, result, named) };
-  }
   const next = nextStop(s.line)?.name;
   const title = next === undefined ? [words.endOfLine] : words.nextStop(named(next));
   const today = s.week[s.today]!.state;
@@ -107,38 +50,12 @@ function headline(s: Snapshot): { title: (string | Node)[]; text: (string | Node
   return { title, text: last === undefined ? [words.rideAhead(rideNumber(s))] : words.rideAfter(rideNumber(s), named(last)) };
 }
 
-/** What the ride did, by the names of the stops, or else by what it asked about. */
-function summary(s: Snapshot, result: RideResult, named: (name: string) => HTMLElement): (string | Node)[] {
-  const words = t().today;
-  const { stops, place } = s.line;
-  const stop = (id: string) => named(stops.find((each) => each.id === id)!.name);
-  const parts: (string | Node)[][] = [];
-  if (result.reached.length) parts.push(words.finished(result.reached.map(stop)));
-  if (result.moved && place.stop) {
-    const share = place.done / place.of;
-    parts.push(words[share >= 0.85 ? 'nearly' : share >= 0.5 ? 'halfway' : 'started'](stop(place.stop)));
-  }
-  if (parts.length) {
-    const did = words.did(parts, result.reached.length > 1);
-    return place.stop ? did : [...did, ' ', words.lastStop];
-  }
-  if (result.items.length === 0) return [words.placeSaved];
-  const signs = result.items.filter((item) => item.kind === 'character').length;
-  return [words.practised(signs, result.items.length - signs)];
-}
-
 function head(s: Snapshot, context: ShellContext): HTMLElement {
   const { title, text } = headline(s);
-  const go: HTMLElement[] = [];
-  if (s.phase === 'arrived' && s.result!.opensPc) {
-    go.push(button(t().today.openPc, { main: true, glyph: 'door', onclick: () => void openNow(context) }), h('span', { id: 'auto', 'aria-live': 'off' }));
-  } else {
-    const again = s.phase === 'arrived' || s.week[s.today]!.state === 'done';
-    const label = t().today[again ? 'rideAgain' : 'depart'];
-    go.push(button(label, { main: true, glyph: 'forward', onclick: () => context.depart() }));
-  }
+  const again = s.phase === 'arrived' || s.week[s.today]!.state === 'done';
+  const go = button(t().today[again ? 'rideAgain' : 'depart'], { main: true, glyph: 'forward', onclick: () => context.depart() });
   const words = h('div', {}, h('h1', { tabindex: -1 }, ...title), h('p', {}, ...text));
-  return h('div', { class: s.phase === 'arrived' ? 'head ridden' : 'head' }, words, h('div', { class: 'go' }, ...go));
+  return h('div', { class: 'head' }, words, h('div', { class: 'go' }, go));
 }
 
 export function holes(left: number): HTMLElement {
@@ -221,54 +138,16 @@ function comingBack(s: Snapshot): HTMLElement {
   return h('section', {}, h('h2', {}, t().today.comingBack), list);
 }
 
-const SIGNS_MS = 900;
-
-/** Everything the ride asked about, each once. What was missed is set apart, whatever came after. */
-function whatYouDid(s: Snapshot, result: RideResult): { el: HTMLElement; mounted(): void } {
-  const { lang } = s.line.manifest;
-  const words = t().today;
-  const right = result.items.filter((item) => !item.missed);
-  const missed = result.items.filter((item) => item.missed);
-  const signs = right.filter((item) => item.kind === 'character').map((item) => h('li', {}, courseText('b', item.text, lang)));
-  const learnt = right.filter((item) => item.kind !== 'character')
-    .map((item) => h('li', {}, courseText('b', item.text, lang), item.meaning));
-  const back = missed.map((item) =>
-    h('li', {}, courseText('b', item.text, lang), h('span', {}, item.reading), h('span', {}, item.meaning)));
-  const group = (kind: 'ok' | 'no', title: string, ...lists: (HTMLElement | null)[]) => {
-    const mark = svg([kind === 'ok' ? 'M5 12.5l4.5 4.5L19 7.5' : 'M7 7l10 10M17 7L7 17'], { width: 4 }) as unknown as HTMLElement;
-    return h('div', {}, h('h3', {}, h('span', { class: `dot ${kind}` }, mark), title), ...lists);
-  };
-  const list = (kind: string, items: HTMLElement[]) => (items.length ? h('ul', { class: kind }, ...items) : null);
-  const groups = [
-    right.length ? group('ok', words.rightFirst(right.length), list('signs', signs), list('wds', learnt)) : null,
-    missed.length ? group('no', words.comeBack(missed.length), list('backs', back)) : null,
-  ];
-  const el = h('section', { class: 'sum' }, h('h2', {}, words.whatYouDid(result.extra)), ...groups.filter((each) => each !== null));
-  return {
-    el,
-    mounted() {
-      if (calm.matches) return;
-      // The signs arrive one after another.
-      [...signs, ...learnt, ...back].forEach((item, i) => {
-        set(item, { y: 14, o: 0 });
-        setTimeout(() => spring(item, { y: 0, o: 1 }, 320, 20), SIGNS_MS + i * 45);
-      });
-    },
-  };
-}
-
 export function todayPage(s: Snapshot, context: ShellContext): Page {
   const canvas = h('canvas', { role: 'img', 'aria-label': t().today.view(s.line.manifest.lineName) }) as HTMLCanvasElement;
   const result = s.phase === 'arrived' ? s.result : undefined;
   const line = lineOfStops(s, { ridden: result !== undefined, reached: result?.reached ?? [] });
   const week = h('section', {}, h('h2', {}, t().today.thisWeek), pass(s, context));
-  const did = result?.items.length ? whatYouDid(s, result) : undefined;
   const content = [
     head(s, context),
-    h('div', { class: result ? 'hero low' : 'hero' }, canvas),
+    h('div', { class: 'hero' }, canvas),
     line.el,
-    // After a ride, what it did comes first.
-    h('div', { class: 'cols' }, ...(did ? [did.el, week] : [week, comingBack(s)])),
+    h('div', { class: 'cols' }, week, comingBack(s)),
   ];
   if (s.locked) content.push(h('p', { class: 'note' }, t().today.emergency));
   return {
@@ -281,8 +160,6 @@ export function todayPage(s: Snapshot, context: ShellContext): Page {
         scene.stopAt(arrivalStation(s));
       } else scene.settle(s.week[s.today]!.state === 'done' ? 1 : 0.36, 150);
       line.mounted();
-      did?.mounted();
-      paintCountdown();
       announce([...document.querySelectorAll('.head h1, .head p')].map((each) => each.textContent).join(' '));
     },
   };

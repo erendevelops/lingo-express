@@ -8,13 +8,15 @@ const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'e
 const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
 const skipsLeft = (left: number) => `${left} ${left === 1 ? 'skip' : 'skips'} left`;
 const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' and ' : ', ', name] : [name]));
+/** How many signs and words, in one phrase. Phrases of the course count as words. */
+const counted = (signs: number, words: number, kind = '') =>
+  [signs && `${signs} ${kind}${signs === 1 ? 'sign' : 'signs'}`, words && `${words} ${kind}${words === 1 ? 'word' : 'words'}`].filter(Boolean).join(' and ');
 
 export const en = {
   // Used on several screens.
   common: {
     back: 'Back',
     continue: 'Continue',
-    reading: (reading: string): string => `Reading: “${reading}”.`,
   },
 
   // What went wrong, said in place of the app's own error.
@@ -37,16 +39,13 @@ export const en = {
     endRide: 'End Ride',
     // Names of the sidebar, for screen readers.
     main: 'Main',
-    todaysRide: 'Today’s ride',
     settingUp: 'Setting up',
     /** The number of a ride, in the line menu and on the commuter pass. */
     ride: (n: number): string => `Ride ${n}`,
     timeLeft: 'Time left',
     muteSounds: 'Mute sounds',
-    // Under the clock of a ride. `time` is a clock time.
+    // Beside the clock of a ride.
     waiting: 'Waiting for you',
-    pcOpens: (time: string): string => `PC opens ${time}`,
-    arrives: (time: string): string => `Arrives ${time}`,
     arriving: 'Arriving',
   },
 
@@ -82,27 +81,24 @@ export const en = {
     // The same after a ride: the day's own, or an extra one or one ended early.
     doneToday: 'Done for today.',
     rideOver: 'Ride over.',
-    // What was done, by the names of the stops: those finished, and how far into the current one.
-    finished: (names: Node[]): (string | Node)[] => ['finished ', ...list(names)],
-    started: (name: Node): (string | Node)[] => ['started ', name],
-    halfway: (name: Node): (string | Node)[] => ['got past halfway in ', name],
-    nearly: (name: Node): (string | Node)[] => ['nearly finished ', name],
-    /** One sentence of the four above. `many` is true when the first names more than one stop. */
-    did: (parts: (string | Node)[][], many: boolean): (string | Node)[] =>
-      ['You ', ...parts.flatMap((part, i) => (i ? [many ? ', and ' : ' and ', ...part] : part)), '.'],
-    /** When no stop was finished or moved in. Phrases count as words. */
-    practised: (signs: number, words: number): string => {
-      const counts = [signs && `${signs} ${signs === 1 ? 'sign' : 'signs'}`, words && `${words} ${words === 1 ? 'word' : 'words'}`];
-      return `You practised ${counts.filter(Boolean).join(' and ')}.`;
-    },
+    // The end of a ride, in one line: what was new, or when nothing was, what was practised. Then what was missed.
+    practised: (signs: number, words: number): string => `You practised ${counted(signs, words)}.`,
+    learnt: (signs: number, words: number): string => `${counted(signs, words, 'new ')}.`,
+    /** How many were missed, or that none was. */
+    again: (n: number): string => `${n} to practise again tomorrow.`,
+    allRight: 'All remembered.',
+    againTomorrow: 'again tomorrow',
     placeSaved: 'Your place is saved.',
-    lastStop: 'That was the last stop on the line.',
     // Buttons.
     openPc: 'Open My PC',
     depart: 'Depart',
     rideAgain: 'Ride Again',
-    /** Beside “Open My PC”, counting down. */
-    opensIn: (seconds: number): string => `or it opens in ${seconds}`,
+    toToday: 'Back to Today',
+    seeWords: 'See the Words',
+    /** The name of their list, for screen readers. */
+    theWords: 'The words of this ride',
+    /** Under the window, before the seconds left. */
+    opensIn: 'PC opens in',
     notOpened: 'Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.',
     // For screen readers: the picture.
     view: (lineName: string): string => `The view from the ${lineName}`,
@@ -119,12 +115,9 @@ export const en = {
     /** `after` is how many skips are left once this one is used: 1 or none. */
     skipWarning: (after: number): string => `It won’t be made up later. You’ll have ${after ? `${after} skip` : 'no skips'} left until Monday.`,
     keepRide: 'Keep My Ride',
-    // The words coming back, and after a ride what it asked about. `extra` marks a ride after the day's own.
+    // The words coming back.
     comingBack: 'Coming Back Next',
     nothingYet: 'Nothing yet. What you meet on a ride comes back here.',
-    whatYouDid: (extra: boolean): string => (extra ? 'What You Did on This Ride' : 'What You Did Today'),
-    rightFirst: (n: number): string => `${n} right first time`,
-    comeBack: (n: number): string => `${n} ${n === 1 ? 'comes' : 'come'} back tomorrow`,
     emergency: 'Emergency? Ctrl+Alt+Del always works, even mid-ride.',
   },
 
@@ -249,34 +242,18 @@ export const en = {
 
   // A ride: what every lesson has in common.
   lesson: {
-    /** The names of the runs of steps, in the sidebar. */
-    groups: { review: 'Review', recognise: 'Recognise', trace: 'Write', build: 'Build', read: 'Read', meaning: 'Meaning', order: 'Word Order' },
-    /** Under the sign of an item not seen before, by its kind. */
+    /** For screen readers, before an item not seen before, by its kind. */
     newItem: { character: 'New sign', word: 'New word', phrase: 'New phrase' },
-    sayAloud: 'Say it aloud, then go on. You’ll be asked in a moment.',
     gotIt: 'Got It',
     rideStuck: 'The ride didn’t go on.',
     answerStuck: 'Your answer didn’t get through.',
     tryAgain: 'Try Again',
     // Verdicts.
-    /** Read by screen readers before a right answer, where the lamp says it to the eye. */
+    /** Read by screen readers before a right answer, where the green strip says it to the eye. */
     correct: 'Correct. ',
-    backTomorrow: 'It’s back tomorrow.',
-    fullSpelling: (text: string): string => `The full spelling is “${text}”.`,
     nearly: (text: string): string => `Nearly: it’s written “${text}”.`,
-    written: (text: string): string => `It’s written “${text}”.`,
-    order: (text: string): string => `The order is “${text}”.`,
     /** What a station sign is called for screen readers. */
     sign: (text: string): string => `A station sign reading ${text}`,
-  },
-
-  // The end of a ride, as the train pulls in.
-  arrival: {
-    timeToStop: 'Time to stop.',
-    placeSaved: 'Your place is saved.',
-    arrivingAt: (name: Node): (string | Node)[] => ['Arriving at ', name, '.'],
-    stopNext: 'Your stop is next.',
-    pullingIn: 'Pulling in.',
   },
 
   // A sign, or a word, answered by picking a ticket.
@@ -285,65 +262,47 @@ export const en = {
     pickSound: 'Pick the ticket with the matching sound.',
     signSays: 'What does this sign say?',
     pickMeaning: 'Pick the ticket with the matching meaning.',
-    /** Right, when the sound was asked for. */
-    rightSound: (word: Node, reading: string): (string | Node)[] => ['Correct. This is ', word, `, “${reading}”.`],
-    rightMeaning: (word: Node, meaning: string): (string | Node)[] => ['Correct. ', word, ` is “${meaning}”.`],
-    /** Wrong. `right` is the sound or the meaning that was asked for. */
-    wrong: (word: Node, right: string): (string | Node)[] => ['Not this stop. ', word, ` is “${right}”.`],
-    /** A meaning on its own, under a right answer. It arrives with a capital. */
-    meaningAlone: (meaning: string): string => `${meaning}.`,
+    // In a ride, on the strip of the sign.
+    howSounds: 'How does it sound?',
+    whatMeans: 'What does it mean?',
+    whichOne: { character: 'Which sign is it?', word: 'Which word is it?', phrase: 'Which phrase is it?' },
+    wrongSound: (reading: string): string => `It sounds like “${reading}”`,
+    wrongMeaning: (meaning: string): string => `It means “${meaning}”`,
+    wrongWord: (word: Node, meaning: string): (string | Node)[] => [`“${meaning}” is `, word],
   },
 
-  // Building a word on the split-flap board.
+  // Building a word on split flaps.
   build: {
-    put: (meaning: string): string => `Put “${meaning}” on the board.`,
-    soundsLike: (reading: string): string => `It sounds like “${reading}”.`,
+    put: (meaning: string): string => `Spell “${meaning}”`,
     board: 'Board',
     // A place on the board, for screen readers.
     space: (n: number, tile: string): string => `Space ${n}, ${tile}`,
     emptySpace: (n: number): string => `Space ${n}, empty`,
-    /** The meaning arrives with a capital. */
-    right: (word: Node, meaning: string): (string | Node)[] => [word, `. ${meaning}.`],
-    wrong: (word: Node, meaning: string): (string | Node)[] => [`Not quite. “${meaning}” is `, word, '.'],
-    everyFlap: 'Every flap is in its place.',
-    youSet: (tiles: string): string => `You set ${tiles}.`,
   },
 
   // Putting carriages (words) in order.
   order: {
-    couple: (meaning: string): string => `Couple “${meaning}”.`,
-    inOrder: 'Put the carriages in order.',
+    couple: (meaning: string): string => `Put in order: “${meaning}”`,
     train: 'Train',
     carriage: (n: number, word: string): string => `Carriage ${n}, ${word}. Uncouple`,
-    right: (phrase: Node): (string | Node)[] => [phrase, '. Fully coupled.'],
-    wrong: (phrase: Node): (string | Node)[] => ['It won’t latch. It’s “', phrase, '”.'],
-    everyLink: 'Every link holds.',
+    wrong: (phrase: Node): (string | Node)[] => ['It goes “', phrase, '”'],
   },
 
-  // Typing, in the tunnel. `language` is the name of the course's language.
+  // Typing. `language` is the name of the course's language.
   read: {
-    howWritten: (language: string): string => `How is this written in ${language}?`,
-    accents: 'Accents are welcome. Press Check when you’re done.',
-    howSounds: 'How does this sound?',
-    typeIt: 'Type it in English letters.',
+    howWritten: (language: string): string => `Write it in ${language}`,
+    howSounds: 'Type how it sounds',
     // Names of the box typed in, for screen readers.
     writtenBox: (meaning: string, language: string): string => `“${meaning}” in ${language}`,
     soundBox: (text: string): string => `How ${text} sounds, in English letters`,
-    /** Over the letter boxes when a sound is typed. */
-    reading: 'Reading',
     check: 'Check',
-    rightWritten: (word: Node, meaning: string): (string | Node)[] => ['“', word, `”. It means “${meaning}”.`],
-    wrongWritten: (word: Node): (string | Node)[] => ['Not quite. It’s “', word, '”.'],
-    rightSound: (reading: string, meaning: string): string => `“${reading}”. It means ${meaning}.`,
-    wrongSound: (word: Node, reading: string, meaning: string): (string | Node)[] => ['Not quite. ', word, ` is “${reading}”, ${meaning}.`],
-    youTyped: (typed: string): string => `You typed “${typed}”.`,
+    wrongWritten: (word: Node): (string | Node)[] => ['It’s written “', word, '”'],
   },
 
   // Writing a character with a finger on the fogged window.
   trace: {
     window: (reading: string, strokes: number): string => `Fogged window for tracing ${reading}, ${strokes} ${strokes === 1 ? 'stroke' : 'strokes'}`,
-    write: (character: Node): (string | Node)[] => ['Write ', character, ' on the fogged window.'],
-    watchFirst: (reading: string): string => `It sounds like “${reading}”. Watch how it’s written first.`,
+    write: (character: Node, reading: string): (string | Node)[] => ['Write ', character, ` “${reading}”`],
     stroke: (n: number, total: number): string => `Stroke ${n} of ${total}. Start at the dot and drag.`,
     watch: 'Watch how it’s written.',
     again: 'Show Me Again',
@@ -352,7 +311,5 @@ export const en = {
     backwards: 'Right shape, other direction. Start at the dot.',
     longer: 'A little longer. Keep dragging to the end of the stroke.',
     notQuite: 'Not quite. Follow the faint stroke from the dot.',
-    thatIs: (character: Node, reading: string): (string | Node)[] => ['That’s ', character, `, “${reading}”.`],
-    inOrder: (strokes: number): string => `${strokes} ${strokes === 1 ? 'stroke' : 'strokes'}, in the right order.`,
   },
 };

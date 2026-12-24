@@ -167,28 +167,28 @@
   }
  },
  "steps": {
-  "hola:10": {
+  "hola:14": {
    "hint": "Día, a ile bitse de eril bir kelimedir.",
    "why": [
     "Día eril bir kelimedir. Bu yüzden “buenas” değil, “buenos” alır."
    ],
    "otherwise": "Önce “buenos” (iyi), sonra “días” (günler) gelir."
   },
-  "names:10": {
+  "names:13": {
    "hint": "“Me” “kendimi” demektir: “me llamo” kelimesi kelimesine “kendimi çağırıyorum” anlamına gelir.",
    "why": [
     "“Te” “kendini” demektir. Kendi adını söylerken “me” kullanılır."
    ],
    "otherwise": "Önce “me”, sonra “llamo”, sonra isim gelir."
   },
-  "names:11": {
+  "names:14": {
    "hint": "“Te” “kendini” demektir: “te llamas” kelimesi kelimesine “kendini çağırıyorsun” anlamına gelir.",
    "why": [
     "“Me” “kendimi” demektir. Karşındakine sorarken “te” kullanılır."
    ],
    "otherwise": "Önce “cómo”, sonra “te”, sonra “llamas” gelir."
   },
-  "el-la:16": {
+  "el-la:20": {
    "hint": "Casa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
    "why": [
     "Casa bir “la” kelimesidir, “el” onu çekemez.",
@@ -196,7 +196,7 @@
    ],
    "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
   },
-  "el-la:17": {
+  "el-la:21": {
    "hint": "Gato bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
    "why": [
     "Gato bir “el” kelimesidir, “la” onu çekemez.",
@@ -204,7 +204,7 @@
    ],
    "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
   },
-  "el-la:18": {
+  "el-la:22": {
    "hint": "Libro bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
    "why": [
     "Libro bir “el” kelimesidir, “la” onu çekemez.",
@@ -212,7 +212,7 @@
    ],
    "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
   },
-  "el-la:19": {
+  "el-la:23": {
    "hint": "Mesa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
    "why": [
     "Mesa bir “la” kelimesidir, “el” onu çekemez.",

@@ -11,6 +11,12 @@ const LONG_ABSENCE_DAYS = 4;
 const RUSTY_COUNT = 10;
 const PRACTICE_COUNT = 8;
 const OPTION_COUNT = 4;
+/** New items are met this many at a time before any of them is asked about. */
+const MEET_COUNT = 3;
+/** A question that was missed waits for this many others before it comes back. */
+const AGAIN_AFTER = 3;
+/** With fewer others than this left, it waits for more steps: asked at once, it would only be repeated. */
+const AGAIN_LEAST = 2;
 
 export function newProgress(): LineProgress {
   return { cards: {}, stop: 0, step: 0, rides: 0, placed: false };
@@ -77,12 +83,14 @@ export function shuffle<T>(list: readonly T[], seed: string): T[] {
 
 /** The right answer and up to three others of the same kind, preferring those it is confused with. */
 export function optionsFor(pack: Pack, course: Course, step: Step, stop: number, known: ReadonlySet<string>, key: string): string[] {
-  const field = step.type === 'recognise' ? 'reading' : 'meaning';
+  const field = step.type === 'recognise' ? 'reading' : step.type === 'recall' ? 'text' : 'meaning';
   const item = pack.items[step.item]!;
   const picked = new Set([item[field]]);
   const add = (candidates: Item[], upTo: number) => {
     for (const each of candidates) {
       if (picked.size >= upTo) return;
+      // Another word for the same thing would also be right.
+      if (field === 'text' && each.meaning === item.meaning) continue;
       if (course.askable(each.id)) picked.add(each[field]);
     }
   };
@@ -101,37 +109,57 @@ export function optionsFor(pack: Pack, course: Course, step: Step, stop: number,
 
 interface Draft { step: Step; key: string; group: RideStep['group']; review: boolean; stop: number }
 
+/**
+ * The new items to show before the first of these steps. A word asked right after it was shown takes no
+ * remembering, so a few are shown first, and the one shown last is not the one asked first. Tracing asks
+ * nothing of the memory: there each item is shown when its turn comes.
+ */
+function meet(drafts: Draft[], isNew: (id: string) => boolean): string[] {
+  const { step, stop } = drafts[0]!;
+  if (step.type === 'trace') return [step.item];
+  const end = drafts.findIndex((each) => each.review || each.stop !== stop || each.step.type !== step.type);
+  const run = drafts.slice(0, end < 0 ? undefined : end).map((each) => each.step.item);
+  const fresh = [...new Set(run)].filter(isNew);
+  // Four are met as two and two, so that none is left to be met alone.
+  const [first, second, ...rest] = fresh.slice(0, fresh.length === MEET_COUNT + 1 ? 2 : MEET_COUNT);
+  if (second === undefined) return [first!];
+  return rest.length > 0 ? [second, first!, ...rest] : [first!, second];
+}
+
 /** Adds to each draft what depends on the steps before it: what to introduce, and the options. */
 function complete(c: RideContext, course: Course, drafts: Draft[]): RideStep[] {
   const known = knownItems(c, course);
   const shown = new Set<string>();
-  return drafts.map(({ step, key, group, review, stop }) => {
+  const isNew = (id: string) => !shown.has(id) && !Object.hasOwn(c.progress.cards, id);
+  return drafts.map(({ step, key, group, review, stop }, index) => {
     let introduce: string[] = [];
     if (!review) {
-      introduce = shownWith(course, course.stops[stop]!, step.item).filter((id) =>
-        !shown.has(id) && (id === step.item ? !Object.hasOwn(c.progress.cards, id) : !known.has(id)));
+      const met = isNew(step.item) ? meet(drafts.slice(index), isNew) : [step.item];
+      introduce = [...new Set(met.flatMap((item) => shownWith(course, course.stops[stop]!, item)))].filter((id) =>
+        met.includes(id) ? isNew(id) : !shown.has(id) && !known.has(id));
     }
     for (const id of [...introduce, step.item]) {
       shown.add(id);
       known.add(id);
     }
     const ride: RideStep = { ...step, key, group, review, introduce };
-    if (step.type === 'recognise' || step.type === 'meaning') ride.options = optionsFor(c.pack, course, step, stop, known, key);
+    if (step.type === 'recognise' || step.type === 'meaning' || step.type === 'recall') ride.options = optionsFor(c.pack, course, step, stop, known, key);
     return ride;
   });
 }
 
-/** The question asked when an item is reviewed. `index` makes words alternate between two kinds. */
+/** The question asked when an item is reviewed. `index` makes words take turns between the kinds. */
 function reviewStep(c: RideContext, course: Course, id: string, index: number): Step {
   const { kind } = c.pack.items[id]!;
   if (kind === 'character') return { type: 'recognise', item: id };
-  if (kind === 'word' && index % 2 === 1) {
+  if (kind === 'phrase') return { type: index % 2 === 1 ? 'recall' : 'meaning', item: id };
+  if (index % 3 === 1) {
     const taught = course.stops.slice(0, position(course, c.progress).stop + 1);
     const reads = taught.flatMap((stop) => stop.steps).filter((step) => step.type === 'read' && step.item === id);
     const read = reads.find((step) => step.ask === 'reading') ?? reads[0];
     if (read) return { type: 'read', item: id, ask: read.ask };
   }
-  return { type: 'meaning', item: id };
+  return { type: index % 3 === 0 ? 'meaning' : 'recall', item: id };
 }
 
 function reviewDrafts(c: RideContext, course: Course, ids: string[], key: (id: string) => string): Draft[] {
@@ -201,4 +229,19 @@ export function moreSteps(c: RideContext, last?: string): RideStep[] {
   const course = courseOf(c.pack);
   const drafts = c.extra || reviewsOnly(c, course) ? [] : stopDrafts(c, course);
   return drafts.length > 0 ? complete(c, course, drafts) : practiceOrStop(c, course, last);
+}
+
+/** The same question once more, as practice: it moves nothing on. `time` tells apart the times it comes back. */
+export function askAgain(step: RideStep, time: number): RideStep {
+  const key = `again:${time}:${step.key}`;
+  return { ...step, key, group: 'review', review: true, introduce: [], ...(step.options && { options: shuffle(step.options, key) }) };
+}
+
+/** How many of the steps to come go before a missed question, or nothing while there are too few of them. */
+export function againAfter(coming: RideStep[], item: string): number | undefined {
+  if (coming.length < AGAIN_LEAST) return undefined;
+  for (let at = Math.min(AGAIN_AFTER, coming.length); at <= coming.length; at++) {
+    if (coming[at - 1]!.item !== item && coming[at]?.item !== item) return at;
+  }
+  return undefined;
 }

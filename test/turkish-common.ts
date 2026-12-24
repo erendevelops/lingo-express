@@ -85,7 +85,7 @@ export const all = (app: Driver, selector: string) =>
 
 /** The words on answer tickets that are set on more than one line. */
 export const broken = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('.choice strong, .coupler strong')].flatMap((el) => {
-  const node = el.firstChild;
+  const node = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
   return [...node.textContent.matchAll(/[^\\s\\-/]+/g)].filter((word) => {
     const range = document.createRange();
     range.setStart(node, word.index);

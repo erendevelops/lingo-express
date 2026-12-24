@@ -17,7 +17,6 @@ export interface View {
   dry: number;
   colours: Colours;
 }
-export interface Tunnel { from: number; to: number }
 
 function sky({ g, W, H, R, D, time, colours: C }: View, horizon: number) {
   const h = R.h;
@@ -231,30 +230,4 @@ export function drawLandscape(view: View): void {
     }
   }
   g.fillRect(0, R.y + R.h * 0.955, W, H);
-}
-
-/** Says whether the tunnel is behind the train. */
-export function drawTunnel(view: View, tunnel: Tunnel): boolean {
-  const { g, W, H, R, D, v } = view;
-  const cx = R.x + R.w / 2;
-  const a = cx + tunnel.from - D;
-  const b = cx + tunnel.to - D;
-  if (!(a < W && b > 0)) return b < -100;
-  const x0 = Math.max(-60, a);
-  const x1 = Math.min(W + 60, b);
-  g.fillStyle = '#4c5753';
-  g.fillRect(x0 - 46, R.y - 30, x1 - x0 + 92, H);
-  g.fillStyle = '#0b100f';
-  g.fillRect(x0, R.y - 30, x1 - x0, H);
-  const lamps = D * 1.15;
-  for (let i = Math.floor(lamps / 620) - 1; i * 620 - lamps < W + 200; i++) {
-    const x = i * 620 - lamps;
-    const w = 26 + v * 0.13;
-    if (x < x0 || x + w > x1) continue;
-    g.fillStyle = 'rgba(255,196,92,.9)';
-    g.beginPath();
-    g.roundRect(x, R.y + R.h * 0.13, w, 7, 3.5);
-    g.fill();
-  }
-  return false;
 }

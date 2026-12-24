@@ -1,44 +1,46 @@
-// Coupling carriages: each word is one, and words that do not agree will not latch.
+// Coupling carriages on the sign: each word is one, and words that do not agree will not latch.
 import { h } from '../dom.ts';
 import { calm, kick, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
-import { fitTickets, punch } from '../ticket.ts';
+import { fitTickets } from '../ticket.ts';
 import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, part, phrase, resolvePicks } from './parts.ts';
 
-const PULL_UP = 1500;
 const ROLL_MS = 330;
 const CHECK_AFTER_MS = 850;
 const PART_AFTER_MS = 1300;
 const CAR = 156;
 const GAP = 16;
 const YARD_HEIGHT = 128;
+/** How much of the window's height the train may take. */
+const SHARE = 0.34;
+const LARGEST = 1.5;
 
 export const order: Lesson = (step, pack, ui, answer) => {
   const item = pack.items[step.item]!;
   const { lang } = pack.manifest;
   const right = step.answer!;
-  ui.scene.pullUp(PULL_UP);
   const words = t().order;
-  ui.say(words.couple(item.meaning), step.hint ?? words.inOrder);
+  ui.say(words.couple(item.meaning), '');
 
   const loco = h('div', { class: 'car loco', 'aria-hidden': true }, h('span', { class: 'body' }));
   const bays = right.map(() => h('div', { class: 'bay' }));
   const yard = h('div', { class: 'yard', role: 'group', 'aria-label': words.train }, loco, ...bays);
   const rails = h('div', { class: 'rails', 'aria-hidden': true });
-  ui.win.append(rails, yard);
+  const siding = h('div', { class: 'siding' }, rails, yard);
+  ui.face.replaceChildren(siding);
 
-  // The whole train is scaled to the window.
+  // The whole train is scaled to the sign.
   const natural = (right.length + 1) * CAR + right.length * GAP;
   yard.style.width = `${natural}px`;
   let scale = 1;
   const fit = new ResizeObserver(() => {
-    const { clientWidth: width, clientHeight: height } = ui.win;
-    scale = Math.min(innerWidth >= 1600 ? 1.35 : 1, (width - 24) / natural, (height * 0.87) / YARD_HEIGHT);
+    scale = Math.min(LARGEST, (ui.face.clientWidth - 40) / natural, (part('#win').clientHeight * SHARE) / YARD_HEIGHT);
+    siding.style.height = `${YARD_HEIGHT * scale + 40}px`;
     yard.style.scale = String(scale);
   });
-  fit.observe(ui.win);
+  fit.observe(part('#win'));
 
   /** The ticket of each carriage, and the carriage. */
   const put: (HTMLElement | null)[] = right.map(() => null);
@@ -55,7 +57,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
     const label = body.firstElementChild as HTMLElement;
     const room = CAR - 20;
     if (label.offsetWidth > room) label.style.fontSize = `${(room / label.offsetWidth) * 100}%`;
-    set(car, { x: (ui.win.clientWidth * 0.75) / scale });
+    set(car, { x: (ui.face.clientWidth * 0.75) / scale });
     spring(car, { x: 0 }, 88, 17);
     ui.later(() => {
       if (!car.isConnected || car.inert) return;
@@ -68,7 +70,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
   };
   const gone = (car: HTMLElement) => {
     car.inert = true;
-    spring(car, { x: ui.win.clientWidth / scale }, 34, 11);
+    spring(car, { x: ui.face.clientWidth / scale }, 34, 11);
     ui.later(() => car.remove(), calm.matches ? 0 : 700);
   };
   const free = (ticket: HTMLElement) => {
@@ -99,10 +101,6 @@ export const order: Lesson = (step, pack, ui, answer) => {
           car!.classList.add('ok');
           kick(car!, 'y', -170, 480, 15);
         }, i * 110));
-        put.forEach((ticket, i) => {
-          spring(ticket!, { y: 0, o: 1 }, 320, 18);
-          ui.later(() => punch(ticket!), 150 + i * 140);
-        });
       } else {
         // From the first wrong one on, the carriages come apart, and the right ones roll in.
         const bad = wrongAt ?? 0;
@@ -122,13 +120,13 @@ export const order: Lesson = (step, pack, ui, answer) => {
         }), PART_AFTER_MS);
       }
       const whole = h('span', { lang }, item.text);
-      const title = correct ? phrase(saidRight(), ...words.right(whole)) : phrase(...words.wrong(whole));
-      void ui.verdict(correct, title, correct ? (item.note ?? words.everyLink) : sentences(said(verdict), t().lesson.backTomorrow));
+      resolvePicks(tickets, [], correct);
+      void ui.verdict(correct, correct ? whole : phrase(...words.wrong(whole)), correct ? '' : verdict.reason ?? step.hint ?? '');
     });
   };
 
   const tickets = step.tiles!.map((word) => {
-    const ticket = h('button', { type: 'button', class: 'tk coupler', lang, 'data-press': true, 'data-w': word, 'aria-pressed': false }, h('strong', {}, word));
+    const ticket = h('button', { type: 'button', class: 'pick coupler', lang, 'data-press': true, 'data-w': word, 'aria-pressed': false }, h('strong', {}, word));
     ticket.onclick = () => {
       if (sent) return;
       clearTimeout(checking);
@@ -138,7 +136,7 @@ export const order: Lesson = (step, pack, ui, answer) => {
       if (i < 0) return;
       put[i] = ticket;
       ticket.setAttribute('aria-pressed', 'true');
-      spring(ticket, { y: 44, o: 0.6 }, 300, 24);
+      spring(ticket, { y: 14, o: 0.35 }, 300, 24);
       roll(i, word).onclick = () => uncouple(i);
       if (put.includes(null)) return;
       checking = setTimeout(check, calm.matches ? 50 : CHECK_AFTER_MS);

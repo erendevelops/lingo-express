@@ -6,28 +6,31 @@ import type { Step } from '../src/shared/types.ts';
 import { assertSound, choose, focused, text } from './ui-common.ts';
 import { packs, type Line, stepAt, at, UI, screen, ready, after, ride, introducing, plate, strokePoints, hint, write, type, answer, progress } from './ride-common.ts';
 
-describe('a wrong answer shows its reason, the right answer and that it comes back, and stays', () => {
+describe('a wrong answer shows the right answer on the strip that asked, and stays', () => {
   const cases: [string, Line, string, Step['type'], RegExp[]][] = [
-    ['recognise', 'japanese', 'hiragana-a', 'recognise', [/Not this stop\. あ is “a”\./]],
-    ['meaning', 'japanese', 'hiragana-a', 'meaning', [/Not this stop\. あお is “blue”\./]],
-    ['build', 'japanese', 'hiragana-a', 'build', [/Not quite\. “blue” is あお\./, /You set おあ\./, /The order is “あお”\./]],
-    ['read', 'japanese', 'hiragana-a', 'read', [/Not quite\. いえ is “ie”, house\./, /You typed “zzz”\./]],
-    ['written read', 'spanish', 'vowels', 'read', [/Not quite\. It’s “casa”\./, /You typed “zzz”\./, /It’s written “casa”\./]],
-    ['order', 'spanish', 'hola', 'order', [/It won’t latch\. It’s “buenos días”\./]],
+    ['recognise', 'japanese', 'hiragana-a', 'recognise', [/^It sounds like “a”“O” is お, with a separate short dash/]],
+    ['meaning', 'japanese', 'hiragana-a', 'meaning', [/^It means “blue”$/]],
+    ['recall', 'japanese', 'hiragana-a', 'recall', [/^“house” is いえ$/]],
+    ['build', 'japanese', 'hiragana-a', 'build', [/^“blue” is あお$/]],
+    ['read', 'japanese', 'hiragana-a', 'read', [/^It sounds like “ie”$/]],
+    ['written read', 'spanish', 'vowels', 'read', [/^It’s written “casa”$/]],
+    ['order', 'spanish', 'hola', 'order', [/^It goes “buenos días”/]],
   ];
   for (const [what, line, stopId, kind, says] of cases) {
     test(what, async (t) => {
       const { app, data } = await ride(t, { state: at(line, stopId, stepAt(line, stopId, kind)) });
       await ready(app);
       const before = await screen(app);
-      // The answer is not given away beforehand.
-      assert.doesNotMatch(await text(app, '#msg'), /back tomorrow/);
+      const asked = await text(app, '#msg');
       await answer(app, line, false);
       await ready(app, 'wrong');
-      for (const each of [...says, /It’s back tomorrow\./]) assert.match(await text(app, '#msg'), each);
+      for (const each of says) assert.match(await text(app, '#msg'), each);
+      assert.notEqual(await text(app, '#msg'), asked);
       assert.equal(await focused(app), 'Continue');
-      assert.equal(await app.js(`document.querySelector('#msg .lamp.no svg') !== null`), true);
-      await app.wait(`/back tomorrow/.test(document.getElementById('say').textContent)`);
+      // What could be picked has made way for it.
+      assert.equal(await app.js(`document.querySelectorAll('#sill > *').length`), 1);
+      assert.equal(await app.js(`document.querySelector('.sign.no #msg .said svg') !== null`), true);
+      await app.wait(`document.getElementById('say').textContent.includes(document.querySelector('#msg h1').textContent)`);
       await sleep(3500);
       assert.equal((await screen(app)).key, before.key);
       await assertSound(app);
@@ -37,20 +40,14 @@ describe('a wrong answer shows its reason, the right answer and that it comes ba
     });
   }
 
-  test('a reading cut short is told the full spelling, and other mistakes are not', async (t) => {
+  test('an answer cut short is told the reading once, and what the word means', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'read')) });
     await ready(app);
     await type(app, 'i');
     await app.key('Enter');
     await ready(app, 'wrong');
-    assert.match(await text(app, '#msg'), /You typed “i”\. The full spelling is “ie”\. It’s back tomorrow\./);
-    const { key } = await screen(app);
-    await app.key('Enter');
-    await after(app, key);
-    await type(app, 'xx');
-    await app.key('Enter');
-    await ready(app, 'wrong');
-    assert.doesNotMatch(await text(app, '#msg'), /full spelling/);
+    assert.equal(await text(app, '#msg'), 'It sounds like “ie”');
+    assert.equal(await text(app, '#face .rd'), 'house');
   });
 
   test('only the first wrong letter is marked, counted in what was typed', async (t) => {
@@ -92,6 +89,7 @@ describe('leaving a board while its flaps still turn', () => {
 describe('a right answer is announced as right', () => {
   const cases: [Line, string, Step['type']][] = [
     ['japanese', 'hiragana-a', 'build'],
+    ['japanese', 'hiragana-a', 'recall'],
     ['japanese', 'hiragana-a', 'read'],
     ['spanish', 'vowels', 'read'],
     ['spanish', 'hola', 'order'],
@@ -103,42 +101,10 @@ describe('a right answer is announced as right', () => {
       await answer(app, line);
       await ready(app, 'right');
       await app.wait(`/^Correct\\. /.test(document.getElementById('say').textContent)`);
-      // Said, and not shown: the lamp and the colours show it.
-      assert.equal(await app.js(`document.querySelector('#msg h1 .sr').textContent`), 'Correct. ');
+      // Said, and not shown: the tick and the colour show it.
+      assert.equal(await app.js(`document.querySelector('.sign.ok #msg .sr').textContent`), 'Correct. ');
     });
   }
-});
-
-describe('the word in the tunnel', () => {
-  test('is never lit before the dark is behind it', async (t) => {
-    // The last meaning question before the first word in the dark.
-    const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'read') - 1) });
-    await ready(app);
-    await answer(app, 'spanish');
-    await ready(app, 'right');
-    // The question leaves the train standing at its sign.
-    await sleep(1500);
-    // Looks at the canvas under the word's left edge in every frame in which the word can be seen.
-    await app.js(`(() => {
-      window.lit = { seen: 0, bright: 0 };
-      const look = () => {
-        const word = document.querySelector('.dark span');
-        if (word && Number(getComputedStyle(word.parentElement).opacity) > 0.05) {
-          const canvas = document.getElementById('scene');
-          const box = word.getBoundingClientRect(), on = canvas.getBoundingClientRect();
-          const scale = canvas.width / on.width;
-          const [r, g, b] = canvas.getContext('2d').getImageData((box.left - on.left) * scale, (box.top + box.height / 2 - on.top) * scale, 1, 1).data;
-          window.lit.seen++;
-          if (r + g + b > 180) window.lit.bright++;
-        }
-        requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
-    })()`);
-    await app.key('Enter');
-    await app.wait(`window.lit.seen > 30`, 10_000);
-    assert.equal(await app.js(`window.lit.bright`), 0);
-  });
 });
 
 describe('a held key', () => {
@@ -148,7 +114,7 @@ describe('a held key', () => {
     const enter = { key: 'Enter', windowsVirtualKeyCode: 13 };
     const down = (autoRepeat: boolean) => app.protocol('Input.dispatchKeyEvent', { type: 'keyDown', ...enter, text: '\r', autoRepeat });
     await down(false);
-    await ready(app, 'intro', introducing('きって'));
+    await ready(app, 'intro', introducing('がっこう'));
     for (let i = 0; i < 10; i++) {
       await down(true);
       await sleep(60);
@@ -156,7 +122,7 @@ describe('a held key', () => {
     await app.protocol('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
     await sleep(500);
     assert.equal((await screen(app)).state, 'intro');
-    assert.equal(await app.js(introducing('きって')), true);
+    assert.equal(await app.js(introducing('がっこう')), true);
   });
 });
 
@@ -164,16 +130,21 @@ describe('introductions', () => {
   test('a small tsu is explained by its note before its first word', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }) });
     await ready(app, 'intro');
-    assert.match(await text(app, '#msg'), /^New sign.*A small っ is silent\. It doubles the sound that comes after it\./);
-    assert.equal((await plate(app))![0], 'っ');
+    assert.match(await text(app, '#msg'), /^“tsu”A small っ is silent\. It doubles the sound that comes after it\.$/);
+    assert.equal((await plate(app))[0], 'っ');
     assert.equal(await focused(app), 'Got It');
     await assertSound(app);
     await app.key('Enter');
-    await ready(app, 'intro', introducing('きって'));
-    assert.match(await text(app, '#msg'), /^New word/);
-    assert.deepEqual(await plate(app), ['きって', 'kitte', 'stamp']);
+    await ready(app, 'intro', introducing('がっこう'));
+    assert.deepEqual(await plate(app), ['がっこう', 'gakkou', 'school']);
+    // The words of the stop are met before the first of them is asked, and the last one met is another.
+    for (const word of ['きって', 'ざっし']) {
+      await app.key('Enter');
+      await ready(app, 'intro', introducing(word));
+    }
     await app.key('Enter');
     await ready(app);
+    assert.equal((await screen(app)).item, 'きって');
     assert.equal(await app.js(`document.querySelectorAll('.choice').length`), 4);
   });
 });
@@ -209,7 +180,7 @@ describe('tracing', () => {
     await ready(app);
     await write(app, packs.japanese, 'あ');
     await ready(app, 'right');
-    assert.match(await text(app, '#msg'), /That’s あ, “a”\./);
+    assert.match(await text(app, '#msg'), /^Correct\. あ “a”$/);
     await assertSound(app);
   });
 
@@ -244,18 +215,27 @@ describe('typed answers', () => {
     assert.equal((await screen(app)).state, 'asking');
     await app.key('Enter');
     await ready(app, 'right');
-    assert.match(await text(app, '#msg'), /“ie”\. It means house\./);
+    assert.match(await text(app, '#msg'), /“ie”$/);
   });
 
   test('accents and spaces are accepted, with a box for each letter', async (t) => {
     const { app } = await ride(t, { state: at('spanish', 'hola', stepAt('spanish', 'hola', 'read')) });
     await ready(app);
-    assert.equal(await text(app, '.dark'), 'good morning');
+    assert.equal(await text(app, '#face .big'), 'good morning');
     assert.equal(await app.js(`document.querySelectorAll('.cells i').length`), 'buenos días'.length + 2);
     await type(app, 'buenos días');
     await app.key('Enter');
     await ready(app, 'right');
     assert.equal(await app.js(`document.querySelectorAll('.cells i.full').length`), 11);
+  });
+
+  test('an answer without its accents is right, and shows them', async (t) => {
+    const { app } = await ride(t, { state: at('spanish', 'hola', stepAt('spanish', 'hola', 'read')) });
+    await ready(app);
+    await type(app, 'buenos dias');
+    await app.key('Enter');
+    await ready(app, 'right');
+    assert.match(await text(app, '#msg h1'), /buenos días/);
   });
 
   test('an answer that does not get through is kept, and can be tried again', async (t) => {

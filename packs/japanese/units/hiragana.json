@@ -27,6 +27,8 @@
         {"type":"build","item":"あお","tiles":["え","い","お","あ","う"],"answer":["あ","お"]},
         {"type":"build","item":"うえ","tiles":["え","お","い","あ","う"],"answer":["う","え"]},
         {"type":"build","item":"いい","tiles":["え","い","お","あ","い"],"answer":["い","い"]},
+        {"type":"recall","item":"いえ"},
+        {"type":"recall","item":"あう"},
         {"type":"read","item":"いえ","ask":"reading"},
         {"type":"read","item":"あう","ask":"reading"}
       ]
@@ -57,6 +59,9 @@
         {"type":"build","item":"あか","tiles":["か","く","こ","あ","け"],"answer":["あ","か"]},
         {"type":"build","item":"えき","tiles":["け","き","く","え","か"],"answer":["え","き"]},
         {"type":"build","item":"ここ","tiles":["こ","け","き","こ","か"],"answer":["こ","こ"]},
+        {"type":"recall","item":"いけ"},
+        {"type":"recall","item":"かお"},
+        {"type":"recall","item":"かく"},
         {"type":"read","item":"かお","ask":"reading"},
         {"type":"read","item":"いけ","ask":"reading"},
         {"type":"read","item":"かく","ask":"reading"}
@@ -88,6 +93,9 @@
         {"type":"build","item":"すし","tiles":["さ","せ","す","そ","し"],"answer":["す","し"]},
         {"type":"build","item":"かさ","tiles":["そ","せ","か","し","さ"],"answer":["か","さ"]},
         {"type":"build","item":"せき","tiles":["き","そ","し","す","せ"],"answer":["せ","き"]},
+        {"type":"recall","item":"いす"},
+        {"type":"recall","item":"あさ"},
+        {"type":"recall","item":"しお"},
         {"type":"read","item":"あさ","ask":"reading"},
         {"type":"read","item":"いす","ask":"reading"},
         {"type":"read","item":"しお","ask":"reading"}
@@ -119,6 +127,9 @@
         {"type":"build","item":"した","tiles":["と","し","ち","て","た"],"answer":["し","た"]},
         {"type":"build","item":"つくえ","tiles":["て","つ","え","く","ち"],"answer":["つ","く","え"]},
         {"type":"build","item":"たかい","tiles":["か","い","た","つ","と"],"answer":["た","か","い"]},
+        {"type":"recall","item":"そと"},
+        {"type":"recall","item":"くち"},
+        {"type":"recall","item":"とけい"},
         {"type":"read","item":"くち","ask":"reading"},
         {"type":"read","item":"そと","ask":"reading"},
         {"type":"read","item":"とけい","ask":"reading"}
@@ -150,6 +161,9 @@
         {"type":"build","item":"ねこ","tiles":["ね","な","こ","ぬ","の"],"answer":["ね","こ"]},
         {"type":"build","item":"なつ","tiles":["つ","ぬ","ね","な","に"],"answer":["な","つ"]},
         {"type":"build","item":"おかね","tiles":["お","に","か","の","ね"],"answer":["お","か","ね"]},
+        {"type":"recall","item":"にく"},
+        {"type":"recall","item":"いぬ"},
+        {"type":"recall","item":"なに"},
         {"type":"read","item":"いぬ","ask":"reading"},
         {"type":"read","item":"にく","ask":"reading"},
         {"type":"read","item":"なに","ask":"reading"}
@@ -180,6 +194,8 @@
         {"type":"build","item":"はな","tiles":["へ","な","ひ","ふ","は"],"answer":["は","な"]},
         {"type":"build","item":"ふね","tiles":["は","ふ","へ","ひ","ね"],"answer":["ふ","ね"]},
         {"type":"build","item":"ほし","tiles":["ひ","は","ほ","へ","し"],"answer":["ほ","し"]},
+        {"type":"recall","item":"ひと"},
+        {"type":"recall","item":"はこ"},
         {"type":"read","item":"ひと","ask":"reading"},
         {"type":"read","item":"はこ","ask":"reading"}
       ]
@@ -209,6 +225,8 @@
         {"type":"build","item":"まち","tiles":["め","ち","み","む","ま"],"answer":["ま","ち"]},
         {"type":"build","item":"むし","tiles":["む","ま","し","め","み"],"answer":["む","し"]},
         {"type":"build","item":"もの","tiles":["の","ま","め","み","も"],"answer":["も","の"]},
+        {"type":"recall","item":"みみ"},
+        {"type":"recall","item":"うみ"},
         {"type":"read","item":"みみ","ask":"reading"},
         {"type":"read","item":"うみ","ask":"reading"}
       ]
@@ -234,6 +252,8 @@
         {"type":"build","item":"やま","tiles":["や","ゆ","ま","ほ","よ"],"answer":["や","ま"]},
         {"type":"build","item":"よむ","tiles":["や","よ","ゆ","へ","む"],"answer":["よ","む"]},
         {"type":"build","item":"やすみ","tiles":["ゆ","や","み","よ","す"],"answer":["や","す","み"]},
+        {"type":"recall","item":"ゆき"},
+        {"type":"recall","item":"ふゆ"},
         {"type":"read","item":"ゆき","ask":"reading"},
         {"type":"read","item":"ふゆ","ask":"reading"}
       ]
@@ -266,6 +286,9 @@
         {"type":"build","item":"はる","tiles":["れ","ろ","る","ら","は"],"answer":["は","る"]},
         {"type":"build","item":"いろ","tiles":["れ","ろ","り","い","る"],"answer":["い","ろ"]},
         {"type":"build","item":"あめ","tiles":["あ","ら","め","れ","る"],"answer":["あ","め"]},
+        {"type":"recall","item":"これ"},
+        {"type":"recall","item":"とり"},
+        {"type":"recall","item":"くるま"},
         {"type":"read","item":"とり","ask":"reading"},
         {"type":"read","item":"これ","ask":"reading"},
         {"type":"read","item":"くるま","ask":"reading"}
@@ -293,6 +316,9 @@
         {"type":"build","item":"わたし","tiles":["ん","し","を","わ","た"],"answer":["わ","た","し"]},
         {"type":"build","item":"にわ","tiles":["を","ん","は","わ","に"],"answer":["に","わ"]},
         {"type":"build","item":"てんき","tiles":["て","を","ん","わ","き"],"answer":["て","ん","き"]},
+        {"type":"recall","item":"ほん"},
+        {"type":"recall","item":"かわ"},
+        {"type":"recall","item":"みかん"},
         {"type":"read","item":"かわ","ask":"reading"},
         {"type":"read","item":"ほん","ask":"reading"},
         {"type":"read","item":"みかん","ask":"reading"}
@@ -321,6 +347,8 @@
         {"type":"meaning","item":"みぎ"},
         {"type":"build","item":"かぎ","tiles":["か","ご","が","ぎ","ぐ"],"answer":["か","ぎ"]},
         {"type":"build","item":"げんき","tiles":["ん","き","ぎ","げ","ぐ"],"answer":["げ","ん","き"]},
+        {"type":"recall","item":"ごご"},
+        {"type":"recall","item":"みぎ"},
         {"type":"read","item":"ごご","ask":"reading"},
         {"type":"read","item":"みぎ","ask":"reading"}
       ]
@@ -350,6 +378,8 @@
         {"type":"build","item":"かぜ","tiles":["ぞ","か","ぜ","ざ","ず"],"answer":["か","ぜ"]},
         {"type":"build","item":"かぞく","tiles":["じ","ぞ","く","か","ざ"],"answer":["か","ぞ","く"]},
         {"type":"build","item":"じかん","tiles":["ぜ","ん","ぞ","じ","か"],"answer":["じ","か","ん"]},
+        {"type":"recall","item":"みず"},
+        {"type":"recall","item":"ひざ"},
         {"type":"read","item":"みず","ask":"reading"},
         {"type":"read","item":"ひざ","ask":"reading"}
       ]
@@ -377,6 +407,8 @@
         {"type":"meaning","item":"ともだち"},
         {"type":"build","item":"だれ","tiles":["れ","だ","ぢ","づ","で"],"answer":["だ","れ"]},
         {"type":"build","item":"まど","tiles":["で","ぢ","ど","だ","ま"],"answer":["ま","ど"]},
+        {"type":"recall","item":"でんわ"},
+        {"type":"recall","item":"ともだち"},
         {"type":"read","item":"でんわ","ask":"reading"},
         {"type":"read","item":"ともだち","ask":"reading"}
       ]
@@ -414,6 +446,8 @@
         {"type":"meaning","item":"さんぽ"},
         {"type":"build","item":"たべる","tiles":["た","ぺ","ぷ","る","べ"],"answer":["た","べ","る"]},
         {"type":"build","item":"えんぴつ","tiles":["ん","つ","べ","ぴ","え"],"answer":["え","ん","ぴ","つ"]},
+        {"type":"recall","item":"かばん"},
+        {"type":"recall","item":"さんぽ"},
         {"type":"read","item":"かばん","ask":"reading"},
         {"type":"read","item":"さんぽ","ask":"reading"}
       ]
@@ -437,6 +471,7 @@
         {"type":"meaning","item":"おちゃ"},
         {"type":"meaning","item":"きょう"},
         {"type":"meaning","item":"しゃしん"},
+        {"type":"recall","item":"きょう"},
         {"type":"build","item":"おちゃ","tiles":["きゅ","しゅ","ちゅ","ちゃ","お"],"answer":["お","ちゃ"]},
         {"type":"build","item":"しゃしん","tiles":["ちょ","ん","しゃ","きゃ","し"],"answer":["しゃ","し","ん"]},
         {"type":"read","item":"きょう","ask":"reading"}
@@ -489,6 +524,7 @@
         {"type":"meaning","item":"ぎゅうにゅう"},
         {"type":"meaning","item":"びょういん"},
         {"type":"meaning","item":"じゅう"},
+        {"type":"recall","item":"びょういん"},
         {"type":"build","item":"ぎゅうにゅう","tiles":["う","う","じゅ","ぎゅ","にゅ"],"answer":["ぎゅ","う","にゅ","う"]},
         {"type":"build","item":"じゅう","tiles":["う","びゅ","ぴゃ","じゅ","ぎゅ"],"answer":["じゅ","う"]},
         {"type":"read","item":"びょういん","ask":"reading"}
@@ -504,6 +540,7 @@
         {"type":"meaning","item":"きって"},
         {"type":"meaning","item":"がっこう"},
         {"type":"meaning","item":"ざっし"},
+        {"type":"recall","item":"がっこう"},
         {"type":"build","item":"きって","tiles":["き","て","りゃ","っ","じ"],"answer":["き","っ","て"]},
         {"type":"build","item":"ざっし","tiles":["し","みょ","っ","きゃ","ざ"],"answer":["ざ","っ","し"]},
         {"type":"read","item":"がっこう","ask":"reading"}

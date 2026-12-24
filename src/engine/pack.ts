@@ -8,7 +8,7 @@ export interface RawPack { manifest: unknown; units: unknown[]; items: unknown; 
 
 const LICENSES = ['CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'CC BY 4.0', 'CC0-1.0'];
 const ITEM_KINDS = ['character', 'word', 'phrase'];
-const STEP_TYPES = ['recognise', 'meaning', 'trace', 'build', 'read', 'order'];
+const STEP_TYPES = ['recognise', 'meaning', 'recall', 'trace', 'build', 'read', 'order'];
 const UNIT_NAME = /^[a-z0-9-]+$/;
 const STROKE_PATH = /^[MmCcSsLlHhVvZz0-9 ,.\-]+$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;

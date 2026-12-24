@@ -17,6 +17,7 @@ const LONGEST = [...new Set(Object.values(courses)
 
 const LESSONS: [StepType, Line, string][] = [
   ['recognise', 'japanese', 'hiragana-a'], ['meaning', 'japanese', 'hiragana-a'], ['trace', 'japanese', 'hiragana-a'],
+  ['recall', 'japanese', 'hiragana-a'],
   ['build', 'japanese', 'hiragana-a'], ['read', 'japanese', 'hiragana-a'], ['order', 'spanish', 'el-la'],
 ];
 
@@ -32,7 +33,6 @@ for (const [type, line, stop] of LESSONS) {
     await ready(app);
     const s = await screen(app);
     assert.equal(s.type, type);
-    assert.deepEqual(await all(app, '.step:not(:last-of-type)[aria-current]'), [tr.lesson.groups[type]]);
     await assertScreen(app);
     assert.deepEqual(await broken(app), []);
     await app.js(HOLD);
@@ -43,7 +43,7 @@ for (const [type, line, stop] of LESSONS) {
       await assertScreen(app);
       return;
     }
-    if (type === 'order') for (const tile of step(line, s).answer!) await press(app, '.tk.coupler', tile);
+    if (type === 'order') for (const tile of step(line, s).answer!) await press(app, '.pick.coupler', tile);
     else await answer(app, line, true, turkish[line]);
     await ready(app, 'right');
     await assertScreen(app);

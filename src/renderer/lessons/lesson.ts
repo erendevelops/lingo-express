@@ -3,21 +3,22 @@
 import type { Pack, RideStep, Snapshot, StepType, Verdict } from '../../shared/types.ts';
 import { app, plain } from '../bridge.ts';
 import { announce, button } from '../dom.ts';
-import { CRUISE, enterRide } from '../pages/ride.ts';
+import { CRUISE, enterRide, GROW_MS } from '../pages/ride.ts';
+import { calm, set, spring } from '../motion.ts';
 import type { Scene } from '../scene.ts';
 import { snd } from '../sound.ts';
-import { capital, t } from '../text/index.ts';
+import { t } from '../text/index.ts';
 import { build } from './build.ts';
-import { meaning } from './meaning.ts';
 import { order } from './order.ts';
-import { message, newSign, part, sentences, spoken } from './parts.ts';
+import { bringIn, LEAVE_MS, message, moveOn, newSign, part, shake, spoken } from './parts.ts';
 import { read } from './read.ts';
-import { recognise } from './recognise.ts';
+import { meaning, recall, recognise } from './recognise.ts';
 import { trace } from './trace.ts';
 
 export interface LessonUi {
   scene: Scene;
-  win: HTMLElement;
+  /** The sign over its strip, for the lesson to fill. */
+  face: HTMLElement;
   tiles: HTMLElement;
   say(title: Node | string, text: string): void;
   verdict(ok: boolean, title: Node | string, text: string): Promise<void>;
@@ -25,15 +26,16 @@ export interface LessonUi {
 }
 export type Lesson = (step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string | string[]) => Promise<Verdict>) => { destroy(): void };
 
-const LESSONS: Record<StepType, Lesson> = { recognise, meaning, trace, build, read, order };
+const LESSONS: Record<StepType, Lesson> = { recognise, meaning, recall, trace, build, read, order };
 
 /** How long a new question or verdict takes no input, so that a double press counts once. */
 const GUARD_MS = 250;
 /** How long a right answer stays before the ride moves on by itself; longer when there is more to read. */
 const RIGHT_MS = 2400;
 const LONG_RIGHT_MS = 4500;
-const LONG_TEXT = 60;
 const SKIPPED_MS = 1000;
+/** The answers are gone before the button that moves on takes their place. */
+const BUTTON_AFTER_MS = 320;
 
 export interface RideHost { scene: Scene; riding(s: Snapshot): void; endRide(): void; refresh(s: Snapshot): void }
 let host: RideHost;
@@ -48,6 +50,12 @@ function arm() {
   guard = setTimeout(() => void (screen().ready = ''), GUARD_MS);
 }
 
+/** The sign is on its way out: whatever is pressed now was not meant for the next one. */
+function disarm() {
+  clearTimeout(guard);
+  delete screen().ready;
+}
+
 function setState(state: 'intro' | 'asking' | 'judging' | 'right' | 'wrong' | 'skipped' | 'failed') {
   screen().state = state;
   if (state !== 'judging' && state !== 'skipped') arm();
@@ -55,7 +63,7 @@ function setState(state: 'intro' | 'asking' | 'judging' | 'right' | 'wrong' | 's
 
 export function initRide(h: RideHost): void {
   host = h;
-  const inRide = (target: EventTarget | null) => !!(target as Element | null)?.closest?.('#ui');
+  const inRide = (target: EventTarget | null) => !!(target as Element | null)?.closest?.('#win');
   const swallow = (event: Event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -66,7 +74,7 @@ export function initRide(h: RideHost): void {
   }, true);
   addEventListener('keydown', (event) => {
     if (part('#ui')?.hidden !== false || !/^(Enter| |[1-9])$/.test(event.key)) return;
-    // The sidebar's buttons are not part of the screen, and take their keys at any time.
+    // The buttons under the window are not part of the sign, and take their keys at any time.
     if (!/^[1-9]$/.test(event.key) && event.target !== document.body && !inRide(event.target)) return;
     const typing = (event.target as Element).matches?.('input');
     if (typing && event.key !== 'Enter') return;
@@ -78,7 +86,7 @@ export function initRide(h: RideHost): void {
   // A click beside the controls must not take the focus away from them.
   addEventListener('mousedown', (event) => {
     const el = event.target as Element;
-    if (part('#ui')?.hidden === false && el.closest?.('#ui, .side') && !el.closest('button, input, label')) event.preventDefault();
+    if (part('#ui')?.hidden === false && el.closest?.('#ui') && !el.closest('button, input, label')) event.preventDefault();
   }, true);
 }
 
@@ -92,6 +100,8 @@ export function stopRide(): void {
 export async function runRide(): Promise<Snapshot> {
   stopRide();
   let over = false;
+  /** The question just missed, and where it comes back. */
+  const missed: NonNullable<Verdict['again']>[] = [];
   /** Clears up the screen on show. */
   let leave = () => {};
   let release = () => {};
@@ -113,8 +123,8 @@ export async function runRide(): Promise<Snapshot> {
   host.riding(first);
   const { lang } = first.line.manifest;
   const { pack } = start;
-  const ride = enterRide(first, start, { scene: host.scene, from, endRide: host.endRide });
-  const win = part('#win');
+  enterRide(first, start, { scene: host.scene, from, endRide: host.endRide });
+  const face = part('#face');
   const tiles = part('#sill');
 
   /** Asks again for as long as the learner wants. Without a result, the ride is gone. */
@@ -137,7 +147,10 @@ export async function runRide(): Promise<Snapshot> {
     return new Promise((resolve) => {
       const again = button(t().lesson.tryAgain, { main: true, glyph: 'forward', onclick: () => resolve() });
       again.id = 'next';
-      message(title, text, { lang, button: again });
+      message(title, text, { lang });
+      tiles.replaceChildren(again);
+      set(tiles, { y: 0, o: 1 });
+      if (!part('#win').classList.contains('quiet')) bringIn();
       setState('failed');
       announce(spoken());
       again.focus({ preventScroll: true });
@@ -155,15 +168,18 @@ export async function runRide(): Promise<Snapshot> {
         gone = true;
         for (const timer of timers) clearTimeout(timer);
         lesson?.destroy();
-        // The sign of a new item goes with its screen: nothing of it may stand behind a question.
-        if (introducing) win.replaceChildren();
-        win.removeAttribute('role');
-        win.removeAttribute('aria-label');
       };
+      let leaving = false;
       const finish = () => {
-        if (gone) return;
-        leave();
-        done();
+        if (gone || leaving) return;
+        leaving = true;
+        disarm();
+        moveOn(host.scene);
+        later(() => {
+          leave();
+          host.scene.cruise(CRUISE);
+          done();
+        }, calm.matches ? 0 : LEAVE_MS);
       };
       const later = (fn: () => void, ms: number) => {
         const timer = setTimeout(() => {
@@ -180,7 +196,7 @@ export async function runRide(): Promise<Snapshot> {
 
       const ui: LessonUi = {
         scene: host.scene,
-        win,
+        face,
         tiles,
         later,
         say(title, text) {
@@ -195,12 +211,18 @@ export async function runRide(): Promise<Snapshot> {
             host.scene.brake();
           }
           host.scene.jolt(ok ? -0.35 : 1.5);
-          const next = onward();
-          message(title, text, { lang, lamp: ok ? 'ok' : 'no', button: next });
-          setState(ok ? 'right' : 'wrong');
+          shake(ok);
+          message(title, text, { lang, lamp: ok ? 'ok' : 'no' });
           announce(spoken());
-          next.focus({ preventScroll: true });
-          if (ok) later(finish, text.length > LONG_TEXT ? LONG_RIGHT_MS : RIGHT_MS);
+          later(() => {
+            const next = onward();
+            tiles.replaceChildren(next);
+            set(next, { y: 20, o: 0 });
+            spring(next, { y: 0, o: 1 });
+            setState(ok ? 'right' : 'wrong');
+            next.focus({ preventScroll: true });
+            if (ok) later(finish, text ? LONG_RIGHT_MS : RIGHT_MS);
+          }, calm.matches ? 0 : BUTTON_AFTER_MS);
           return Promise.resolve();
         },
       };
@@ -221,6 +243,7 @@ export async function runRide(): Promise<Snapshot> {
                 verdict = { correct: finished };
               } else verdict = await app.answer(step.key, given);
               if (gone) return;
+              if (verdict.again) missed.push(verdict.again);
               if (step.type === 'trace' && !verdict.correct) {
                 setState('skipped');
                 later(finish, SKIPPED_MS);
@@ -233,6 +256,7 @@ export async function runRide(): Promise<Snapshot> {
               if (now && now.phase !== 'riding') return host.refresh(now);
               await failure(t().lesson.answerStuck, sentence);
               if (gone) return;
+              tiles.replaceChildren();
               setState('judging');
               void send();
             }
@@ -241,18 +265,15 @@ export async function runRide(): Promise<Snapshot> {
         });
 
       Object.assign(screen(), { type: step.type, item, key: step.key });
-      tiles.replaceChildren();
-      win.replaceChildren();
+      for (const each of [tiles, face, part('#msg')]) each.replaceChildren();
+      part('#win').classList.toggle('misted', step.type === 'trace' && !introducing);
+      bringIn();
       if (introducing) {
-        const { kind, note } = pack.items[item]!;
         const words = t().lesson;
-        host.scene.runOn(CRUISE);
-        const shown = newSign(ui, pack, item);
-        const text = sentences(words.sayAloud, note && capital(note));
+        const shown = newSign(pack, item);
         const next = onward(words.gotIt);
-        message(words.newItem[kind], text, { lang, button: next });
-        const ended = (each: string | Node) => (/[.?!]$/.test(typeof each === 'string' ? each : each.textContent!) ? ' ' : '. ');
-        announce(...[words.newItem[kind], ...shown].flatMap((each) => [each, ended(each)]), text);
+        tiles.replaceChildren(next);
+        announce(words.newItem[pack.items[item]!.kind], '. ', ...shown);
         setState('intro');
         next.focus({ preventScroll: true });
       } else {
@@ -263,30 +284,24 @@ export async function runRide(): Promise<Snapshot> {
     });
   }
 
-  const groups: RideStep['group'][] = [];
+  if (from && !calm.matches) await Promise.race([new Promise((resolve) => setTimeout(resolve, GROW_MS)), stopped]);
+  if (over) return app.snapshot();
   const steps: RideStep[] = [];
   let fresh = start.steps;
   let at = 0;
   for (;;) {
-    for (const step of fresh) {
-      if (step.group !== groups.at(-1)) groups.push(step.group);
-      steps.push(step);
-    }
-    // The steps of one group are next to each other, so the sidebar can count the runs.
-    let run = -1;
-    for (let i = 0; i < steps.length; i++) {
-      if (i === 0 || steps[i]!.group !== steps[i - 1]!.group) run++;
-      if (i < at) continue;
-      const step = steps[i]!;
-      ride.at(groups.map((group) => t().lesson.groups[group]), run);
+    steps.push(...fresh);
+    for (; at < steps.length; at++) {
+      const step = steps[at]!;
       for (const item of step.introduce) {
         await Promise.race([show(step, item, true), stopped]);
         if (over) return app.snapshot();
       }
       await Promise.race([show(step, step.item, false), stopped]);
       if (over) return app.snapshot();
+      // A missed question comes back a few questions on, where main has put it too.
+      for (const { step: again, after } of missed.splice(0)) steps.splice(at + 1 + after, 0, again);
     }
-    at = steps.length;
     const more = await insist(() => app.more());
     if (over || !more) return app.snapshot();
     if (more.length === 0) break;

@@ -1,55 +1,57 @@
-// A sign at the station, answered by ticket. `meaning` is the same question about a word.
+// One word on the sign, answered by picking: how it sounds, what it means, or which word it is.
 import type { Pack, RideStep, Verdict } from '../../shared/types.ts';
-import { courseText } from '../dom.ts';
-import { kick, spring } from '../motion.ts';
-import { choiceTickets, dropTicket, fitTickets, punch } from '../ticket.ts';
-import { capital, t } from '../text/index.ts';
+import { courseText, h } from '../dom.ts';
+import { snd } from '../sound.ts';
+import { choiceTickets, fitTickets } from '../ticket.ts';
+import { t } from '../text/index.ts';
 import type { Lesson, LessonUi } from './lesson.ts';
-import { deal, phrase, pullIn, sentences } from './parts.ts';
+import { deal, phrase, resolvePicks, reveal, wordSign } from './parts.ts';
 
-/** Meanings longer than this are set smaller on their tickets. */
+/** Answers longer than this are set smaller. */
 const LONG_OPTION = 14;
-const HOP_MS = 420;
+/** The picked answer is on its way before the strip turns. */
+const TURN_MS = 160;
 
-/** The heading of a question of this kind, and what to do about it. */
-export function question(field: 'reading' | 'meaning'): [string, string] {
-  const words = t().choice;
-  return field === 'reading' ? [words.whichStation, words.pickSound] : [words.signSays, words.pickMeaning];
-}
+type Field = 'reading' | 'meaning' | 'text';
 
-export function choice(field: 'reading' | 'meaning', step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string) => Promise<Verdict>) {
+function choice(field: Field, step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string) => Promise<Verdict>) {
   const item = pack.items[step.item]!;
   const { lang } = pack.manifest;
-  pullIn(ui.win, ui.scene, pack, step.item);
-  ui.say(...question(field));
+  const words = t().choice;
+  const reverse = field === 'text';
+  wordSign(reverse ? h('div', { class: 'meant' }, item.meaning) : courseText('div', item.text, lang));
+  ui.say(reverse ? words.whichOne[item.kind] : field === 'reading' ? words.howSounds : words.whatMeans, '');
   let picked = false;
-  const tickets = choiceTickets(step.options ?? [], (option, ticket) => {
+  const picks = choiceTickets(step.options ?? [], (option, pick) => {
     if (picked) return;
     picked = true;
-    for (const each of tickets) each.setAttribute('aria-disabled', 'true');
-    void answer(option).then(({ correct, reason }) => {
-      ui.scene.revealReading();
-      const right = tickets.find((each) => each.querySelector('strong')!.textContent === item[field]);
-      for (const each of tickets) if (each !== ticket && each !== right) spring(each, { y: 10, o: 0.45 }, 200, 22);
-      if (correct) punch(ticket);
-      else {
-        dropTicket(ticket, ui.later);
-        if (right) ui.later(() => kick(right, 'y', -300, 300, 13), HOP_MS);
-      }
-      const words = t().choice;
-      const said = !correct ? words.wrong : field === 'reading' ? words.rightSound : words.rightMeaning;
-      const title = phrase(...said(courseText('span', item.text, lang), item[field]));
-      const known = field === 'reading' ? words.meaningAlone(capital(item.meaning)) : t().common.reading(item.reading);
-      void ui.verdict(correct, title, correct ? (item.note ?? known) : sentences(reason ?? item.note, t().lesson.backTomorrow));
+    for (const each of picks) each.setAttribute('aria-disabled', 'true');
+    snd.punch();
+    void answer(option).then((verdict) => {
+      const { correct } = verdict;
+      resolvePicks(picks, [pick], correct);
+      if (field !== 'reading' && item.reading !== item.text) reveal(item.reading);
+      ui.later(() => {
+        const right = reverse ? courseText('span', item.text, lang) : item[field];
+        const title = correct
+          ? phrase(...(field === 'reading' ? ['“', right, '”'] : [right]))
+          : phrase(...(reverse ? words.wrongWord(right as Node, item.meaning) : field === 'reading' ? [words.wrongSound(item.reading)] : [words.wrongMeaning(item.meaning)]));
+        void ui.verdict(correct, title, correct ? '' : verdict.reason ?? item.note ?? '');
+      }, TURN_MS);
     });
-  });
-  // One size for all the tickets of a question.
-  const long = tickets.some((ticket) => ticket.textContent!.length > LONG_OPTION);
-  for (const ticket of tickets) ticket.classList.toggle('long', long);
-  deal(ui, ...tickets);
+  }, reverse ? 'pick choice word' : 'pick choice');
+  // One size for all the answers of a question.
+  const long = picks.some((pick) => pick.querySelector('strong')!.textContent!.length > LONG_OPTION);
+  for (const pick of picks) {
+    pick.classList.toggle('long', long);
+    if (reverse) pick.querySelector('strong')!.replaceChildren(courseText('span', pick.querySelector('strong')!.textContent!, lang));
+  }
+  deal(ui, ...picks);
   fitTickets();
-  tickets[0]?.focus({ preventScroll: true });
+  picks[0]?.focus({ preventScroll: true });
   return { destroy() {} };
 }
 
 export const recognise: Lesson = (step, pack, ui, answer) => choice('reading', step, pack, ui, answer);
+export const meaning: Lesson = (step, pack, ui, answer) => choice('meaning', step, pack, ui, answer);
+export const recall: Lesson = (step, pack, ui, answer) => choice('text', step, pack, ui, answer);

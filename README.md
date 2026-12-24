@@ -104,9 +104,11 @@ A new day starts at 04:00, not at midnight. If you are already working at 04:00,
 
 **What it does.** It fills the screen, stays on top, and covers your other monitors. It steps out of the way while Task Manager is open, and comes back a few seconds after you close it. It looks for Task Manager every few seconds, so give it a moment to notice. If Task Manager is already open, the lock stays out of the way until you close it. If Windows cannot say whether it is still open, the lock comes back after about half a minute.
 
-**How it ends.** Press **Depart** and do your ride. When the ride is over, press **Open My PC**, or wait and it opens by itself.
+**How it ends.** Press **Depart** and do your ride. When the ride is over, press **Open My PC**, or wait a few seconds and it opens by itself.
 
-**What you see afterwards.** The app says what you did: the stops you finished or got further in, what you got right first time, and what you missed. What you missed comes back for review. The stops of your unit are shown as a line, with the finished ones ticked and a ring that fills as you get through the one you are at.
+**What a ride is like.** The window fills the screen. One sign at a time stands on it: its strip asks the question, and then turns green or red and gives the right answer. New words are shown a few at a time before any of them is asked. A question you miss comes back a little later in the same ride, up to twice, and again on another day. Under the window there is only how far you have got and the time left.
+
+**What you see afterwards.** One line says how many new signs and words you met and how many to practise again. **See the Words** lists them. The stops of your unit are shown as a line on Today, with the finished ones ticked and a ring that fills as you get through the one you are at.
 
 The ride clock only runs while you are using the app. After 45 seconds with no mouse or keyboard input, it waits for you. So the PC does **not** open just because you walked away.
 
@@ -161,7 +163,7 @@ The data folder holds your progress and settings (`state.json`, with a backup) a
 
 The course is small and unfinished. Both lines can be studied with the meanings and explanations in English or in Turkish.
 
-**Japanese Line: hiragana only.** 18 stops, with 105 characters and combinations and 85 words. It covers the basic characters, the voiced ones, the joined sounds and the small tsu. You trace most characters, recognise them, and build and read words. Tracing can be skipped. There is no katakana, no kanji and no sentences yet.
+**Japanese Line: hiragana only.** 18 stops, with 105 characters and combinations and 85 words. It covers the basic characters, the voiced ones, the joined sounds and the small tsu. You trace most characters, recognise them, and build, pick out and read words. Tracing can be skipped. There is no katakana, no kanji and no sentences yet.
 
 **Spanish Line: the first stops only.** 5 stops, with 13 words and 15 phrases: the vowels, ñ and ll, greetings, introducing yourself, and *el* and *la*.
 
@@ -205,7 +207,7 @@ The main rules:
 - `units` lists at least one unit file by name, using only `a-z`, `0-9` and `-`.
 - `scenery` is `paddies` or `olives`.
 - `kind` is `character`, `word` or `phrase`.
-- A step has a `type` (`recognise`, `meaning`, `trace`, `build`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
+- A step has a `type` (`recognise`, `meaning`, `recall`, `trace`, `build`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
 - `build` and `order` steps need `tiles` and an `answer`. In a `build` step, the answer must spell the item's `text`.
 - `trace` steps need `features.tracing` to be `true` and strokes for the item.
 

@@ -1,16 +1,15 @@
-// A finger on the fogged window. Strokes are in the 109 by 109 box of the stroke data, so how closely
+// A finger on the fogged window, with the sign's strip under it. Strokes are in the 109 by 109 box of the stroke data, so how closely
 // they must be followed does not depend on the size of the window or the screen.
 import { announce, button, courseText } from '../dom.ts';
 import { calm, onFrame, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { deal, phrase } from './parts.ts';
+import { deal, note, part, phrase } from './parts.ts';
 
 type Point = [number, number];
 /** How many points each stroke is compared at. */
 const POINTS = 30;
-const CRUISE = 620;
 const DEMO_AFTER_MS = 900;
 const AGAIN_AFTER_MS = 1000;
 const VERDICT_AFTER_MS = 350;
@@ -56,20 +55,19 @@ export const trace: Lesson = (step, pack, ui, answer) => {
   const item = pack.items[step.item]!;
   const strokes = pack.strokes[item.text]!.map(ideal);
   const glass = ui.scene.fogLayer;
-  ui.scene.cruise(CRUISE);
   glass.clear();
-  ui.scene.fog(true);
-  glass.ideal = strokes;
 
   const pad = document.createElement('div');
   pad.id = 'pad';
   pad.setAttribute('role', 'img');
   const words = t().trace;
   pad.setAttribute('aria-label', words.window(item.reading, strokes.length));
-  ui.win.append(pad);
-  ui.say(phrase(...words.write(courseText('span', item.text, pack.manifest.lang))), words.watchFirst(item.reading));
-  const line = () => document.querySelector('#msg p')!;
-  const hint = (text: string) => void (line().textContent = text);
+  part('.stage').prepend(pad);
+  ui.scene.fog(true, pad);
+  glass.ideal = strokes;
+  const { lang } = pack.manifest;
+  ui.say(phrase(...words.write(courseText('span', item.text, lang), item.reading)), words.watch);
+  const hint = (text: string) => note(text, lang);
 
   let n = 0;
   let busy = true;
@@ -201,8 +199,7 @@ export const trace: Lesson = (step, pack, ui, answer) => {
     finish();
     for (const each of [again, skip]) spring(each, { o: 0, y: 20 }, 200, 22);
     void answer('written').then(() => ui.later(() => {
-      const title = phrase(...words.thatIs(courseText('span', item.text, pack.manifest.lang), item.reading));
-      void ui.verdict(true, title, item.note ?? words.inOrder(strokes.length));
+      void ui.verdict(true, phrase(courseText('span', item.text, lang), ` “${item.reading}”`), '');
     }, VERDICT_AFTER_MS));
   }
 

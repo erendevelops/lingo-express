@@ -2,7 +2,7 @@
 import type { PackManifest } from '../shared/types.ts';
 import { calm, kick, onFrame } from './motion.ts';
 import { Fog, type FogLayer } from './scene/fog.ts';
-import { drawLandscape, drawTunnel, type Box, type Tunnel, type View } from './scene/landscape.ts';
+import { drawLandscape, type Box, type View } from './scene/landscape.ts';
 import { clamp, coloursAt, mix, rnd } from './scene/palette.ts';
 import { drawStation, type Placed, type Station } from './scene/stations.ts';
 import { snd } from './sound.ts';
@@ -39,14 +39,13 @@ export class Scene {
   #grown = { p: 1, v: 0 };
   #from: Box | undefined;
   #stations: Placed[] = [];
-  #tunnel: Tunnel | null = null;
+  /** Where on the fogged window is written. */
+  #pad: HTMLElement | null = null;
   #mist = 0;
   #mistGoal = 0;
   #wipe = 0;
   #wiping = false;
   #held = false;
-  /** When the tunnel was told to end. */
-  #tunnelShut: number | undefined;
   #clack = 0;
   #now = 0;
 
@@ -90,24 +89,9 @@ export class Scene {
     }
   }
 
-  /** Runs on for a screen that brings a sign of its own: none of the line's is to be seen behind it. */
-  runOn(speed: number): void {
-    this.cruise(speed);
-    this.#stations = [];
-  }
-
   /** Stops the train while nobody is there. A station it is pulling in to, it still reaches. */
   hold(on: boolean): void {
     this.#held = on;
-  }
-
-  /** Comes to a stand this far on. */
-  pullUp(distance: number): void {
-    const left = this.#tunnel && this.#tunnel.to < 1e8 ? Math.max(0, this.#tunnel.to - this.#distance) : 0;
-    if (this.#tunnel && this.#tunnel.to > 1e8) this.tunnel(false);
-    this.#cruise = 0;
-    this.#target = this.#distance + distance + left;
-    if (calm.matches) this.#halt();
   }
 
   /** A fresh view at this time of day, already at this speed and with nothing left of a journey. */
@@ -118,7 +102,6 @@ export class Scene {
     this.#arrived?.();
     this.#arrived = undefined;
     this.#stations = [];
-    this.#tunnel = null;
     this.#mist = this.#mistGoal = this.#wipe = 0;
     this.#wiping = false;
     this.#fog.clear();
@@ -128,25 +111,12 @@ export class Scene {
   stopAt(s: Station): void {
     this.#speed = this.#cruise = 0;
     this.#target = null;
-    this.#tunnel = null;
     this.#stations = [{ ...s, x: this.#distance, shown: this.#now - 1 }];
   }
 
-  /** Whether the tunnel is behind the window from this far inside its left edge. */
-  darkFrom(left: number): boolean {
-    const tunnel = this.#tunnel;
-    return !!tunnel && this.#distance >= tunnel.from + this.#window().w / 2 - left && this.#distance < tunnel.to;
-  }
-
   arriveAt(s: Station): Promise<void> {
-    let distance = ARRIVAL_DISTANCE;
-    // Any tunnel must be behind the train by the time it stops.
-    if (this.#tunnel) {
-      this.tunnel(false);
-      if (this.#tunnel) distance += Math.max(0, this.#tunnel.to - this.#distance);
-    }
     this.#stations = this.#stations.filter((each) => each.x - this.#distance > -2600 && each.x - this.#distance < 900);
-    const x = this.#distance + distance;
+    const x = this.#distance + ARRIVAL_DISTANCE;
     this.#stations.push({ ...s, x });
     this.#target = x;
     this.#arrived?.();
@@ -165,23 +135,6 @@ export class Scene {
     if (latest) latest.shown ??= this.#now;
   }
 
-  tunnel(on: boolean): void {
-    const open = this.#tunnel && this.#tunnel.to > 1e8 ? this.#tunnel : null;
-    const width = this.#window().w;
-    if (on) {
-      // Ended by the lesson before and wanted again at once: it never ended.
-      if (this.#tunnel && this.#tunnelShut === this.#now) this.#tunnel.to = 1e9;
-      // A train that does not move for those who ask for less motion is in the tunnel at once.
-      else if (!open) this.#tunnel = { from: this.#distance + (calm.matches ? -width : width * 0.62 + 80), to: 1e9 };
-    } else if (this.#speed < 1 && this.#cruise < 1 && this.#target === null) {
-      // A standing train would never leave it.
-      this.#tunnel = null;
-    } else if (open) {
-      open.to = this.#distance + width * 0.55;
-      this.#tunnelShut = this.#now;
-    }
-  }
-
   brake(): void {
     if (this.#speed > 200) this.#braking = 0.5;
   }
@@ -189,10 +142,9 @@ export class Scene {
   jolt(power: number): void {
     if (calm.matches) return;
     this.#bump.v += power * 90;
-    const mark = document.getElementById('mark');
-    if (mark) kick(mark, 'r', power * 130, 260, 9);
-    document.querySelectorAll<HTMLElement>('#sill .tk').forEach((ticket, i) => kick(ticket, 'x', power * (210 + rnd(i) * 120), 170, 13));
-    for (const board of document.querySelectorAll<HTMLElement>('.flapboard')) kick(board, 'r', power * 26, 170, 13);
+    const car = document.getElementById('car');
+    if (car) kick(car, 'r', power * 130, 260, 9);
+    document.querySelectorAll<HTMLElement>('#sill .pick').forEach((ticket, i) => kick(ticket, 'x', power * (210 + rnd(i) * 120), 170, 13));
   }
 
   growFrom(r: DOMRect): void {
@@ -202,8 +154,10 @@ export class Scene {
     this.#grown = { p: 0, v: 0 };
   }
 
-  fog(on: boolean): void {
+  /** Mists the window over, to be written on where `pad` is, or wipes it clear. */
+  fog(on: boolean, pad: HTMLElement | null = null): void {
     if (on) {
+      this.#pad = pad;
       this.#mistGoal = 1;
       this.#wiping = false;
       this.#wipe = 0;
@@ -272,8 +226,11 @@ export class Scene {
   /** Where the window is on the canvas. */
   #window(): Box {
     if (!this.#frame) return { x: 0, y: 0, w: this.#canvas.clientWidth, h: this.#canvas.clientHeight };
+    return this.#boxOf(this.#frame);
+  }
+
+  #boxOf(frame: HTMLElement): Box {
     const canvas = this.#canvas.getBoundingClientRect();
-    const frame = this.#frame;
     // The layout's own box: the springs that bring the window in must not move the view about.
     let x = 0;
     let y = 0;
@@ -320,7 +277,6 @@ export class Scene {
     }
     drawLandscape(view);
     for (const station of this.#stations) drawStation(view, station, this.#theme.colour, this.#now, calm.matches);
-    if (this.#tunnel && drawTunnel(view, this.#tunnel)) this.#tunnel = null;
     if (framed) {
       // The shine on the glass
       g.fillStyle = 'rgba(255,255,255,.055)';
@@ -332,7 +288,8 @@ export class Scene {
       g.fill();
     }
     if (this.#mist > 0.01) {
-      this.#fog.draw(g, R, { dt, opacity: this.#mist, wipe: this.#wipe, line: this.#theme.colour, now: this.#now, calm: calm.matches });
+      const at = this.#pad?.isConnected ? this.#boxOf(this.#pad) : undefined;
+      this.#fog.draw(g, R, { at, dt, opacity: this.#mist, wipe: this.#wipe, line: this.#theme.colour, now: this.#now, calm: calm.matches });
     }
     g.restore();
     if (!framed) return;

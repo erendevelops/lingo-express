@@ -6,12 +6,13 @@ const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl',
 const STRENGTHS = ['Hepsi', 'Zayıflıyor', 'Oturuyor', 'Sağlam'];
 const EXTRA = ' Ek yolculuklar yarınkinin yerine geçmez.';
 const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' ve ' : ', ', name] : [name]));
+const counted = (signs: number, words: number, kind = '') =>
+  [signs && `${signs} ${kind}harf`, words && `${words} ${kind}kelime`].filter(Boolean).join(' ve ');
 
 export const tr: Texts = {
   common: {
     back: 'Geri',
     continue: 'Devam',
-    reading: (reading: string): string => `Okunuşu: “${reading}”.`,
   },
 
   errors: {
@@ -30,14 +31,11 @@ export const tr: Texts = {
     close: 'Kapat',
     endRide: 'Yolculuğu Bitir',
     main: 'Ana menü',
-    todaysRide: 'Bugünün yolculuğu',
     settingUp: 'Kurulum',
     ride: (n: number): string => `${n}. yolculuk`,
     timeLeft: 'Kalan süre',
     muteSounds: 'Sesleri kapat',
     waiting: 'Seni bekliyor',
-    pcOpens: (time: string): string => `PC açılışı ${time}`,
-    arrives: (time: string): string => `Varış ${time}`,
     arriving: 'Varıyor',
   },
 
@@ -65,19 +63,19 @@ export const tr: Texts = {
     rideAfter: (ride: number, last: Node): (string | Node)[] => [`${ride}. yolculuk. Son durduğun yer: `, last, '.'],
     doneToday: 'Bugünlük bu kadar.',
     rideOver: 'Yolculuk bitti.',
-    finished: (names: Node[]): (string | Node)[] => [...list(names), names.length > 1 ? ' duraklarını bitirdin' : ' durağını bitirdin'],
-    started: (name: Node): (string | Node)[] => [name, ' durağına başladın'],
-    halfway: (name: Node): (string | Node)[] => [name, ' durağının yarısını geçtin'],
-    nearly: (name: Node): (string | Node)[] => [name, ' durağını bitirmek üzeresin'],
-    did: (parts: (string | Node)[][], _many: boolean): (string | Node)[] => [...parts.flatMap((part, i) => (i ? [', ', ...part] : part)), '.'],
-    practised: (signs: number, words: number): string =>
-      `${[signs && `${signs} harf`, words && `${words} kelime`].filter(Boolean).join(' ve ')} çalıştın.`,
+    practised: (signs: number, words: number): string => `${counted(signs, words)} çalıştın.`,
+    learnt: (signs: number, words: number): string => `${counted(signs, words, 'yeni ')} öğrendin.`,
+    again: (n: number): string => `Yarın tekrar çalışacakların: ${n}.`,
+    allRight: 'Hepsini hatırladın.',
+    againTomorrow: 'yarın tekrar',
     placeSaved: 'Yerin kaydedildi.',
-    lastStop: 'Hattın son durağı buydu.',
     openPc: 'Bilgisayarımı Aç',
     depart: 'Yola Çık',
     rideAgain: 'Bir Daha Bin',
-    opensIn: (seconds: number): string => `ya da ${seconds} saniyede kendi açılır`,
+    toToday: 'Bugün Sayfasına Dön',
+    seeWords: 'Kelimeleri Gör',
+    theWords: 'Bu yolculuğun kelimeleri',
+    opensIn: 'Bilgisayarın açılıyor',
     notOpened: 'Bilgisayarın buradan açılmadı. Birkaç saniye içinde kendi açılır. Açılmazsa Ctrl+Alt+Del’e bas.',
     view: (lineName: string): string => `Trenden manzara, ${lineName}`,
     thisWeek: 'Bu Hafta',
@@ -91,9 +89,6 @@ export const tr: Texts = {
     keepRide: 'Atlama, Yola Çıkacağım',
     comingBack: 'Sırada Tekrar Gelecekler',
     nothingYet: 'Henüz bir şey yok. Yolculukta karşılaştıkların burada tekrar gelir.',
-    whatYouDid: (extra: boolean): string => (extra ? 'Bu Yolculukta Ne Yaptın?' : 'Bugün Ne Yaptın?'),
-    rightFirst: (n: number): string => `İlk seferde bildiklerin: ${n}`,
-    comeBack: (n: number): string => `Yarın tekrar gelecekler: ${n}`,
     emergency: 'Acil bir durum mu var? Ctrl+Alt+Del yolculuk sırasında bile çalışır.',
   },
 
@@ -194,28 +189,14 @@ export const tr: Texts = {
   },
 
   lesson: {
-    groups: { review: 'Tekrar', recognise: 'Tanıma', trace: 'Yazma', build: 'Kurma', read: 'Okuma', meaning: 'Anlam', order: 'Kelime Sırası' },
     newItem: { character: 'Yeni harf', word: 'Yeni kelime', phrase: 'Yeni ifade' },
-    sayAloud: 'Sesli oku, sonra devam et. Birazdan soracağım.',
     gotIt: 'Anladım',
     rideStuck: 'Yolculuk devam edemedi.',
     answerStuck: 'Cevabın ulaşmadı.',
     tryAgain: 'Yeniden Dene',
     correct: 'Doğru. ',
-    backTomorrow: 'Yarın tekrar gelecek.',
-    fullSpelling: (text: string): string => `Tam yazılışı: “${text}”.`,
     nearly: (text: string): string => `Neredeyse. Doğru yazılışı: “${text}”.`,
-    written: (text: string): string => `Doğru yazılışı: “${text}”.`,
-    order: (text: string): string => `Doğru sıra: “${text}”.`,
     sign: (text: string): string => `İstasyon tabelası: ${text}`,
-  },
-
-  arrival: {
-    timeToStop: 'Süre doldu.',
-    placeSaved: 'Yerin kaydedildi.',
-    arrivingAt: (name: Node): (string | Node)[] => ['Varılan durak: ', name, '.'],
-    stopNext: 'Birazdan ineceksin.',
-    pullingIn: 'İstasyona giriyoruz.',
   },
 
   choice: {
@@ -223,54 +204,40 @@ export const tr: Texts = {
     pickSound: 'Doğru sesin yazdığı bileti seç.',
     signSays: 'Bu tabelada ne yazıyor?',
     pickMeaning: 'Doğru anlamın yazdığı bileti seç.',
-    rightSound: (word: Node, reading: string): (string | Node)[] => ['Doğru. ', word, ` “${reading}” diye okunur.`],
-    rightMeaning: (word: Node, meaning: string): (string | Node)[] => ['Doğru. ', word, `, “${meaning}” demek.`],
-    wrong: (word: Node, right: string): (string | Node)[] => ['Bu durak değil. Doğrusu: ', word, `, “${right}”.`],
-    meaningAlone: (meaning: string): string => `${meaning}.`,
+    howSounds: 'Nasıl okunur?',
+    whatMeans: 'Ne demek?',
+    whichOne: { character: 'Hangi harf?', word: 'Hangi kelime?', phrase: 'Hangi ifade?' },
+    wrongSound: (reading: string): string => `Okunuşu: “${reading}”`,
+    wrongMeaning: (meaning: string): string => `Anlamı: “${meaning}”`,
+    wrongWord: (word: Node, meaning: string): (string | Node)[] => [`“${meaning}”: `, word],
   },
 
   build: {
-    put: (meaning: string): string => `Tabelaya “${meaning}” yaz.`,
-    soundsLike: (reading: string): string => `“${reading}” diye okunur.`,
+    put: (meaning: string): string => `“${meaning}” kelimesini yaz`,
     board: 'Tabela',
     space: (n: number, tile: string): string => `${n}. yer, ${tile}`,
     emptySpace: (n: number): string => `${n}. yer, boş`,
-    right: (word: Node, meaning: string): (string | Node)[] => [word, `. ${meaning}.`],
-    wrong: (word: Node, meaning: string): (string | Node)[] => [`Tam olmadı. “${meaning}” böyle yazılır: `, word, '.'],
-    everyFlap: 'Bütün harfler yerinde.',
-    youSet: (tiles: string): string => `Senin yazdığın: ${tiles}.`,
   },
 
   order: {
-    couple: (meaning: string): string => `Vagonları bağla: “${meaning}”.`,
-    inOrder: 'Vagonları doğru sıraya diz.',
+    couple: (meaning: string): string => `Sıraya diz: “${meaning}”`,
     train: 'Tren',
     carriage: (n: number, word: string): string => `${n}. vagon, ${word}. Ayır`,
-    right: (phrase: Node): (string | Node)[] => [phrase, '. Bütün vagonlar bağlandı.'],
-    wrong: (phrase: Node): (string | Node)[] => ['Vagonlar tutmadı. Doğrusu: “', phrase, '”.'],
-    everyLink: 'Bütün bağlantılar sağlam.',
+    wrong: (phrase: Node): (string | Node)[] => ['Doğrusu: “', phrase, '”'],
   },
 
   read: {
-    howWritten: (language: string): string => `Bu, ${language} nasıl yazılır?`,
-    accents: 'Aksan işaretlerini de yazabilirsin. Bitince Kontrol Et’e bas.',
-    howSounds: 'Bu nasıl okunur?',
-    typeIt: 'Latin harfleriyle yaz.',
+    howWritten: (language: string): string => `${language} yaz`,
+    howSounds: 'Okunuşunu yaz',
     writtenBox: (meaning: string, language: string): string => `“${meaning}”, ${language} yazılışı`,
     soundBox: (text: string): string => `${text}, Latin harfleriyle okunuşu`,
-    reading: 'Okunuşu',
     check: 'Kontrol Et',
-    rightWritten: (word: Node, meaning: string): (string | Node)[] => ['“', word, `”. Anlamı: “${meaning}”.`],
-    wrongWritten: (word: Node): (string | Node)[] => ['Tam olmadı. Doğrusu: “', word, '”.'],
-    rightSound: (reading: string, meaning: string): string => `“${reading}”. Anlamı: ${meaning}.`,
-    wrongSound: (word: Node, reading: string, meaning: string): (string | Node)[] => ['Tam olmadı. ', word, ` “${reading}” diye okunur. Anlamı: ${meaning}.`],
-    youTyped: (typed: string): string => `Senin yazdığın: “${typed}”.`,
+    wrongWritten: (word: Node): (string | Node)[] => ['Doğrusu: “', word, '”'],
   },
 
   trace: {
     window: (reading: string, strokes: number): string => `Yazmak için buğulu cam: ${reading}, ${strokes} çizgi`,
-    write: (character: Node): (string | Node)[] => ['Buğulu cama yaz: ', character],
-    watchFirst: (reading: string): string => `“${reading}” diye okunur. Önce nasıl yazıldığını izle.`,
+    write: (character: Node, reading: string): (string | Node)[] => ['Şunu yaz: ', character, ` “${reading}”`],
     stroke: (n: number, total: number): string => `Çizgi ${n}/${total}. Noktadan başla ve sürükle.`,
     watch: 'Nasıl yazıldığını izle.',
     again: 'Bir Daha Göster',
@@ -279,7 +246,5 @@ export const tr: Texts = {
     backwards: 'Şekil doğru, yönü ters. Noktadan başla.',
     longer: 'Biraz daha uzun. Çizginin sonuna kadar sürükle.',
     notQuite: 'Tam olmadı. Noktadan başlayıp soluk çizgiyi izle.',
-    thatIs: (character: Node, reading: string): (string | Node)[] => ['İşte ', character, `, “${reading}”.`],
-    inOrder: (strokes: number): string => (strokes === 1 ? 'Tek çizgide yazdın.' : `${strokes} çizgi, doğru sırayla.`),
   },
 };

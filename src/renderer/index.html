@@ -9,9 +9,18 @@
 <body>
   <canvas id="scene" aria-hidden="true" hidden></canvas>
   <div id="ui" hidden>
-    <div id="win"></div>
-    <section class="msg" id="msg"></section>
-    <div id="sill"></div>
+    <!-- Everything is on the window: one sign with the question on its strip, and the answers under it. -->
+    <div id="win">
+      <div class="glass"></div>
+      <div class="stage">
+        <div class="sign">
+          <div id="face"></div>
+          <section id="msg"></section>
+        </div>
+        <div id="sill"></div>
+      </div>
+    </div>
+    <div id="prog"></div>
   </div>
   <div id="dash">
     <nav class="side"></nav>

@@ -32,10 +32,9 @@ export const ready = (app: Driver, state = 'asking', more = 'true', ms = 15_000)
 export const after = (app: Driver, key: string) => app.wait(`${UI}.dataset.key !== ${JSON.stringify(key)} && ${UI}.dataset.ready !== undefined`, 15_000);
 
 /** True in the page while the new word on screen is this one. */
-export const introducing = (item: string) => `document.querySelector('#win .plate b')?.textContent === ${JSON.stringify(item)}`;
-/** What is on the plate of a new word, part by part, and `null` where there is none. */
-export const plate = (app: Driver) => app.js<(string | null)[] | null>(`document.querySelector('#win .plate') &&
-  ['b', '.rd', '.mean'].map((each) => document.querySelector('#win .plate ' + each)?.textContent ?? null)`);
+export const introducing = (item: string) => `document.querySelector('#face .big')?.textContent === ${JSON.stringify(item)}`;
+/** What is on the sign of a new word: the word, how it is read and the strip. Blank where there is nothing to say. */
+export const plate = (app: Driver) => app.js<string[]>(`['#face .big', '#face .rd', '#msg h1'].map((each) => document.querySelector(each)?.textContent ?? '')`);
 
 export async function depart(app: Driver) {
   await app.wait(phase('due'));
@@ -50,7 +49,8 @@ export async function ride(t: TestContext, o: Start) {
 }
 
 export const step = (line: Line, s: Screen): Step => {
-  const [, id, place] = s.key.split(':');
+  // A question that came back has the key of the one it repeats at its end.
+  const [id, place] = s.key.split(':').slice(-2);
   return allStops(packs[line])[stopIndex(line, id!)]!.steps[Number(place)]!;
 };
 
@@ -65,8 +65,11 @@ export async function press(app: Driver, selector: string, label: string) {
 
 /** Screen points of each stroke of a character on the glass, as it is drawn there. */
 export async function strokePoints(app: Driver, pack: Pack, item: string): Promise<[number, number][][]> {
+  // The glass comes in with its sign, and is drawn on once it stands still.
+  await app.wait(`Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.stage')).transform).e) < 0.5`);
+  await sleep(300);
   return app.js(`(() => {
-    const box = document.getElementById('win').getBoundingClientRect();
+    const box = document.getElementById('pad').getBoundingClientRect();
     const size = Math.min(box.height * 0.92, box.width * 0.8);
     const x0 = box.x + (box.width - size) / 2, y0 = box.y + (box.height - size) / 2;
     return ${JSON.stringify(pack.strokes[pack.items[item]!.text])}.map((d) => {
@@ -84,7 +87,7 @@ export const hint = (app: Driver) => text(app, '#msg p');
 export async function write(app: Driver, pack: Pack, item: string) {
   const strokes = await strokePoints(app, pack, item);
   for (const [n, points] of strokes.entries()) {
-    await app.wait(`document.querySelector('#msg p').textContent.startsWith('Stroke ${n + 1} of ${strokes.length}.')`, 15_000);
+    await app.wait(`document.querySelector('#msg p')?.textContent.startsWith('Stroke ${n + 1} of ${strokes.length}.')`, 15_000);
     await app.drag(points);
   }
 }
@@ -98,18 +101,18 @@ export async function type(app: Driver, answer: string) {
 export async function answer(app: Driver, line: Line, right = true, pack: Pack = packs[line]) {
   const s = await screen(app);
   const item = pack.items[s.item]!;
-  if (s.type === 'recognise' || s.type === 'meaning') {
-    const good = s.type === 'recognise' ? item.reading : item.meaning;
+  if (s.type === 'recognise' || s.type === 'meaning' || s.type === 'recall') {
+    const good = s.type === 'recognise' ? item.reading : s.type === 'recall' ? item.text : item.meaning;
     const options = await app.js<string[]>(`[...document.querySelectorAll('.choice strong')].map((each) => each.textContent)`);
     await app.click(`.choice[data-key="${1 + options.findIndex((each) => (each === good) === right)}"]`);
   } else if (s.type === 'trace') {
     await write(app, pack, s.item);
   } else if (s.type === 'build') {
     const tiles = step(line, s).answer!;
-    for (const tile of right ? tiles : [...tiles].reverse()) await press(app, '.tk.kana', tile);
+    for (const tile of right ? tiles : [...tiles].reverse()) await press(app, '.pick.kana', tile);
   } else if (s.type === 'order') {
     const tiles = step(line, s).answer!;
-    for (const tile of right ? tiles : [...tiles].reverse()) await press(app, '.tk.coupler', tile);
+    for (const tile of right ? tiles : [...tiles].reverse()) await press(app, '.pick.coupler', tile);
   } else {
     const good = step(line, s).ask === 'text' ? item.text : item.reading;
     await type(app, right ? good : 'zzz');
@@ -130,10 +133,9 @@ export async function rideOn(app: Driver, line: Line, done: () => Promise<boolea
     }
     seen.push(s);
     if (s.state === 'intro') {
-      // Two new words in a row have the same line under the window, so it is the plate that changes.
-      const shown = await text(app, '#win .plate');
+      const shown = await text(app, '#face .big');
       await app.key('Enter');
-      await app.wait(`${UI}.dataset.state !== 'intro' || document.querySelector('#win .plate')?.textContent !== ${JSON.stringify(shown)}`);
+      await app.wait(`${UI}.dataset.state !== 'intro' || document.querySelector('#face .big')?.textContent !== ${JSON.stringify(shown)}`);
       continue;
     }
     await answer(app, line);

@@ -3,18 +3,10 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { phase, saved, text, TODAY, withToday } from './ui-common.ts';
-import type { Driver } from '../tools/drive.ts';
 import { type Line, stepAt, at, screen, ready, ride, type, answer, progress } from './ride-common.ts';
 
-/** Notes every heading under the window from here on, the one of the arrival among them. */
-async function watchHeadings(app: Driver) {
-  await app.js(`(() => {
-    window.headings = [];
-    new MutationObserver(() => window.headings.push(document.querySelector('#msg h1')?.textContent ?? ''))
-      .observe(document.body, { subtree: true, childList: true, characterData: true });
-  })()`);
-  return () => app.js<string[]>('window.headings');
-}
+/** What of a question is still on the window. */
+const LEFT_BEHIND = `[...document.querySelectorAll('#win .choice, #win .pick, #win .write, #win .flapboard, #win .siding, #pad, #win.misted, .sign.ok, .sign.no')].map((each) => each.className)`;
 
 describe('time running out', () => {
   test('with an answer on its way drops it without a word', async (t) => {
@@ -34,7 +26,6 @@ describe('time running out', () => {
     await app.wait(phase('arrived'), 15_000);
     assert.equal(await text(app, 'h1'), 'Done for today.');
     assert.deepEqual(await app.js(`window.shown.filter((each) => /^(right|wrong|failed)|get through/.test(each))`), []);
-    assert.equal(await app.js(`window.shown.some((each) => each.includes('Time to stop.'))`), true);
     const now = await progress(data);
     assert.deepEqual([now.step, now.cards], [before.step, before.cards]);
   });
@@ -44,7 +35,6 @@ describe('time running out', () => {
     const state = at('japanese', 'hiragana-a', place, { change: { days: withToday({ status: 'partial', secondsLeft: 24 }) } });
     const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
     await ready(app);
-    const headings = await watchHeadings(app);
     const { item } = await screen(app);
     await answer(app, 'japanese', false);
     await ready(app, 'wrong');
@@ -54,8 +44,7 @@ describe('time running out', () => {
     }
     await app.wait(phase('arrived'), 15_000);
     assert.equal(await text(app, 'h1'), 'Done for today.');
-    assert.ok((await headings()).includes('Time to stop.'), 'said before arriving');
-    assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
+    assert.deepEqual(await app.js(LEFT_BEHIND), []);
     const now = await progress(data);
     assert.equal(now.step, place + 1);
     assert.equal(now.cards[item]!.lastCorrect, false);
@@ -66,6 +55,7 @@ describe('time running out', () => {
   const cases: [string, Line, string, number][] = [
     ['an introduction', 'japanese', 'hiragana-ka', 0],
     ['recognise', 'japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise')],
+    ['recall', 'japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recall')],
     ['meaning', 'japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning')],
     ['trace', 'japanese', 'hiragana-a', 0],
     ['build', 'japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'build')],
@@ -79,22 +69,18 @@ describe('time running out', () => {
       const before = await progress(data, line);
       const s = await screen(app);
       assert.equal(s.type, what === 'an introduction' ? 'trace' : what);
-      const headings = await watchHeadings(app);
-      const plate = `[document.querySelectorAll('.plate').length, document.querySelectorAll('#win[role], #win[aria-label]').length]`;
-      if (what === 'an introduction') assert.deepEqual(await app.js(plate), [1, 1], 'a plate is up');
+      if (what === 'an introduction') assert.equal(s.state, 'intro');
       // Half an answer, where there is such a thing.
       if (what === 'read') await type(app, 'i');
-      if (what === 'build') await app.click('.tk.kana');
-      if (what === 'order') await app.click('.tk.coupler');
+      if (what === 'build') await app.click('.pick.kana');
+      if (what === 'order') await app.click('.pick.coupler');
       for (let i = 0; i < 60 && !(await app.js(phase('arrived'))); i++) {
         await app.key('Shift');
         await sleep(300);
       }
       await app.wait(phase('arrived'), 15_000);
       assert.equal(await text(app, 'h1'), 'Done for today.');
-      assert.ok((await headings()).includes('Time to stop.'), 'said before arriving');
-      assert.equal(await app.js(`document.querySelectorAll('#win *, #sill *').length`), 0);
-      assert.deepEqual(await app.js(plate), [0, 0], 'no plate, and no name for one');
+      assert.deepEqual(await app.js(LEFT_BEHIND), []);
       const now = await progress(data, line);
       assert.deepEqual([now.stop, now.step, now.cards], [before.stop, before.step, before.cards]);
       assert.equal((await saved(data)).days[TODAY]!.status, 'done');

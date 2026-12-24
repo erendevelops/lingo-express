@@ -11,7 +11,7 @@ import { newState } from '../src/engine/schedule.ts';
 import { RideClock } from '../src/main/clock.ts';
 import { AppService, type Host } from '../src/main/service.ts';
 import { Store } from '../src/main/store.ts';
-import type { AppState, Pack, RideStep } from '../src/shared/types.ts';
+import type { AppState, Pack, RideStep, Verdict } from '../src/shared/types.ts';
 
 const load = (name: string) => readPack(join(import.meta.dirname, '..', 'packs', name));
 const japanese = await load('japanese');
@@ -80,6 +80,7 @@ const rightAnswer = (pack: Pack, step: RideStep): string | string[] => {
   const item = pack.items[step.item]!;
   if (step.type === 'recognise') return item.reading;
   if (step.type === 'meaning') return item.meaning;
+  if (step.type === 'recall') return item.text;
   if (step.type === 'build' || step.type === 'order') return step.answer!;
   return step.ask === 'reading' ? item.reading : item.text;
 };
@@ -90,6 +91,9 @@ async function finishSteps(app: AppService, pack: Pack, steps: RideStep[]) {
     else await app.answer(step.key, rightAnswer(pack, step));
   }
 }
+
+/** The steps to come after a miss, with the missed question where it comes back. */
+const withAgain = (steps: RideStep[], { again }: Verdict) => steps.toSpliced(again!.after, 0, again!.step);
 
 const locked = async (t: TestContext, o: Parameters<typeof setup>[1] = {}) => {
   const made = await setup(t, { state: ready(), ...o });
@@ -248,7 +252,7 @@ test('while locked, settings, the line and Close wait', async (t) => {
   assert.deepEqual(calls, ['lock', 'changed']);
 });
 
-test('a 7-minute ride with constant activity ends at 420 seconds and opens the PC 20 seconds later', async (t) => {
+test('a 7-minute ride with constant activity ends at 420 seconds and opens the PC a minute later', async (t) => {
   const { app, calls, pass, saved, opened } = await locked(t);
   assert.equal((await app.startRide()).secondsLeft, 420);
   pass(419);
@@ -261,7 +265,7 @@ test('a 7-minute ride with constant activity ends at 420 seconds and opens the P
   assert.equal((await saved()).days[TODAY]!.status, 'done');
   assert.equal(snapshot.line.rides, 1);
 
-  pass(19, false);
+  pass(59, false);
   assert.equal(opened(), 0);
   pass(1, false);
   assert.equal(opened(), 1);
@@ -321,10 +325,11 @@ test('answers are graded and saved, and a stop is reached with its last step', a
   let progress = (await saved()).lines.japanese!;
   assert.deepEqual([progress.stop, progress.step, progress.cards['あ']!.lastCorrect], [0, 6, false]);
 
-  await finishSteps(app, pack, steps.slice(6, -1));
+  const left = withAgain(steps.slice(6), wrong);
+  await finishSteps(app, pack, left.slice(0, -1));
   assert.equal((await saved()).lines.japanese!.stop, 0);
   assert.equal((await app.snapshot()).line.stops[0]!.state, 'next');
-  await finishSteps(app, pack, steps.slice(-1));
+  await finishSteps(app, pack, left.slice(-1));
   progress = (await saved()).lines.japanese!;
   assert.deepEqual([progress.stop, progress.step, progress.rides], [1, 0, 0]);
   assert.deepEqual((await app.snapshot()).line.stops.slice(0, 3).map((each) => each.state), ['did', 'next', 'later']);
@@ -353,7 +358,7 @@ test('steps are answered in order, once', async (t) => {
   assert.deepEqual(await app.answer(steps[5]!.key, rightAnswer(pack, steps[5]!)), first);
   await app.traced(steps[0]!.key, false);
   assert.deepEqual(await saved(), after);
-  assert.deepEqual((await app.startRide()).steps.map((step) => step.key), steps.slice(6).map((step) => step.key), 'a reloaded screen gets what is left');
+  assert.deepEqual((await app.startRide()).steps.map((step) => step.key), withAgain(steps.slice(6), first).map((step) => step.key), 'a reloaded screen gets what is left');
 });
 
 test('a trace is graded only when it was done', async (t) => {
@@ -399,7 +404,7 @@ test('when under 90 seconds are left there is no more, and the ride can be ended
   assert.ok(!calls.includes('time-up'));
   assert.deepEqual((await app.endRide()).result, snapshot.result);
   assert.equal((await app.snapshot()).line.rides, 1);
-  pass(20, false);
+  pass(60, false);
   assert.equal(opened(), 1);
 });
 
@@ -410,8 +415,8 @@ test('every item practised is told once, and one missed stays missed though answ
   const missed = steps[first]!.item;
   assert.ok(steps.slice(first + 1).some((step) => step.item === missed && step.type !== 'trace'), 'asked again later');
   await finishSteps(app, pack, steps.slice(0, first));
-  await app.answer(steps[first]!.key, 'no such sound');
-  await finishSteps(app, pack, steps.slice(first + 1));
+  const wrong = await app.answer(steps[first]!.key, 'no such sound');
+  await finishSteps(app, pack, withAgain(steps.slice(first + 1), wrong));
   pass(420);
   const { items } = (await app.snapshot()).result!;
   const graded = [...new Set(steps.map((step) => step.item))];
@@ -419,7 +424,53 @@ test('every item practised is told once, and one missed stays missed though answ
   assert.deepEqual(items.map((item) => item.id), graded);
   assert.deepEqual(items.filter((item) => item.missed).map((item) => item.id), [missed]);
   const { kind, text, reading, meaning } = japanese.items[missed]!;
-  assert.deepEqual(items.find((item) => item.id === missed), { id: missed, kind, text, reading, meaning, missed: true });
+  assert.deepEqual(items.find((item) => item.id === missed), { id: missed, kind, text, reading, meaning, fresh: true, missed: true });
+});
+
+test('a missed question comes back a few questions later, twice at most, and moves the stop on only once', async (t) => {
+  const { app, saved } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps.slice(0, 5));
+  let left = steps.slice(5);
+  const missed = left[0]!;
+  assert.equal(missed.type, 'recognise');
+  const times: number[] = [];
+  const keys = new Set<string>();
+  for (let at = 0; left.length > 0; at++) {
+    const [step, ...rest] = left as [RideStep, ...RideStep[]];
+    assert.ok(!keys.has(step.key), step.key);
+    keys.add(step.key);
+    const asked = step === missed || step.key.startsWith('again:');
+    const verdict = await app.answer(step.key, asked ? 'no such sound' : rightAnswer(pack, step));
+    if (asked) times.push(at);
+    left = verdict.again ? withAgain(rest, verdict) : rest;
+    assert.deepEqual((await app.startRide()).steps.map((each) => each.key), left.map((each) => each.key), 'main and the page agree');
+  }
+  assert.equal(times.length, 3, 'asked, and twice more');
+  assert.ok(times.slice(1).every((time, i) => time - times[i]! > 2), times.join());
+  const { stop, step } = (await saved()).lines.japanese!;
+  assert.deepEqual([stop, step], [1, 0]);
+});
+
+test('missed with too little after it, a question waits for the steps that follow', async (t) => {
+  const { app } = await locked(t);
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps.slice(0, -1));
+  const wrong = await app.answer(steps.at(-1)!.key, 'zzz');
+  assert.deepEqual([wrong.correct, wrong.again], [false, undefined]);
+  const more = await app.more();
+  assert.equal(more.findIndex((step) => step.key.startsWith('again:')), 3);
+  assert.equal(more[3]!.item, steps.at(-1)!.item);
+  await finishSteps(app, pack, more);
+});
+
+test('a ride tells apart what was new and what was met before', async (t) => {
+  const { app, pass } = await locked(t, { state: ready({ lines: { japanese: { cards: { 'あ': markKnown(new Date(2026, 11, 1)) }, stop: 0, step: 0, rides: 1, placed: false } } }) });
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  pass(420);
+  const { items } = (await app.snapshot()).result!;
+  assert.deepEqual(items.filter((item) => !item.fresh).map((item) => item.id), ['あ']);
 });
 
 test('an item missed before a restart stays missed, though answered right after it', async (t) => {
@@ -589,7 +640,7 @@ test('an old save loads, with its days and rides as they were', async (t) => {
   const state = ready({ days, lines: { japanese: { cards: {}, stop: 1, step: 4, rides: 3, placed: false } } });
   const { app } = await setup(t, { state });
   const snapshot = await app.snapshot();
-  assert.deepEqual([snapshot.phase, snapshot.line.rides, snapshot.line.place], ['free', 3, { stop: 'hiragana-ka', done: 4, of: 22 }]);
+  assert.deepEqual([snapshot.phase, snapshot.line.rides, snapshot.line.place], ['free', 3, { stop: 'hiragana-ka', done: 4, of: allStops(japanese)[1]!.steps.length }]);
 });
 
 test('a ride taken while free changes no day and opens nothing', async (t) => {
@@ -712,7 +763,7 @@ test('a new line drops the last ride’s result, and is refused while that ride 
   pass(420);
   assert.equal((await app.snapshot()).result!.opensPc, true);
   await assert.rejects(app.setLine('spanish'), /Open the PC first/);
-  pass(20, false);
+  pass(60, false);
   assert.equal(opened(), 1);
   assert.equal((await app.snapshot()).phase, 'arrived');
   assert.equal((await app.setLine('japanese')).phase, 'arrived', 'the same line again changes nothing');
@@ -792,7 +843,7 @@ test('a failed save throws nothing into the ride, and the next save catches up',
   await app.traced(steps[0]!.key, true);
   pass(420);
   assert.equal((await app.snapshot()).locked, false);
-  pass(20, false);
+  pass(60, false);
   assert.equal(opened(), 1);
   assert.ok(errors.mock.callCount() > 0);
   store.save = save;
@@ -813,7 +864,7 @@ test('a skip and a ride unlock even when the disk never answers', async (t) => {
   store.save = () => new Promise(() => {});
   const { steps } = await app.startRide();
   void app.traced(steps[0]!.key, true);
-  pass(440);
+  pass(480);
   assert.equal((await app.snapshot()).locked, false);
   assert.equal(opened(), 1);
 });
@@ -868,7 +919,7 @@ test('a host that fails does not stop the app', async (t) => {
   host.openPc = () => { throw new Error('gone'); };
   host.setStartup = () => { throw new Error('gone'); };
   await app.startRide();
-  pass(440);
+  pass(480);
   assert.equal((await app.snapshot()).locked, false);
   await app.setSettings({ startWithWindows: true });
 });
@@ -1079,7 +1130,7 @@ test('no ride starts until the PC has been opened after a locked one', async (t)
     pass(420);
     await assert.rejects(app.startRide(), /open/i, open);
     if (open === 'by the button') await app.openPc();
-    else pass(20);
+    else pass(60);
     // The result stays on screen after the PC has opened by itself.
     assert.equal((await app.snapshot()).phase, open === 'by itself' ? 'arrived' : 'free');
     assert.equal((await app.startRide()).secondsLeft, 420);

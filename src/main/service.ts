@@ -4,7 +4,7 @@ import { judge } from '../engine/answers.ts';
 import { allStops, checkPack, type CoursePack } from '../engine/pack.ts';
 import { answerPlacement, applyPlacement, startPlacement, type PlacementState } from '../engine/placement.ts';
 import { grade } from '../engine/reviews.ts';
-import { firstSteps, moreSteps, newProgress } from '../engine/ride.ts';
+import { againAfter, askAgain, firstSteps, moreSteps, newProgress } from '../engine/ride.ts';
 import { dayKey, daysAway, isRideDue, newState, settleDay, skipsLeft, skipToday, uiFor } from '../engine/schedule.ts';
 import type { AppBridge, AppState, LineProgress, Pack, Phase, RideResult, RideStep, Settings, Snapshot, Verdict } from '../shared/types.ts';
 import { RideClock } from './clock.ts';
@@ -17,9 +17,11 @@ export interface Host { showLocked(): void; openPc(): void; setStartup(on: boole
 /** How long the screen stays after a skip, for the hole to be punched. */
 const SKIP_OPEN_MS = 900;
 /** How long after a locked ride the PC opens by itself. */
-const OPEN_AFTER_MS = 20_000;
+const OPEN_AFTER_MS = 60_000;
 /** With less time than this left, no more steps are handed out. */
 const MORE_SECONDS = 90;
+/** A missed question comes back this often in one ride at most. */
+const AGAIN_MOST = 2;
 /** Two boot times this close are the same boot. */
 const SAME_BOOT_MS = 60_000;
 /** The time left is written down whenever this much more of it has gone. */
@@ -44,18 +46,22 @@ interface Ride {
   steps: RideStep[];
   next: number;
   verdicts: Map<string, Verdict>;
+  /** Missed questions that wait for enough steps to come back after. */
+  missed: RideStep[];
+  /** How many times each item's question has come back. */
+  asked: Map<string, number>;
   /** The ids of the stops finished. */
   reached: string[];
   /** The ids of the stops that had a step of theirs done. */
   stepped: Set<string>;
-  /** The items answered, and whether each was ever missed. */
-  practised: Map<string, boolean>;
+  /** The items answered: whether each was new, and whether it was ever missed. */
+  practised: Map<string, { fresh: boolean; missed: boolean }>;
   noMore: boolean;
   over: boolean;
 }
 
 /** An ended ride by ids, so that it can be told in whatever language is then chosen. */
-interface Ended extends Omit<RideResult, 'items'> { lineId: string; items: [id: string, missed: boolean][] }
+interface Ended extends Omit<RideResult, 'items'> { lineId: string; items: [id: string, how: { fresh: boolean; missed: boolean }][] }
 
 /** Calls into the host, which may be losing its window. Says whether the call worked. */
 function attempt(call: () => void): boolean {
@@ -326,7 +332,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       locked, lineId, pack: this.#pack(lineId), clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now), begunAt: now,
       // Extra rides do not use up tomorrow's lesson.
       extra: !locked && (today === 'done' || today === 'skipped'), usedAt: now.getTime(), leftOvernight: false,
-      steps: [], next: 0, verdicts: new Map(), reached: [], stepped: new Set(), practised: new Map(), noMore: false, over: false,
+      steps: [], next: 0, verdicts: new Map(), missed: [], asked: new Map(), reached: [], stepped: new Set(), practised: new Map(), noMore: false, over: false,
     };
     ride.steps = firstSteps(this.#rideContext(ride));
     this.#result = undefined;
@@ -427,7 +433,8 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const graded = grade(card, correct, this.#now());
       progress = { ...progress, cards: { ...progress.cards, [step.item]: graded } };
       // The card also remembers a miss from before this ride, or before a restart, on the same day.
-      ride.practised.set(step.item, ride.practised.get(step.item) === true || !correct || !graded.lastCorrect);
+      const before = ride.practised.get(step.item) ?? { fresh: card === undefined, missed: false };
+      ride.practised.set(step.item, { ...before, missed: before.missed || !correct || !graded.lastCorrect });
     }
     if (!step.review) {
       // The key of a stop's step is `stop:<id of the stop>:<place of the step>`.
@@ -445,18 +452,31 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (ride.locked) this.#writeRideTime(ride);
   }
 
+  /** Puts a missed question further on in the ride, or keeps it until there are steps to put it after. */
+  #comeBack(ride: Ride, step: RideStep): Verdict['again'] {
+    const time = (ride.asked.get(step.item) ?? 0) + 1;
+    if (time > AGAIN_MOST) return undefined;
+    ride.asked.set(step.item, time);
+    const again = askAgain(step, time);
+    const after = againAfter(ride.steps.slice(ride.next), step.item);
+    if (after === undefined) ride.missed.push(again);
+    else ride.steps.splice(ride.next + after, 0, again);
+    return after === undefined ? undefined : { step: again, after };
+  }
+
   async answer(key: string, answer: string | string[]): Promise<Verdict> {
     const step = this.#turn(key);
     const ride = this.#ride!;
-    if (!step) return { ...ride.verdicts.get(key)! };
+    if (!step) return structuredClone(ride.verdicts.get(key)!);
     const verdict = this.#guard(() => {
       const judged = judge(step, ride.pack, answer);
       this.#completeStep(ride, step, step.type === 'trace' ? undefined : judged.correct);
-      return judged;
+      const again = judged.correct ? undefined : this.#comeBack(ride, step);
+      return again ? { ...judged, again } : judged;
     });
     ride.verdicts.set(key, verdict);
     await this.#save();
-    return { ...verdict };
+    return structuredClone(verdict);
   }
 
   async traced(key: string, done: boolean): Promise<void> {
@@ -477,6 +497,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       const fresh = this.#guard(() => moreSteps(this.#rideContext(ride), ride.steps.at(-1)?.item));
       ride.noMore = fresh.length === 0;
       ride.steps.push(...fresh);
+      for (const step of ride.missed.splice(0)) {
+        const after = againAfter(ride.steps.slice(ride.next), step.item);
+        if (after !== undefined) ride.steps.splice(ride.next + after, 0, step);
+      }
     }
     return structuredClone(ride.steps.slice(ride.next));
   }
@@ -496,9 +520,9 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const pack = this.#pack(lineId);
     return {
       ...ended,
-      items: items.map(([id, missed]) => {
+      items: items.map(([id, how]) => {
         const { kind, text, reading, meaning } = pack.items[id]!;
-        return { id, kind, text, reading, meaning, missed };
+        return { id, kind, text, reading, meaning, ...how };
       }),
     };
   }

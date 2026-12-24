@@ -19,43 +19,47 @@ describe('a whole ride', () => {
     const state = at('japanese', 'hiragana-a', 0, { fresh: true, change: { days: withToday({ status: 'partial', secondsLeft: 90 }) } });
     const { app, data } = await ride(t, { state });
     const seen = await rideOn(app, 'japanese', () => app.js(`document.documentElement.dataset.phase === 'arrived'`));
-    assert.deepEqual([...new Set(seen.filter((s) => s.state === 'asking').map((s) => s.type))], ['trace', 'recognise', 'meaning', 'build', 'read']);
-    assert.equal(seen.filter((s) => s.state === 'asking').length, 20);
+    assert.deepEqual([...new Set(seen.filter((s) => s.state === 'asking').map((s) => s.type))], ['trace', 'recognise', 'meaning', 'build', 'recall', 'read']);
+    assert.equal(seen.filter((s) => s.state === 'asking').length, allStops(packs.japanese)[0]!.steps.length);
     assert.ok(seen.some((s) => s.state === 'intro'));
     const line = await progress(data);
     assert.deepEqual([line.stop, line.step], [1, 0]);
     assert.ok(Object.values(line.cards).every((card) => card.lastCorrect));
-    await app.wait(`/or it opens in \\d+/.test(document.querySelector('.go')?.textContent)`);
-    assert.equal(await text(app, '.head p'), 'You finished あ.');
+    await ready(app, 'over');
+    assert.equal(await text(app, '#face h1'), 'Done for today.');
+    assert.equal(await text(app, '#face p'), '5 new signs and 5 new words. All remembered.');
     assert.equal(await focused(app), 'Open My PC');
     await assertSound(app);
   });
 
-  test('the whole el · la stop, with “rojo” refusing to latch', async (t) => {
+  test('the whole el · la stop, with “rojo” in the wrong place, which comes back', async (t) => {
     const { app, data } = await ride(t, { state: at('spanish', 'el-la', 0, { fresh: true }) });
     let failed = false;
+    let back = false;
     await rideOn(app, 'spanish', async () => {
       const s = await screen(app);
       if (!failed && s.type === 'order' && s.item === 'la casa roja' && s.state === 'asking') {
         failed = true;
         await ready(app);
-        for (const tile of ['la', 'casa', 'rojo']) await press(app, '.tk.coupler', tile);
+        for (const tile of ['la', 'casa', 'rojo']) await press(app, '.pick.coupler', tile);
         await app.wait(`document.querySelector('.car.no') !== null`);
         await ready(app, 'wrong');
         const said = await text(app, '#msg');
-        assert.match(said, /It won’t latch\. It’s “la casa roja”\./);
-        assert.match(said, /Casa is a “la” word, so “rojo” has to become “roja” to couple\. It’s back tomorrow\./);
+        assert.match(said, /^It goes “la casa roja”/);
+        assert.match(said, /Casa is a “la” word, so “rojo” has to become “roja” to couple\./);
         // The right carriages roll in where the wrong one was, and the screen stays.
         await app.wait(`[...document.querySelectorAll('.bay .car:not([inert]), .bay .car[data-right]')].map((each) => each.textContent).includes('roja')`);
         await sleep(3000);
         assert.equal((await screen(app)).key, s.key);
+        assert.equal((await progress(data, 'spanish')).cards['la casa roja']!.lastCorrect, false);
         await app.key('Enter');
         await after(app, s.key);
       }
-      return (await progress(data, 'spanish')).stop === stopIndex('spanish', 'el-la') + 1;
+      // Asked once more in the same ride.
+      back ||= s.key.startsWith('again:1:') && s.item === 'la casa roja';
+      return back && (await progress(data, 'spanish')).stop === stopIndex('spanish', 'el-la') + 1;
     });
     assert.ok(failed);
-    assert.equal((await progress(data, 'spanish')).cards['la casa roja']!.lastCorrect, false);
     assert.deepEqual(app.errors, []);
   });
 
@@ -74,6 +78,29 @@ describe('a whole ride', () => {
     }
     await app.wait(phase('arrived'), 15_000);
     assert.equal((await progress(data)).stop, 1);
+    assert.deepEqual(app.errors, []);
+  });
+});
+
+describe('a missed question', () => {
+  test('comes back after three others, its answers moved, and a second time at most', async (t) => {
+    const { app, data } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise')) });
+    await ready(app);
+    const missed = (await screen(app)).item;
+    const seen: string[] = [];
+    for (let asked = 0; asked < 11; asked++) {
+      const s = await screen(app);
+      seen.push(s.key);
+      const right = s.item !== missed;
+      await answer(app, 'japanese', right);
+      await ready(app, right ? 'right' : 'wrong');
+      await app.key('Enter');
+      await after(app, s.key);
+    }
+    const again = seen.flatMap((key, i) => (key.startsWith('again:') ? [i] : []));
+    assert.deepEqual(again, [4, 8], seen.join());
+    // Main has gone the same way.
+    assert.equal((await progress(data)).step, stepAt('japanese', 'hiragana-a', 'recognise') + 9);
     assert.deepEqual(app.errors, []);
   });
 });
@@ -210,61 +237,60 @@ describe('interruptions', () => {
 });
 
 describe('a new word', () => {
-  const sill = (app: Driver) => app.js<number>(`document.getElementById('sill').childElementCount`);
-  const button = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('#msg button')].map((each) => each.textContent)`);
-  const named = (app: Driver) => app.js<(string | null)[]>(`[document.getElementById('win').getAttribute('role'), document.getElementById('win').getAttribute('aria-label')]`);
-  /** The lines of the plate that do not fit it, and whether it reaches out of the window. */
+  const controls = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('#win button')].map((each) => each.textContent)`);
+  /** The lines of the sign that do not fit it, and whether it or its button reaches out of the window. */
   const spilling = (app: Driver) => app.js<string[]>(`(() => {
     const win = document.getElementById('win').getBoundingClientRect();
-    const plate = document.querySelector('#win .plate');
-    const out = [...plate.querySelectorAll('b, .rd, .mean')].filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent);
-    const box = plate.getBoundingClientRect();
-    if (box.top < win.top || box.bottom > win.bottom || box.left < win.left || box.right > win.right) out.push('the plate');
+    const out = [...document.querySelectorAll('#face .big, #face .rd, #msg h1, #msg p')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent);
+    for (const el of document.querySelectorAll('.sign, #next')) {
+      const box = el.getBoundingClientRect();
+      if (box.top < win.top || box.bottom > win.bottom || box.left < win.left || box.right > win.right) out.push(el.className);
+    }
     return out;
   })()`);
-  /** The band of the meaning, once it is out from under the reading. */
-  const bandIsOut = `(() => { const band = document.querySelector('#win .mean'); return Math.abs(band.getBoundingClientRect().top - band.parentElement.getBoundingClientRect().top) < 1; })()`;
 
-  test('stands on a sign of its own, with its button beside the text and no ticket', async (t) => {
+  test('stands on the sign with its meaning on the strip and one button', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }) });
     await ready(app, 'intro');
-    // A character has no meaning to show.
-    assert.deepEqual(await plate(app), ['っ', packs.japanese.items['っ']!.reading, null]);
-    assert.equal(await app.js(`document.querySelector('#win .plate b').lang`), 'ja');
-    assert.equal(await sill(app), 0);
-    assert.deepEqual(await button(app), [en.lesson.gotIt]);
-    assert.equal(await text(app, '#msg h1'), en.lesson.newItem.character);
+    // A character is told by its sound.
+    assert.deepEqual(await plate(app), ['っ', '', '“tsu”']);
+    assert.equal(await app.js(`document.querySelector('#face .big').lang`), 'ja');
+    assert.deepEqual(await controls(app), [en.lesson.gotIt]);
     assert.equal(await focused(app), en.lesson.gotIt);
-    assert.deepEqual(await named(app), ['img', `っ, ${packs.japanese.items['っ']!.reading}`]);
 
     await app.key(' ');
-    await ready(app, 'intro', introducing('きって'));
-    assert.deepEqual(await plate(app), ['きって', 'kitte', 'stamp']);
-    assert.equal(await sill(app), 0);
-    assert.equal(await text(app, '#msg h1'), en.lesson.newItem.word);
-    assert.equal(await text(app, '#msg p'), en.lesson.sayAloud);
-    assert.deepEqual(await named(app), ['img', 'きって, kitte, stamp']);
+    await ready(app, 'intro', introducing('がっこう'));
+    assert.deepEqual(await plate(app), ['がっこう', 'gakkou', 'school']);
+    assert.equal(await text(app, '#msg p'), '');
+    assert.deepEqual(await controls(app), [en.lesson.gotIt]);
     // What is read out, the course's word marked as such.
-    await app.wait(`document.getElementById('say').textContent === ${JSON.stringify(`${en.lesson.newItem.word}. きって. kitte. stamp. ${en.lesson.sayAloud}`)}`);
-    assert.equal(await app.js(`document.querySelector('#say [lang=ja]')?.textContent`), 'きって');
-    await app.wait(bandIsOut);
+    await app.wait(`document.getElementById('say').textContent === ${JSON.stringify(`${en.lesson.newItem.word}. がっこう. gakkou. school`)}`);
+    assert.equal(await app.js(`document.querySelector('#say [lang=ja]')?.textContent`), 'がっこう');
     await assertSound(app);
 
     // Nothing of it stays behind the question.
+    for (const word of ['きって', 'ざっし']) {
+      await app.key('Enter');
+      await ready(app, 'intro', introducing(word));
+    }
     await app.key('Enter');
     await ready(app);
-    assert.equal(await plate(app), null);
-    assert.equal(await app.js(`document.querySelectorAll('.plate').length`), 0);
+    assert.deepEqual(await plate(app), ['きって', '', en.choice.whatMeans]);
     assert.ok(!(await labels(app)).includes(en.lesson.gotIt));
     assert.deepEqual(app.errors, []);
   });
 
   test('that is read as it is written is shown once', async (t) => {
     const { app } = await ride(t, { state: at('spanish', 'vowels', 3, { fresh: true }) });
-    await ready(app, 'intro', introducing('sol'));
-    assert.deepEqual(await plate(app), ['sol', null, packs.spanish.items.sol!.meaning]);
-    assert.deepEqual(await named(app), ['img', `sol, ${packs.spanish.items.sol!.meaning}`]);
-    await app.wait(`document.getElementById('say').textContent.includes('. sol. ${packs.spanish.items.sol!.meaning}. ')`);
+    await ready(app, 'intro');
+    const sol = packs.spanish.items.sol!;
+    for (let i = 0; i < 3 && !(await app.js(introducing('sol'))); i++) {
+      await app.key('Enter');
+      await app.wait(`${UI}.dataset.ready === undefined`);
+      await ready(app, 'intro');
+    }
+    assert.deepEqual(await plate(app), ['sol', '', sol.meaning]);
+    await app.wait(`document.getElementById('say').textContent.endsWith('. sol. ${sol.meaning}')`);
   });
 
   for (const [ui, words] of [['en', en], ['tr', tr]] as const) {
@@ -274,11 +300,14 @@ describe('a new word', () => {
       const item = (ui === 'tr' ? turkish.spanish : packs.spanish).items['¿cómo te llamas?']!;
       await app.wait(phase('due'));
       await app.js(`document.querySelector('.go button').click()`);
-      await ready(app, 'intro', introducing(item.text));
+      await ready(app, 'intro');
+      for (let i = 0; i < 3 && !(await app.js(introducing(item.text))); i++) {
+        await app.key('Enter');
+        await app.wait(`${UI}.dataset.ready === undefined`);
+        await ready(app, 'intro');
+      }
       assert.deepEqual(await plate(app), [item.text, item.reading, item.meaning]);
-      assert.equal(await text(app, '#msg h1'), words.lesson.newItem.phrase);
-      assert.deepEqual(await button(app), [words.lesson.gotIt]);
-      await app.wait(bandIsOut);
+      assert.deepEqual(await controls(app), [words.lesson.gotIt]);
       for (const [width, height] of [[760, 760], ...SIZES, [1100, 620]] as const) {
         await resize(app, width, height);
         assert.deepEqual(await spilling(app), [], `${width}x${height}`);
@@ -287,33 +316,26 @@ describe('a new word', () => {
     });
   }
 
-  /** The words that the canvas paints in a few hundred milliseconds: those of the line's signs. */
-  const painted = (app: Driver) => app.js<string[]>(`new Promise((done) => {
-    const seen = new Set(), pen = CanvasRenderingContext2D.prototype, real = pen.fillText;
-    pen.fillText = function (words, ...at) {
-      seen.add(words);
-      return real.call(this, words, ...at);
-    };
-    setTimeout(() => {
-      pen.fillText = real;
-      done([...seen]);
-    }, 300);
-  })`);
-
-  for (const reducedMotion of [false, true]) {
-    test(`after a question has no other sign behind it${reducedMotion ? ', also with less motion' : ''}`, async (t) => {
-      const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning') - 1, { fresh: true }), reducedMotion });
-      await ready(app, 'intro');
-      await app.key('Enter');
-      await ready(app);
-      assert.ok((await painted(app)).includes('お'), 'the question has its station');
-      await answer(app, 'japanese');
-      await ready(app, 'right');
-      await app.key('Enter');
-      await ready(app, 'intro', introducing('あお'));
-      assert.deepEqual(await painted(app), []);
-    });
-  }
+  test('and a question have no other sign behind them', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning') - 1, { fresh: true }) });
+    /** The words that the canvas paints in a few hundred milliseconds: those of the line's signs. */
+    const painted = () => app.js<string[]>(`new Promise((done) => {
+      const seen = new Set(), pen = CanvasRenderingContext2D.prototype, real = pen.fillText;
+      pen.fillText = function (words, ...at) {
+        seen.add(words);
+        return real.call(this, words, ...at);
+      };
+      setTimeout(() => {
+        pen.fillText = real;
+        done([...seen]);
+      }, 300);
+    })`);
+    await ready(app, 'intro');
+    assert.deepEqual(await painted(), []);
+    await app.key('Enter');
+    await ready(app);
+    assert.deepEqual(await painted(), []);
+  });
 
   test('with a word of wide letters is set smaller until it fits, after a resize too', async (t) => {
     const packsDir = await mkdtemp(join(tmpdir(), 'fl-packs-'));
@@ -322,13 +344,13 @@ describe('a new word', () => {
     const file = join(packsDir, 'spanish', 'items.json');
     const wide = 'mammmmmmmmmmmmmm';
     await writeFile(file, (await readFile(file, 'utf8')).replace('"text":"sol"', `"text":"${wide}"`));
-    const { app } = await ride(t, { state: at('spanish', 'vowels', 3, { fresh: true }), size: [1440, 860], env: { FORCELANGUAGE_PACKS: packsDir } });
-    await ready(app, 'intro', introducing(wide));
-    const size = () => app.js<number>(`parseFloat(getComputedStyle(document.querySelector('#win .plate b')).fontSize)`);
+    const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'meaning') + 3), size: [1440, 860], env: { FORCELANGUAGE_PACKS: packsDir } });
+    await ready(app, 'asking', introducing(wide));
+    const size = () => app.js<number>(`parseFloat(getComputedStyle(document.querySelector('#face .big')).fontSize)`);
     const large = await size();
     for (const [width, height] of [[1440, 860], [760, 760], [1920, 1080]] as const) {
       await resize(app, width, height);
-      await app.wait(`(() => { const b = document.querySelector('#win .plate b'); return b.scrollWidth <= b.clientWidth; })()`, 3000);
+      await app.wait(`(() => { const b = document.querySelector('#face .big'); return b.scrollWidth <= b.clientWidth; })()`, 3000);
       assert.deepEqual(await spilling(app), [], `${width}x${height}`);
       if (width === 760) assert.ok((await size()) < large, 'smaller in the narrow window');
       // Grown again where there is room again.
@@ -336,21 +358,29 @@ describe('a new word', () => {
     }
     assert.deepEqual(app.errors, []);
   });
+});
+
+describe('the window', () => {
+  test('is as wide as the screen, with nothing but the progress and the time under it', async (t) => {
+    const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise')), size: [1440, 860] });
+    await ready(app);
+    await sleep(600);
+    const { width, height, below, dash } = await app.js<{ width: number; height: number; below: string; dash: boolean }>(`(() => {
+      const win = document.getElementById('win').getBoundingClientRect();
+      const under = [...document.querySelectorAll('#prog *')].filter((el) => el.childElementCount === 0).map((el) => el.textContent).join('');
+      return { width: win.width / innerWidth, height: win.height / innerHeight, below: under, dash: getComputedStyle(document.querySelector('.side')).visibility !== 'hidden' };
+    })()`);
+    assert.ok(width > 0.94 && height > 0.84, `${width} x ${height}`);
+    assert.match(below, /^\d:\d\d$/);
+    assert.equal(dash, false, 'no sidebar');
+  });
 
   test('is there at once for those who ask for less motion', async (t) => {
     const { app } = await ride(t, { state: at('japanese', 'hiragana-small-tsu', 0, { fresh: true }), reducedMotion: true });
     await ready(app, 'intro');
     await app.key('Enter');
-    await ready(app, 'intro', introducing('きって'));
-    assert.equal(await app.js(bandIsOut), true);
-    assert.equal(await app.js(`getComputedStyle(document.querySelector('#win .plate')).opacity`), '1');
-  });
-});
-
-describe('the sidebar', () => {
-  test('shows runs of the steps, and never more than six', async (t) => {
-    const { app } = await ride(t, { state: at('japanese', 'hiragana-a', 0) });
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.step')].map((each) => each.textContent)`), ['Write', 'Recognise', 'Meaning', 'Build', 'Read', 'あ']);
-    assert.equal(await text(app, '.step[aria-current]'), 'Write');
+    await ready(app, 'intro', introducing('がっこう'));
+    assert.equal(await app.js(`Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.stage')).transform).e)`), 0);
+    assert.equal(await app.js(`getComputedStyle(document.querySelector('.stage')).opacity`), '1');
   });
 });

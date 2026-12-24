@@ -64,7 +64,8 @@ for (const name of ['japanese', 'spanish']) {
   test(`${name}: the steps of each stop are grouped by exercise`, async () => {
     const order = ['trace', 'recognise', 'meaning', 'build', 'read', 'order'];
     for (const stop of allStops(await load(name))) {
-      const found = stop.steps.map((step) => order.indexOf(step.type));
+      // Building and recalling are asked of different words, and may take turns.
+      const found = stop.steps.map((step) => order.indexOf(step.type === 'recall' ? 'build' : step.type));
       assert.deepEqual(found, [...found].sort((a, b) => a - b), stop.id);
     }
   });
@@ -174,11 +175,11 @@ test('japanese: every common spelling of a word is accepted, and nothing else', 
   assert.ok(!pack.items['じゅう']!.accept!.includes('ju'));
 });
 
-test('japanese: each word gets a meaning step, and build or read in turn', async () => {
+test('japanese: each word gets a meaning step, and build or both recall and read in turn', async () => {
   const pack = await load('japanese');
   for (const stop of allStops(pack)) {
     const words = stop.items.filter((id) => pack.items[id]!.kind === 'word');
-    const asked = stop.steps.filter((step) => words.includes(step.item));
+    const asked = stop.steps.filter((step) => words.includes(step.item) && step.type !== 'recall');
     assert.deepEqual(
       asked.map((step) => [step.item, step.type, step.ask]),
       [
@@ -188,6 +189,9 @@ test('japanese: each word gets a meaning step, and build or read in turn', async
       ],
       stop.id,
     );
+    // Picked out by its meaning before it is read, where another word can come between.
+    const recalled = stop.steps.filter((step) => step.type === 'recall').map((step) => step.item);
+    assert.deepEqual(recalled.sort(), words.filter((id, index) => index % 2 === 1 && id !== 'ひゃく').sort(), stop.id);
   }
 });
 
@@ -225,12 +229,14 @@ test('japanese: look-alike characters explain each other in both directions', as
   }
 });
 
-test('spanish: each item has a meaning step and a typed read step', async () => {
+test('spanish: each item has a meaning step, a recall step unless it is put in order, and a typed read step', async () => {
   const pack = await load('spanish');
   assert.equal(items(pack).length, 28);
   for (const item of items(pack)) {
     const asked = steps(pack).filter((step) => step.item === item.id && step.type !== 'order');
-    assert.deepEqual(asked.map((step) => [step.type, step.ask]), [['meaning', undefined], ['read', 'text']], item.text);
+    const ordered = steps(pack).some((step) => step.item === item.id && step.type === 'order');
+    const recall = ordered ? [] : [['recall', undefined]];
+    assert.deepEqual(asked.map((step) => [step.type, step.ask]), [['meaning', undefined], ...recall, ['read', 'text']], item.text);
   }
 });
 

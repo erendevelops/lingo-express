@@ -1,19 +1,17 @@
-// A word lit in the dark of a tunnel, answered in letter boxes. The real input lies over the boxes, so
-// that typing, pasting and input methods work as anywhere else, and the boxes only show what it holds.
+// A word on the sign, answered in the letter boxes under it. The real input lies over the boxes, so that
+// typing, pasting and input methods work as anywhere else, and the boxes only show what it holds.
 import { typedIndex } from '../../engine/answers.ts';
 import { button, courseText, h } from '../dom.ts';
-import { calm, kick, onFrame, set, spring } from '../motion.ts';
+import { kick, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, part, phrase, reveal, wordSign } from './parts.ts';
 
-const CRUISE = 900;
-const LIT_AFTER_MS = 850;
-/** How far the light of the word reaches beside it. */
-const GLOW = 34;
 const FEWEST_BOXES = 6;
 const SPARE_BOXES = 2;
+/** The boxes are still on screen while the verdict comes. */
+const TURN_MS = 160;
 
 export const read: Lesson = (step, pack, ui, answer) => {
   const item = pack.items[step.item]!;
@@ -22,25 +20,9 @@ export const read: Lesson = (step, pack, ui, answer) => {
   const accepted = written ? [item.text] : [item.reading, ...(item.accept ?? [])];
   const boxes = Math.max(FEWEST_BOXES, Math.max(...accepted.map((each) => [...each].length)) + SPARE_BOXES);
 
-  ui.scene.cruise(CRUISE);
-  ui.scene.tunnel(true);
   const words = t().read;
-  if (written) ui.say(words.howWritten(language), words.accents);
-  else ui.say(words.howSounds, words.typeIt);
-
-  const word = written ? h('span', {}, item.meaning) : courseText('span', item.text, lang);
-  const dark = h('div', { class: written ? 'dark meant' : 'dark', 'data-behind': '11,16,15' }, word);
-  dark.style.setProperty('--chars', String([...(written ? item.meaning : item.text)].length));
-  ui.win.append(dark);
-  set(dark, { o: 0, s: 0.94 });
-  // Lit once the tunnel is behind all of it: a pale word cannot be read against the sky.
-  let waited = 0;
-  const light = onFrame((dt) => {
-    waited += dt * 1000;
-    if ((waited < LIT_AFTER_MS && !calm.matches) || !ui.scene.darkFrom(word.offsetLeft - GLOW)) return;
-    light();
-    spring(dark, { o: 1, s: 1 }, 90, 16);
-  });
+  wordSign(written ? h('div', { class: 'meant' }, item.meaning) : courseText('div', item.text, lang));
+  ui.say(written ? words.howWritten(language) : words.howSounds, '');
 
   const label = written ? words.writtenBox(item.meaning, language) : words.soundBox(item.text);
   const input = h('input', {
@@ -49,7 +31,7 @@ export const read: Lesson = (step, pack, ui, answer) => {
   }) as HTMLInputElement;
   const cells = Array.from({ length: boxes }, () => h('i', { 'aria-hidden': true }));
   const row = h('span', { class: 'cells' }, ...cells, input);
-  const slip = h('label', { class: 'tk write' }, h('small', {}, written ? language : words.reading), row);
+  const slip = h('label', { class: 'write' }, row);
   slip.style.setProperty('--boxes', String(boxes));
 
   let sent = false;
@@ -88,7 +70,6 @@ export const read: Lesson = (step, pack, ui, answer) => {
     draw();
     void answer(typed).then((verdict) => {
       const { correct, wrongAt } = verdict;
-      const reason = said(verdict);
       // The focus leaves before the button does.
       check.style.visibility = 'hidden';
       row.classList.add(correct ? 'good' : 'bad');
@@ -100,13 +81,14 @@ export const read: Lesson = (step, pack, ui, answer) => {
         if (at !== undefined) cells[at + lead]?.classList.add('wrong');
         kick(slip, 'x', 520, 420, 12);
       }
-      const shown = courseText('span', item.text, lang);
-      const meant = written ? item.meaning : item.reading;
-      let title;
-      if (written) title = correct ? phrase(saidRight(), ...words.rightWritten(shown, meant)) : phrase(...words.wrongWritten(shown));
-      else title = correct ? phrase(saidRight(), words.rightSound(meant, item.meaning)) : phrase(...words.wrongSound(shown, meant, item.meaning));
-      const text = correct ? sentences(reason, item.note) : sentences(words.youTyped(typed), reason ?? item.note, t().lesson.backTomorrow);
-      void ui.verdict(correct, title, text);
+      const right = written ? courseText('span', item.text, lang) : item.reading;
+      reveal(written ? (item.reading === item.text ? '' : item.reading) : item.meaning);
+      ui.later(() => {
+        // Only an accent away: that is said in place of the right spelling, which it names.
+        const nearly = verdict.spelling?.kind === 'nearly' ? t().lesson.nearly(verdict.spelling.text) : undefined;
+        const title = nearly ?? (correct ? phrase('“', right, '”') : phrase(...(written ? words.wrongWritten(right as Node) : [t().choice.wrongSound(item.reading)])));
+        void ui.verdict(correct, title, correct ? '' : (verdict.reason ?? item.note ?? ''));
+      }, TURN_MS);
     });
   };
   const check = button(words.check, { main: true, glyph: 'check', onclick: submit });
@@ -121,16 +103,15 @@ export const read: Lesson = (step, pack, ui, answer) => {
   input.addEventListener('selectionchange', draw);
   input.addEventListener('compositionend', draw);
 
-  deal(ui, slip, check);
+  part('#face .rd').before(slip);
+  deal(ui, check);
   input.focus({ preventScroll: true });
   draw();
   return {
     destroy() {
       input.removeEventListener('selectionchange', draw);
       input.removeEventListener('compositionend', draw);
-      light();
       input.onkeydown = input.oninput = input.onfocus = input.onblur = null;
-      ui.scene.tunnel(false);
     },
   };
 };

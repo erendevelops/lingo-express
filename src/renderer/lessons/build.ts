@@ -1,19 +1,19 @@
-// The split-flap board: a flap for each tile of the answer, filled from the tickets on the ledge.
+// Split flaps on the sign, one for each tile of the answer, filled from the tiles under it.
 import { courseText, h } from '../dom.ts';
-import { calm, spring } from '../motion.ts';
+import { calm, set, spring } from '../motion.ts';
 import { snd } from '../sound.ts';
-import { punch } from '../ticket.ts';
-import { capital, t } from '../text/index.ts';
+import { t } from '../text/index.ts';
 import type { Lesson } from './lesson.ts';
-import { deal, phrase, said, saidRight, sentences } from './parts.ts';
+import { deal, part, phrase, resolvePicks, reveal } from './parts.ts';
 
-const CRUISE = 700;
 /** Time to see the last flap settle before the board is judged. */
 const CHECK_AFTER_MS = 620;
 const SHOW_RIGHT_AFTER_MS = 900;
 const FLIPS = 3;
-const FLAP_WIDTH = 116;
-const FLAP_HEIGHT = 128;
+const FLAP_WIDTH = 150;
+const FLAP_HEIGHT = 166;
+/** How much of the window's height the flaps may take. */
+const SHARE = 0.27;
 
 /** One flap, which turns through a few other tiles before it shows its own. */
 function flap(el: HTMLElement, others: string[], later: (fn: () => void, ms: number) => void) {
@@ -66,15 +66,14 @@ export const build: Lesson = (step, pack, ui, answer) => {
   const item = pack.items[step.item]!;
   const { lang } = pack.manifest;
   const right = step.answer!;
-  ui.scene.cruise(CRUISE);
   const words = t().build;
-  ui.say(words.put(item.meaning), words.soundsLike(item.reading));
+  ui.say(words.put(item.meaning), '');
 
   const buttons = right.map(() => h('button', { type: 'button', class: 'flap', lang }));
   const flaps = buttons.map((el) => flap(el, step.tiles!, ui.later));
   const row = h('div', { class: 'flaps' }, ...buttons);
-  const board = h('div', { class: 'flapboard', role: 'group', 'aria-label': words.board }, row, h('p', {}, h('span', {}, item.meaning), h('span', {}, item.reading)));
-  ui.win.append(board);
+  const board = h('div', { class: 'flapboard', role: 'group', 'aria-label': words.board }, row);
+  ui.face.replaceChildren(board, h('div', { class: 'rd' }));
 
   /** The ticket on each flap. */
   const word: (HTMLElement | null)[] = right.map(() => null);
@@ -96,16 +95,16 @@ export const build: Lesson = (step, pack, ui, answer) => {
   const check = () => {
     if (sent || word.includes(null)) return;
     sent = true;
-    const set = word.map((ticket) => ticket!.dataset.k!);
+    const placed = word.map((ticket) => ticket!.dataset.k!);
     for (const each of tickets) each.setAttribute('aria-disabled', 'true');
-    void answer(set).then((verdict) => {
+    void answer(placed).then((verdict) => {
       const { correct } = verdict;
       board.classList.add(correct ? 'ok' : 'no');
       if (correct) {
-        word.forEach((ticket, i) => {
-          spring(ticket!, { y: 0, o: 1 }, 320, 18);
-          ui.later(() => punch(ticket!), 120 + i * 130);
-        });
+        buttons.forEach((el, i) => ui.later(() => {
+          set(el, { y: -14 });
+          spring(el, { y: 0 }, 420, 13);
+        }, i * 90));
       } else {
         ui.later(() => {
           board.classList.remove('no');
@@ -116,16 +115,14 @@ export const build: Lesson = (step, pack, ui, answer) => {
         }, SHOW_RIGHT_AFTER_MS);
       }
       const spelled = courseText('span', right.join(''), lang);
-      const title = correct
-        ? phrase(saidRight(), ...words.right(spelled, capital(item.meaning)))
-        : phrase(...words.wrong(spelled, item.meaning));
-      const text = correct ? (item.note ?? words.everyFlap) : sentences(words.youSet(set.join('')), said(verdict), t().lesson.backTomorrow);
-      void ui.verdict(correct, title, text);
+      resolvePicks(tickets, [], correct);
+      if (item.reading !== item.text) reveal(item.reading);
+      void ui.verdict(correct, correct ? item.meaning : phrase(...t().choice.wrongWord(spelled, item.meaning)), verdict.reason ?? '');
     });
   };
 
   const tickets = step.tiles!.map((tile) => {
-    const ticket = h('button', { type: 'button', class: 'tk kana', lang, 'data-press': true, 'data-k': tile, 'aria-pressed': false }, h('strong', {}, tile));
+    const ticket = h('button', { type: 'button', class: 'pick kana', lang, 'data-press': true, 'data-k': tile, 'aria-pressed': false }, h('strong', {}, tile));
     ticket.onclick = () => {
       if (sent) return;
       clearTimeout(checking);
@@ -139,7 +136,8 @@ export const build: Lesson = (step, pack, ui, answer) => {
       put(i, ticket);
       ticket.classList.add('used');
       ticket.setAttribute('aria-pressed', 'true');
-      spring(ticket, { y: 44, o: 0.6 }, 300, 24);
+      snd.punch();
+      spring(ticket, { y: 14, o: 0.35 }, 300, 24);
       if (word.includes(null)) return;
       checking = setTimeout(check, calm.matches ? 50 : CHECK_AFTER_MS);
     };
@@ -156,15 +154,12 @@ export const build: Lesson = (step, pack, ui, answer) => {
     };
   });
 
-  // The flaps shrink until the whole board is inside the window.
+  // The flaps shrink until all of them are on the sign.
   const fit = new ResizeObserver(() => {
-    const { clientWidth: width, clientHeight: height } = ui.win;
-    const size = Math.min(FLAP_WIDTH, (width - 72 - (right.length - 1) * 10) / right.length, ((height * 0.9 - 76) * FLAP_WIDTH) / FLAP_HEIGHT);
+    const size = Math.min(FLAP_WIDTH, (ui.face.clientWidth - 48 - (right.length - 1) * 12) / right.length, (part('#win').clientHeight * SHARE * FLAP_WIDTH) / FLAP_HEIGHT);
     board.style.setProperty('--flap', `${Math.max(36, Math.floor(size))}px`);
-    // The rods reach the top of the window.
-    board.style.setProperty('--rod', `${board.offsetTop}px`);
   });
-  fit.observe(ui.win);
+  fit.observe(part('#win'));
 
   deal(ui, ...tickets);
   tickets[0]?.focus({ preventScroll: true });
@@ -172,7 +167,7 @@ export const build: Lesson = (step, pack, ui, answer) => {
     destroy() {
       clearTimeout(checking);
       fit.disconnect();
-      // The board can stay on screen after this, and must not be left on a letter it was only passing.
+      // The flaps leave with their sign after this, and must not be left on a letter it was only passing.
       for (const each of flaps) each.settle();
     },
   };

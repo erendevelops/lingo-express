@@ -4,8 +4,9 @@ import { app, plain } from './bridge.ts';
 import { announce, installPress } from './dom.ts';
 import { calm, set, setDrawing, spring } from './motion.ts';
 import { initRide, runRide, stopRide } from './lessons/lesson.ts';
-import { arrive, tickRide } from './pages/ride.ts';
-import { startCountdown, stopCountdown } from './pages/today.ts';
+import { note, part } from './lessons/parts.ts';
+import { showEnding, stopCountdown } from './pages/ending.ts';
+import { arrive, standAtStation, tickRide } from './pages/ride.ts';
 import { showWelcome } from './pages/welcome.ts';
 import { Scene } from './scene.ts';
 import { initShell, keepSnapshot, openPage, redrawPage, relabel, showPages, type ShellContext } from './shell.ts';
@@ -84,7 +85,7 @@ initRide({
   refresh: (s) => void refresh(s),
 });
 
-let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' = 'none';
+let view: 'none' | 'welcome' | 'pages' | 'ride' | 'arriving' | 'ending' = 'none';
 /** The snapshot that the pages now show. */
 let shown = '';
 let asked = 0;
@@ -100,15 +101,12 @@ function theme(s: Snapshot) {
 function today(s: Snapshot) {
   // A ride that falls due opens on Today, whatever page was being read.
   const falls = s.phase === 'due' && root.dataset.phase !== 'due';
-  const opensPc = s.phase === 'arrived' && s.result!.opensPc;
-  if (!opensPc) stopCountdown();
   const now = JSON.stringify(s);
   if (view !== 'pages' || now !== shown) {
     view = 'pages';
     shown = now;
     showPages(s, falls ? 'today' : undefined);
   }
-  if (opensPc) startCountdown(context);
   root.dataset.phase = s.phase;
 }
 
@@ -117,8 +115,8 @@ function render(s: Snapshot) {
   latest = s;
   keepSnapshot(s);
   theme(s);
-  // In a ride the sidebar's button has the say over sound.
-  if (view !== 'ride' && view !== 'arriving') setMuted(!s.settings.sounds);
+  // In a ride its own button has the say over sound.
+  if (view !== 'ride' && view !== 'arriving' && view !== 'ending') setMuted(!s.settings.sounds);
   if (s.phase === 'welcome') {
     root.dataset.phase = s.phase;
     if (view === 'welcome') return;
@@ -133,6 +131,12 @@ function render(s: Snapshot) {
   // Whatever lesson is on screen ends here, with no answer.
   stopRide();
   if (view === 'ride' && s.phase === 'arrived') return void arrival();
+  if (view === 'ending') return s.phase === 'arrived' ? undefined : leaveEnding();
+  // Loaded again before the PC was opened.
+  if (s.phase === 'arrived' && s.result!.opensPc) {
+    standAtStation(s, scene);
+    return ending();
+  }
   today(s);
 }
 
@@ -184,22 +188,34 @@ async function endRide() {
   try {
     next = await app.endRide();
   } catch (error) {
-    const text = document.querySelector('#msg p');
-    if (text) text.textContent = plain(error);
+    note(plain(error), latest!.line.manifest.lang);
     return announce(plain(error));
   }
   // A page that cannot then be drawn is broken, and is not caught here.
   await refresh(next);
 }
 
-/** The train pulls in, and the large window shrinks back into Today's. */
+/** The train pulls in, and the last sign says what the ride was about. */
 async function arrival() {
   view = 'arriving';
-  const from = await arrive(latest!, scene);
+  await arrive(latest!, scene);
   view = 'ride';
   if (latest!.phase !== 'arrived') return render(latest!);
+  ending();
+}
+
+function ending() {
+  view = 'ending';
+  showEnding(latest!, { opened: () => refresh(), leave: leaveEnding });
+  root.dataset.phase = 'arrived';
+}
+
+/** The large window shrinks back into Today's. */
+function leaveEnding() {
+  stopCountdown();
+  const from = part('#win').getBoundingClientRect();
+  setMuted(!latest!.settings.sounds);
   today(latest!);
-  snd.good();
   const hero = document.querySelector<HTMLElement>('.hero');
   if (!hero || calm.matches) return;
   const box = hero.getBoundingClientRect();

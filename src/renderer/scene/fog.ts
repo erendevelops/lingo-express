@@ -96,8 +96,9 @@ export class Fog implements FogLayer {
     return (this.#glass = glass);
   }
 
-  draw(g: CanvasRenderingContext2D, R: Box, o: { dt: number; opacity: number; wipe: number; line: string; now: number; calm: boolean }): void {
-    this.place(R);
+  draw(g: CanvasRenderingContext2D, R: Box, o: { at?: Box; dt: number; opacity: number; wipe: number; line: string; now: number; calm: boolean }): void {
+    // Once it is written the place stays, while the window is wiped.
+    if (o.at) this.place(o.at);
     const ratio = Math.min(2, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(R.w * ratio));
     const h = Math.max(1, Math.round(R.h * ratio));
