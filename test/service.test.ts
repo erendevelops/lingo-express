@@ -48,6 +48,7 @@ async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; cour
     showLocked: () => void calls.push('lock'),
     openPc: () => void calls.push('open'),
     setStartup: (on) => void calls.push(`startup ${on}`),
+    keepStartup: () => void calls.push('startup kept'),
     send: (event) => void (event !== 'tick' && calls.push(event)),
   };
   const time = { ms: MORNING };
@@ -522,6 +523,47 @@ for (const status of ['welcome', 'left-early'] as const) {
     assert.equal((await app.endRide()).result!.extra, false);
   });
 }
+
+test('a complete ride taken before any lock came is the ride of its day, and the PC does not lock again', async (t) => {
+  const { app, pass, saved, calls } = await setup(t, { state: ready() });
+  const { steps, pack } = await app.startRide();
+  await finishSteps(app, pack, steps);
+  pass(420);
+  assert.deepEqual((await saved()).days, { [TODAY]: { status: 'done' } });
+  app.wake();
+  assert.deepEqual(calls, ['time-up']);
+});
+
+test('a ride taken before any lock came and ended early leaves the day due', async (t) => {
+  const { app, calls } = await setup(t, { state: ready() });
+  await app.startRide();
+  await app.endRide();
+  app.wake();
+  assert.deepEqual(calls, ['lock', 'changed']);
+});
+
+test('a free ride over 04:00 is the ride of the day it began, and the new day is still due', async (t) => {
+  const made = await setup(t, { state: ready({ days: { [TODAY]: { status: 'welcome' } } }) });
+  made.time.ms = new Date(2026, 11, 24, 3, 58).getTime();
+  await made.app.startRide();
+  made.pass(420);
+  assert.equal((await made.app.snapshot()).result!.complete, true);
+  assert.deepEqual((await made.saved()).days, { [TODAY]: { status: 'done' } });
+  made.app.wake();
+  assert.ok(made.calls.includes('lock'));
+});
+
+test('each start puts the startup entry right, only when the app is to start with Windows', async (t) => {
+  const settings = { ...newState('japanese').settings, startWithWindows: true };
+  const on = await setup(t, { state: ready({ settings }) });
+  on.app.keepStartup();
+  assert.deepEqual(on.calls, ['startup kept']);
+  const off = await setup(t, { state: ready() });
+  off.app.keepStartup();
+  assert.deepEqual(off.calls, []);
+  on.host.keepStartup = () => { throw new Error('refused'); };
+  assert.doesNotThrow(() => on.app.keepStartup());
+});
 
 test('past the last stop there is no place, and a practice ride moves nothing', async (t) => {
   const stops = allStops(japanese);

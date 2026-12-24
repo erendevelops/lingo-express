@@ -12,11 +12,11 @@ import { clampMinutes, type Store } from './store.ts';
 import { AWAY_SECONDS } from './triggers.ts';
 import { lineView, weekday, weekView } from './view.ts';
 
-export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
+export interface Host { showLocked(): void; openPc(): void; setStartup(on: boolean): void; /** Puts right an entry that is there or should be. */ keepStartup(): void; send(event: 'tick' | 'time-up' | 'changed', data?: unknown): void }
 
-/** How long after a locked ride the PC opens by itself. */
 /** How long the screen stays after a skip, for the hole to be punched. */
 const SKIP_OPEN_MS = 900;
+/** How long after a locked ride the PC opens by itself. */
 const OPEN_AFTER_MS = 20_000;
 /** With less time than this left, no more steps are handed out. */
 const MORE_SECONDS = 90;
@@ -34,6 +34,7 @@ interface Ride {
   /** The time left as it was last written down. */
   savedSeconds: number;
   daysAway: number;
+  begunAt: Date;
   /** Begun after the day's ride or skip. */
   extra: boolean;
   /** When there was last input, and whether a long wait for it ended on a later day than the lock's. */
@@ -129,6 +130,11 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     if (Math.abs(today.bootTime - this.#bootTime) > SAME_BOOT_MS) return;
     this.#state = settleDay(this.#state, now, { status: 'left-early' });
     await this.#save();
+  }
+
+  /** At each start of the app: an entry that does not work would keep it from ever starting with Windows. */
+  keepStartup(): void {
+    if (this.#state.firstRunDone && this.#state.settings.startWithWindows) attempt(() => this.#host.keepStartup());
   }
 
   // The lock
@@ -317,7 +323,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const lineId = this.#lineId();
     const today = this.#state.days[dayKey(now)]?.status;
     const ride: Ride = {
-      locked, lineId, pack: this.#pack(lineId), clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now),
+      locked, lineId, pack: this.#pack(lineId), clock, secondsLeft: seconds, savedSeconds: seconds, daysAway: daysAway(this.#state, now), begunAt: now,
       // Extra rides do not use up tomorrow's lesson.
       extra: !locked && (today === 'done' || today === 'skipped'), usedAt: now.getTime(), leftOvernight: false,
       steps: [], next: 0, verdicts: new Map(), reached: [], stepped: new Set(), practised: new Map(), noMore: false, over: false,
@@ -397,10 +403,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
       this.#lockedAt = undefined;
       this.#opening = { since: this.#now().getTime() };
     } else if (complete) {
-      // A whole ride on the setup day, or on a day that was left early, is that day's ride.
-      const now = this.#now();
-      const status = this.#state.days[dayKey(now)]?.status;
-      if (status === 'welcome' || status === 'left-early') this.#state = settleDay(this.#state, now, { status: 'done' });
+      // A whole ride is the ride of the day it began, unless that day has one or was skipped: also on the
+      // setup day, on a day that was left early, and before any lock has come.
+      const status = this.#state.days[dayKey(ride.begunAt)]?.status;
+      if (status !== 'done' && status !== 'skipped') this.#state = settleDay(this.#state, ride.begunAt, { status: 'done' });
     }
   }
 

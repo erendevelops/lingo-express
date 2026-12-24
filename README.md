@@ -77,7 +77,7 @@ Once a day’s ride is done or skipped, and once you have learnt something, extr
 
 The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar. If it is not there, run `npm start` again.
 
-Until there is an installer, keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, turn the setting off and on again.
+Until there is an installer, keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, start the app once by hand, which points it at the new place.
 
 ### The language of the app
 

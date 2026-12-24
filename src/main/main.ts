@@ -10,7 +10,7 @@ import { readCoursePack, type CoursePack } from '../engine/pack.ts';
 import { uiFor } from '../engine/schedule.ts';
 import { dataDir, failureText, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
-import { Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
+import { keepStartup, Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
 import { Store } from './store.ts';
 import { serviceClock } from './triggers.ts';
@@ -200,6 +200,9 @@ const host: Host = {
   setStartup: (on) => {
     if (!lockTest) setStartup(mode, app, on, app.getAppPath());
   },
+  keepStartup: () => {
+    if (!lockTest) keepStartup(mode, app, app.getAppPath());
+  },
   send: (event, data) => {
     if (win && !win.isDestroyed()) win.webContents.send(`event:${event}`, data);
   },
@@ -241,6 +244,7 @@ async function start() {
   } catch (error) {
     return showFailure(error as Error);
   }
+  service.keepStartup();
 
   await startSafely(() => openWindow(service!, clock), {
     background,

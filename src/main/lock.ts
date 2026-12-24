@@ -72,6 +72,16 @@ export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSett
   app.setLoginItemSettings({ openAtLogin: on, args: [appPath, '--background'] });
 }
 
+/**
+ * Writes the startup entry again, for an app that is to start with Windows: the one that is there can be
+ * from an older version, or from before the folder was moved. One turned off in Task Manager stays off.
+ */
+export function keepStartup(mode: Mode, app: Pick<Electron.App, 'getLoginItemSettings' | 'setLoginItemSettings'>, appPath: string) {
+  if (!mode.takeOver) return;
+  const enabled = !app.getLoginItemSettings().launchItems.some((item) => !item.enabled);
+  app.setLoginItemSettings({ openAtLogin: true, enabled, args: [appPath, '--background'] });
+}
+
 export interface Takeover {
   apply(): void;
   undo(): void;

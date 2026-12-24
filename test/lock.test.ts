@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CALLS, checkCall, fromOwnPage } from '../src/main/ipc.ts';
 import { secondLaunch } from '../src/main/events.ts';
-import { Lock, modeFrom, processRunning, reveal, revealUnlessAside, setStartup, startWatchdog, takeover, type Guard } from '../src/main/lock.ts';
+import { Lock, modeFrom, processRunning, reveal, revealUnlessAside, keepStartup, setStartup, startWatchdog, takeover, type Guard } from '../src/main/lock.ts';
 import { AppService } from '../src/main/service.ts';
 import { pathToFileURL } from 'node:url';
 
@@ -450,6 +450,17 @@ test('the startup entry starts this app in the background', () => {
   const { calls, app } = screenAndWindow();
   setStartup(modeFrom({}), app, true, 'C:\\a b\\app');
   assert.deepEqual(calls, ['login {"openAtLogin":true,"args":["C:\\\\a b\\\\app","--background"]}']);
+});
+
+test('at each start the startup entry is written again, and one turned off in Task Manager stays off', () => {
+  const calls: unknown[] = [];
+  const appWith = (launchItems: { enabled: boolean }[]) =>
+    ({ getLoginItemSettings: () => ({ launchItems }), setLoginItemSettings: (entry: unknown) => void calls.push(entry) }) as never;
+  const args = ['C:\\a b\\app', '--background'];
+  for (const items of [[], [{ enabled: true }], [{ enabled: false }]]) keepStartup(modeFrom({}), appWith(items), args[0]!);
+  assert.deepEqual(calls, [true, true, false].map((enabled) => ({ openAtLogin: true, enabled, args })));
+  keepStartup(modeFrom({ FORCELANGUAGE_DEV: '1' }), appWith([]), args[0]!);
+  assert.equal(calls.length, 3);
 });
 
 /** A lock over a watchdog and a window that only write down what they are asked. */
