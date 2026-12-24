@@ -15,7 +15,7 @@
     "check": "tsc --noEmit",
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
-    "start": "npm run build && electron .",
+    "start": "npm run build && electron . --replace",
     "validate": "node tools/validate-packs.ts",
     "lock-test": "node tools/lock-test.ts"
   },

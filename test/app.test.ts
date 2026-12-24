@@ -142,6 +142,37 @@ test('started in the background with nothing due it stays hidden, and a second l
   assertOutOfSight(await logged(data, /window shown/));
 });
 
+test('a copy started to replace the one that runs takes its place, and keeps the progress', async (t) => {
+  const data = await folder(t);
+  await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true, settings: { ...newState('japanese').settings, minutes: 9 }, days: {} }));
+  const old = await start(t, { data, args: ['--background'], env: { FORCELANGUAGE_NOW: '2027-01-06T09:00:00' } });
+  await old.wait(`document.documentElement.dataset.phase === 'due'`);
+  await old.js(`app.skip().then(() => true)`);
+  await old.wait(`document.documentElement.dataset.phase === 'due' || document.documentElement.dataset.phase === 'free'`);
+  await logged(data, /PC opened/);
+
+  const fresh = await start(t, { data, args: ['--replace'], env: { FORCELANGUAGE_NOW: '2027-01-06T09:05:00' } });
+  const [code] = (await within(old.exited, 'the old copy to end')) as [number];
+  assert.equal(code, 0);
+  await fresh.wait(`document.documentElement.dataset.phase === 'free'`);
+  assert.equal(await fresh.js(`app.snapshot().then((s) => s.settings.minutes)`), 9);
+  // Two programs write these, in either order.
+  for (const line of [/replacing the copy that is running/, /ending for a new copy/]) assert.match(await log(data), line);
+  assert.deepEqual(fresh.errors, []);
+});
+
+test('a locked copy is not replaced: it stays locked, and the new one gives up', async (t) => {
+  const data = await folder(t, true);
+  const app = await start(t, { data });
+  await logged(data, / locked\n/);
+  const [code] = await within(run(t, { data, args: ['--replace'] }).exited, 'the new copy to give up', 15_000);
+  assert.equal(code, 0);
+  const text = await log(data);
+  assert.match(text, /the copy that is running stays/);
+  assert.doesNotMatch(text, /ending for a new copy|lock released/);
+  assert.equal(await app.js(`app.snapshot().then((s) => s.locked)`), true);
+});
+
 test('a screen that stops responding while locked is let go within 10 seconds', async (t) => {
   const data = await folder(t, true);
   const app = await start(t, { data });

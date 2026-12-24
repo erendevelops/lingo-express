@@ -70,10 +70,17 @@ export function watchPower(powerMonitor: PowerMonitor, lock: Pick<Lock, 'pause' 
   }, IDLE_POLL_MS);
 }
 
-/** The app was started again while it runs. */
-export function secondLaunch(argv: string[], o: { window: BrowserWindow | undefined; aside: boolean; show(window: BrowserWindow): void }): void {
+/** Asks the copy that runs to end, so that this one takes its place. `npm start` does, to show what it has just built. */
+export const REPLACE = '--replace';
+
+export interface SecondLaunch { window: BrowserWindow | undefined; aside: boolean; locked: boolean; show(window: BrowserWindow): void; end(): void }
+
+/** The app was started again while it runs. `again` is a launch that has asked before and waits. */
+export function secondLaunch(argv: string[], o: SecondLaunch, again = false): void {
+  // A lock is never ended this way, not even while it is out of the way for Task Manager.
+  if (argv.includes(REPLACE) && !o.locked) return o.end();
   // While the lock is out of the way for Task Manager, nothing brings its window up.
-  if (o.window && !o.aside && !argv.includes('--background')) o.show(o.window);
+  if (o.window && !o.aside && !again && !argv.includes('--background')) o.show(o.window);
 }
 
 /** The fixed words of the page that says why the app could not start. */

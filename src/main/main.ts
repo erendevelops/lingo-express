@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
 import { readCoursePack, type CoursePack } from '../engine/pack.ts';
 import { uiFor } from '../engine/schedule.ts';
-import { dataDir, failureText, letGo, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
+import { dataDir, failureText, letGo, REPLACE, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
 import { keepStartup, Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
@@ -19,6 +19,8 @@ const WATCHDOG_MS = 10_000;
 const LOCK_TEST_MS = 30_000;
 const LOCK_TEST_HARD_MS = 33_000;
 const LOG_LIMIT = 1_000_000;
+/** How long a copy that is to be replaced has to end. */
+const REPLACE_MS = 6000;
 
 const mode = modeFrom(process.env);
 const lockTest = process.env.FORCELANGUAGE_LOCK_TEST === '1';
@@ -89,10 +91,25 @@ if (mode.offscreen) {
   app.commandLine.appendSwitch('mute-audio');
 }
 
-if (!app.requestSingleInstanceLock()) {
+/** Only one copy runs. Started to replace the one that does, this one waits here for it to end. */
+function onlyCopy(): boolean {
+  if (app.requestSingleInstanceLock()) return true;
+  if (!process.argv.includes(REPLACE)) return false;
+  console.log('replacing the copy that is running');
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (const end = Date.now() + REPLACE_MS; Date.now() < end; ) {
+    // Nothing else may start yet: both copies would write to the same folder.
+    Atomics.wait(pause, 0, 0, 200);
+    if (app.requestSingleInstanceLock({ again: true })) return true;
+  }
+  console.log('the copy that is running stays: it is locked, or did not end');
+  return false;
+}
+
+if (!onlyCopy()) {
   app.quit();
 } else {
-  app.on('second-instance', (_event, argv) => {
+  app.on('second-instance', (_event, argv, _directory, extra) => {
     secondLaunch(argv, {
       window: failure ?? win,
       // The failure window is never locked, so nothing keeps it down.
@@ -101,7 +118,12 @@ if (!app.requestSingleInstanceLock()) {
         revive(window);
         reveal(mode, window);
       },
-    });
+      locked: lock?.locked ?? false,
+      end() {
+        console.log('ending for a new copy');
+        app.quit();
+      },
+    }, (extra as { again?: boolean } | null)?.again === true);
   });
   app.on('before-quit', () => {
     quitting = true;

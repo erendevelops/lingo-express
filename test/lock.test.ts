@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CALLS, checkCall, fromOwnPage } from '../src/main/ipc.ts';
-import { secondLaunch } from '../src/main/events.ts';
+import { REPLACE, secondLaunch } from '../src/main/events.ts';
 import { Lock, modeFrom, processRunning, reveal, revealUnlessAside, keepStartup, setStartup, startWatchdog, takeover, type Guard } from '../src/main/lock.ts';
 import { AppService } from '../src/main/service.ts';
 import { pathToFileURL } from 'node:url';
@@ -396,18 +396,28 @@ test('while the lock is out of the way, neither the lock coming again nor a seco
 
   const win = (electron as { win: never }).win;
   const shown: string[] = [];
-  const launch = () => secondLaunch([], { window: win, aside: lock.aside, show: () => void shown.push('shown') });
+  const second = (argv: string[], say = 'shown', o: object = {}, again = false) =>
+    secondLaunch(argv, { window: win, aside: lock.aside, locked: lock.locked, show: () => void shown.push(say), end: () => void shown.push('ended'), ...o }, again);
+  const launch = () => second([]);
   calls.length = 0;
   revealUnlessAside(modeFrom({}), win, lock.aside);
   await lock.engage();
   launch();
+  // Nor does a copy that is to take its place end it.
+  second([REPLACE]);
   assert.deepEqual([calls, shown], [[], []]);
 
   lock.release();
   launch();
-  secondLaunch(['--background'], { window: win, aside: false, show: () => void shown.push('background') });
-  secondLaunch([], { window: undefined, aside: false, show: () => void shown.push('no window') });
+  second(['--background'], 'background');
+  second([], 'no window', { window: undefined });
   assert.deepEqual(shown, ['shown']);
+  second([REPLACE]);
+  assert.deepEqual(shown.splice(0), ['shown', 'ended']);
+  // Locked and in sight, it is shown once, however often the new copy asks.
+  second([REPLACE], 'locked', { locked: true });
+  second([REPLACE], 'asked again', { locked: true }, true);
+  assert.deepEqual(shown, ['locked']);
   const open: string[] = [];
   const note = (name: string) => () => void open.push(name);
   revealUnlessAside(modeFrom({}), { show: note('show'), focus: note('focus'), isMinimized: () => false } as never, false);

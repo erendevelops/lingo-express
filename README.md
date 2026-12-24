@@ -77,6 +77,8 @@ Once a day’s ride is done or skipped, and once you have learnt something, extr
 
 The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar. If it is not there, run `npm start` again.
 
+`npm start` ends the copy that is running and starts the newest one in its place, so that is also how you see an update. While your PC is locked it leaves the running copy alone, and the lock stays.
+
 Until there is an installer, keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, start the app once by hand, which points it at the new place.
 
 ### The language of the app
@@ -217,7 +219,7 @@ Check every pack with:
 npm run validate
 ```
 
-A good pack prints a line such as `spanish: ok (28 items, 5 stops)`. A bad one prints a list of what to fix. Then end the app if it is running, and run `npm start` to build the pack into it. Only add content that you are allowed to share.
+A good pack prints a line such as `spanish: ok (28 items, 5 stops)`. A bad one prints a list of what to fix. Then run `npm start` to build the pack into the app. Only add content that you are allowed to share.
 
 ### A pack in another language
 
