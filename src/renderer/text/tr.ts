@@ -4,7 +4,6 @@ import type { Texts } from './index.ts';
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const STRENGTHS = ['Hepsi', 'Zayıflıyor', 'Oturuyor', 'Sağlam'];
-const EXTRA = ' Ek yolculuklar yarınkinin yerine geçmez.';
 const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' ve ' : ', ', name] : [name]));
 const counted = (signs: number, words: number, kind = '') =>
   [signs && `${signs} ${kind}harf`, words && `${words} ${kind}kelime`].filter(Boolean).join(' ve ');
@@ -57,8 +56,7 @@ export const tr: Texts = {
     endOfLine: 'Hattın sonuna geldin.',
     nextStop: (name: Node): (string | Node)[] => ['Sıradaki durak: ', name],
     due: (minutes: number): string => `Bilgisayarın ${minutes} dakikalık yolculuktan sonra açılır.`,
-    skipped: (extra: boolean): string => `Bugünü atladın.${extra ? EXTRA : ''}`,
-    tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['Yarın: ', next, `.${extra ? EXTRA : ''}`],
+    skipped: 'Bugünü atladın.',
     rideAhead: (ride: number): string => `${ride}. yolculuk.`,
     rideAfter: (ride: number, last: Node): (string | Node)[] => [`${ride}. yolculuk. Son durduğun yer: `, last, '.'],
     doneToday: 'Bugünlük bu kadar.',
@@ -87,8 +85,6 @@ export const tr: Texts = {
     skipQuestion: 'Bugünkü yolculuğu atlayalım mı?',
     skipWarning: (after: number): string => `Sonradan telafisi yok. Pazartesiye kadar ${after ? `${after} atlama hakkın` : 'hiç atlama hakkın'} ${after ? 'kalacak' : 'kalmayacak'}.`,
     keepRide: 'Atlama, Yola Çıkacağım',
-    comingBack: 'Sırada Tekrar Gelecekler',
-    nothingYet: 'Henüz bir şey yok. Yolculukta karşılaştıkların burada tekrar gelir.',
     emergency: 'Acil bir durum mu var? Ctrl+Alt+Del yolculuk sırasında bile çalışır.',
   },
 

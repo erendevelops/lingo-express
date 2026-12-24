@@ -163,10 +163,7 @@ test('Settings changes the sidebar, the page and the meanings without a reload',
   await assertScreen(app);
 
   await app.js(`document.querySelector('[data-page=today]').click()`);
-  await app.wait(`document.querySelector('.due') !== null`);
-  const meanings = Object.values(turkish.japanese.items).map((item) => item.meaning);
-  const rows = await app.js<string[]>(`[...document.querySelectorAll('.due li > span:first-child')].map((each) => each.lastChild.textContent)`);
-  assert.ok(rows.length > 0 && rows.every((each) => meanings.includes(each)), rows.join());
+  await app.wait(`document.querySelector('.notice') !== null`);
   await assertScreen(app);
 
   await app.js(`document.querySelector('[data-page=map]').click()`);
@@ -175,6 +172,9 @@ test('Settings changes the sidebar, the page and the meanings without a reload',
 
   await app.js(`document.querySelector('[data-page=words]').click()`);
   await app.wait(`document.querySelector('.words') !== null`);
+  const meanings = Object.values(turkish.japanese.items).map((item) => item.meaning);
+  const rows = await all(app, '.words [role=row] > :nth-child(3)');
+  assert.ok(rows.filter((each) => meanings.includes(each)).length > 0, rows.join());
   await assertScreen(app);
 });
 
@@ -197,8 +197,20 @@ test('a ride that is due, and the question before it is skipped, are in Turkish'
   const { app } = await start(t, { state: inTurkish(learner()) });
   await app.wait(phase('due'));
   await assertScreen(app);
-  await app.js(`document.querySelector('.pass .textbtn').click()`);
+  await app.js(`document.querySelectorAll('.board .btn')[1].click()`);
   await app.wait(`document.querySelector('.ask') !== null`);
-  assert.deepEqual(await all(app, '.ask strong'), [tr.today.skipQuestion]);
+  assert.deepEqual(await all(app, '.ask h1'), [tr.today.skipQuestion]);
   await assertScreen(app);
+  // The question and its buttons stand whole on the window, however small that is.
+  for (const [width, height] of [[760, 760], [1100, 760], [1440, 860]] as const) {
+    await resize(app, width, height);
+    await sleep(700);
+    assert.deepEqual(await app.js(`(() => {
+      const hero = document.querySelector('.hero').getBoundingClientRect();
+      return [...document.querySelectorAll('.notice, .board .btn')].filter((each) => {
+        const box = each.getBoundingClientRect();
+        return box.top < hero.top + 8 || box.bottom > hero.bottom - 8 || box.left < hero.left + 8 || box.right > hero.right - 8;
+      }).map((each) => each.textContent);
+    })()`), [], `${width}x${height}`);
+  }
 });

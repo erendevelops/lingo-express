@@ -168,7 +168,7 @@ async function rejoin(fromToday = false) {
   } catch (error) {
     // A ride that was under way and cannot go on is a broken page, and is not caught here. Nor is there a
     // page to fall back to after a reload, and asking again would only go round.
-    const text = document.querySelector('.head p');
+    const text = document.querySelector('.notice p');
     if (entered) throw error;
     if (!fromToday || !text) return broke();
     view = 'pages';

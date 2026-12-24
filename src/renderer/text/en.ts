@@ -73,9 +73,7 @@ export const en = {
     nextStop: (name: Node): (string | Node)[] => ['Next stop: ', name],
     /** The PC is locked. Rides last 5 to 10 minutes. */
     due: (minutes: number): string => `Your PC opens after a ${NUMBERS[minutes]}-minute ride.`,
-    /** `extra` is true when there is something to practise, and so the second sentence belongs. */
-    skipped: (extra: boolean): string => `You skipped today.${extra ? ' Extra rides don’t use up tomorrow’s.' : ''}`,
-    tomorrow: (next: Node, extra: boolean): (string | Node)[] => ['Tomorrow: ', next, `.${extra ? ' Extra rides don’t use up tomorrow’s.' : ''}`],
+    skipped: 'You skipped today.',
     rideAhead: (ride: number): string => `Ride ${ride}.`,
     rideAfter: (ride: number, last: Node): (string | Node)[] => [`Ride ${ride}. You last stopped at `, last, '.'],
     // The same after a ride: the day's own, or an extra one or one ended early.
@@ -102,7 +100,8 @@ export const en = {
     notOpened: 'Your PC didn’t open from here. It opens by itself in a few seconds. If it doesn’t, press Ctrl+Alt+Del.',
     // For screen readers: the picture.
     view: (lineName: string): string => `The view from the ${lineName}`,
-    // The weekly ticket.
+    // The weekly ticket, on the Line Map.
+    /** What it is called for screen readers. */
     thisWeek: 'This Week',
     pass: (lineName: string): string => `Commuter pass, ${lineName}`,
     /** Monday first. */
@@ -115,9 +114,7 @@ export const en = {
     /** `after` is how many skips are left once this one is used: 1 or none. */
     skipWarning: (after: number): string => `It won’t be made up later. You’ll have ${after ? `${after} skip` : 'no skips'} left until Monday.`,
     keepRide: 'Keep My Ride',
-    // The words coming back.
-    comingBack: 'Coming Back Next',
-    nothingYet: 'Nothing yet. What you meet on a ride comes back here.',
+    /** In the sidebar, while the PC is locked. */
     emergency: 'Emergency? Ctrl+Alt+Del always works, even mid-ride.',
   },
 

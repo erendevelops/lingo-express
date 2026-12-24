@@ -108,7 +108,7 @@ A new day starts at 04:00, not at midnight. If you are already working at 04:00,
 
 **What a ride is like.** The window fills the screen. One sign at a time stands on it: its strip asks the question, and then turns green or red and gives the right answer. New words are shown a few at a time before any of them is asked. A question you miss comes back a little later in the same ride, up to twice, and again on another day. Under the window there is only how far you have got and the time left.
 
-**What you see afterwards.** One line says how many new signs and words you met and how many to practise again. **See the Words** lists them. The stops of your unit are shown as a line on Today, with the finished ones ticked and a ring that fills as you get through the one you are at.
+**What you see afterwards.** One line says how many new signs and words you met and how many to practise again. **See the Words** lists them. Today has one sign with your next stop, and under its window the stops of your unit as a line, with the finished ones ticked and a ring that fills as you get through the one you are at.
 
 The ride clock only runs while you are using the app. After 45 seconds with no mouse or keyboard input, it waits for you. So the PC does **not** open just because you walked away.
 
@@ -120,7 +120,7 @@ A ride can finish a little early if there is not enough time left for another pa
 
 ## Skips
 
-- You have **two skips a week**.
+- You have **two skips a week**. The Line Map shows your week and how many are left.
 - They come back on **Monday at 04:00**. Unused skips do not carry over.
 - To use one, press **Skip Today** on the locked screen **before** you press Depart. Once a ride has started, you cannot skip it.
 - A skip opens your PC right away.

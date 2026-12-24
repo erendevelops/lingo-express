@@ -144,16 +144,15 @@ describe('Today', () => {
     await app.wait(phase('due'));
     await heading(app, 'Next stop: か');
     await logged(data, / locked\n/);
-    assert.equal(await text(app, '.head p'), 'Your PC opens after a seven-minute ride.');
+    assert.equal(await text(app, '.notice p'), 'Your PC opens after a seven-minute ride.');
     assert.equal(await focused(app), 'Depart');
-    assert.equal(await app.js(`document.querySelectorAll('.week > span').length`), 7);
-    assert.equal(await app.js(`document.querySelectorAll('.week .did').length`), 2);
-    assert.match(await text(app, '.pass'), /Commuter pass, Japanese Line/);
-    assert.match(await text(app, '.skips'), /2 skips left/);
+    // One sign and what to do about it, and under the window only the line.
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.page button')].map((each) => each.textContent)`), ['Depart', 'Skip Today']);
+    assert.deepEqual(await app.js(`[...document.querySelector('.page').children].map((each) => each.className)`), ['hero whole', 'stopline']);
     assert.equal(await app.js(`document.querySelectorAll('.line li').length`), 18);
     assert.equal(await text(app, '.line li.here b'), 'か');
     assert.equal(await app.js(`document.querySelector('.line li.here b').lang`), 'ja');
-    assert.match(await text(app, '.page'), /Emergency\? Ctrl\+Alt\+Del always works, even mid-ride\./);
+    assert.match(await text(app, '.side'), /Emergency\? Ctrl\+Alt\+Del always works, even mid-ride\./);
     assert.doesNotMatch(await text(app, '.page'), /fluent speaker/);
 
     // Settings is there but shut, there is no Close, and the line cannot be changed.
@@ -172,6 +171,11 @@ describe('Today', () => {
     // The map is headed by the line's own name.
     await heading(app, 'Japanese Line');
     assert.equal(await focused(app), 'Line Map');
+    // The week and the skips are here.
+    assert.equal(await app.js(`document.querySelectorAll('.week > span').length`), 7);
+    assert.equal(await app.js(`document.querySelectorAll('.week .did').length`), 2);
+    assert.match(await text(app, '.pass'), /Commuter pass, Japanese Line/);
+    assert.match(await text(app, '.skips'), /2 skips left/);
     assert.match(await text(app, '.page'), /This course hasn’t been checked by a fluent speaker yet\./);
     await app.click('[data-page=words]');
     await heading(app, 'Words');
@@ -211,12 +215,14 @@ describe('Today', () => {
     await app.wait(phase('free'), 8000);
     await logged(data, /PC opened/);
     assert.deepEqual((await saved(data)).skipDays, [TODAY]);
-    await app.wait(`/1 skip left/.test(document.querySelector('.skips')?.textContent)`);
-    assert.equal(await app.js(`document.querySelectorAll('.holes i.gone').length`), 1);
-    assert.equal(await app.js(`document.querySelectorAll('.week .skipped').length`), 1);
+    await app.wait(`/You skipped today/.test(document.querySelector('.notice p')?.textContent)`);
     const shown = await labels(app);
     assert.ok(shown.includes('Close') && shown.includes('Depart') && !shown.includes('Skip Today'), shown.join());
     assert.notEqual(await focused(app), 'BODY');
+    await app.click('[data-page=map]');
+    await app.wait(`/1 skip left/.test(document.querySelector('.skips')?.textContent)`);
+    assert.equal(await app.js(`document.querySelectorAll('.holes i.gone').length`), 1);
+    assert.equal(await app.js(`document.querySelectorAll('.week .skipped').length`), 1);
     assert.deepEqual(app.errors, []);
   });
 
@@ -239,7 +245,7 @@ describe('Today', () => {
   test('a free day counts the rides without saying how many there will be', async (t) => {
     const { app } = await start(t, { state: learner({ days: withToday({ status: 'left-early' }) }) });
     await app.wait(phase('free'));
-    assert.equal(await text(app, '.head p'), 'Ride 9. You last stopped at あ.');
+    assert.equal(await text(app, '.notice p'), 'Ride 9. You last stopped at あ.');
   });
 
   test('with nothing due the line can be changed, Settings opens and the app can be closed', async (t) => {
@@ -263,7 +269,7 @@ describe('Today', () => {
     await app.key('ArrowDown');
     await app.key('Enter');
     await app.wait(`document.documentElement.dataset.scenery === 'olives'`);
-    await app.wait(`/Spanish Line/.test(document.querySelector('.pass')?.textContent)`);
+    await app.wait(`/Spanish Line/.test(document.querySelector('.linebtn')?.textContent)`);
     assert.equal((await saved(data)).line, 'spanish');
     assert.equal(await app.js(`getComputedStyle(document.documentElement).getPropertyValue('--line').trim()`), '#ff8a5c');
     assert.notEqual(await focused(app), 'BODY');

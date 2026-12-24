@@ -211,9 +211,8 @@ test('Today after a ride shows how far the line has got', async (t) => {
   assert.deepEqual(await all(app, '.line em'), ['done today', 'you’re here']);
   // A stop finished today is read as that, and only once.
   assert.deepEqual((await read(app)).slice(0, 2), ['あ, done', 'か, done today']);
-  assert.match(await text(app, '.pass small'), /Ride 2$/);
   assert.ok((await labels(app)).includes('Ride Again'));
-  assert.deepEqual(await all(app, '.cols h2'), ['This Week', 'Coming Back Next']);
+  assert.equal(await text(app, '.notice p'), 'Ride 2. You last stopped at か.');
   assert.equal(await app.js(`document.getElementById('ui').hidden`), true);
   // The ticks and the ring land.
   await sleep(2500);
@@ -251,6 +250,8 @@ test('an extra ride is “Ride over.”, and moves nothing', async (t) => {
   assert.match(await text(app, '#face p'), /^You practised (\d+ signs?)?( and )?(\d+ words?)?\. All remembered\.$/);
   await toToday(app);
   assert.deepEqual(await all(app, '.line em'), ['you’re here']);
+  assert.equal(await text(app, '.notice p'), 'Done for today.');
+  await app.click('[data-page=map]');
   assert.match(await text(app, '.pass small'), /Ride 10$/);
 });
 

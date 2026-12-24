@@ -4,6 +4,7 @@ import type { LineInfo, Snapshot } from '../../shared/types.ts';
 import { courseText, h } from '../dom.ts';
 import { set, spring } from '../motion.ts';
 import type { Page } from '../shell.ts';
+import { pass } from './today.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 
@@ -196,7 +197,7 @@ export function mapPage(s: Snapshot): Page {
   const note = unreviewed ? h('p', { class: 'note' }, t().map.unchecked) : null;
   const words = h('div', {}, h('h1', { tabindex: -1 }, lineName), h('p', {}, ready), note);
   return {
-    content: [h('div', { class: 'head' }, words), map, info],
+    content: [h('div', { class: 'head' }, words, pass(s)), map, info],
     mounted() {
       layout();
       buttons[picked]!.setAttribute('aria-pressed', 'true');

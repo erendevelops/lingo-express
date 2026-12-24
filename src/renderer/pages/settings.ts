@@ -96,7 +96,7 @@ export function settingsPage(s: Snapshot, context: ShellContext): Page {
       if (turn !== asked) return;
       control.show(now.settings[key]);
       // A lock takes Settings away, and then the page that is there says why.
-      const place = document.querySelector(`.opt[data-key="${key}"] .trouble`) ?? (now.locked ? document.querySelector('.head p') : null);
+      const place = document.querySelector(`.opt[data-key="${key}"] .trouble`) ?? (now.locked ? document.querySelector('.notice p') : null);
       if (place) place.textContent = why;
       announce(why);
     };

@@ -249,8 +249,8 @@ export function showPages(s: Snapshot, page?: PageId, still = false): void {
   riding(false);
   let wanted = page ?? current;
   if (s.locked && wanted === 'settings') wanted = 'today';
-  const leave = s.locked ? null : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), t().shell.close);
-  sidebar(t().shell.main, linePick(s, !s.locked), PAGES.map(([id]) => stopButton(s, id)), [leave]);
+  const foot = s.locked ? h('p', { class: 'sos' }, t().today.emergency) : h('button', { type: 'button', class: 'leave', onclick: () => void close() }, EXIT(), t().shell.close);
+  sidebar(t().shell.main, linePick(s, !s.locked), PAGES.map(([id]) => stopButton(s, id)), [foot]);
   turn(s, wanted, undefined, still);
   if (!still) focusPage();
 }
