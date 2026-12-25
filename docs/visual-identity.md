@@ -1,8 +1,5 @@
 # Visual identity: the line dashboard
 
-Status: dashboard chosen by the user; the carriage view was dropped. Mockup:
-`mockups/dashboard.html`.
-
 ## Direction
 
 The course is a railway line and each new character or topic is a stop. The app is one calm,
