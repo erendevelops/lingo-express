@@ -135,4 +135,8 @@ Uygulama ayrıca [Electron](https://www.electronjs.org) ve tekrarlarını planla
 
 ## Katkıda bulun
 
-En çok işe yarayan yardım, dili akıcı konuşanların düzeltmeleridir. [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) sorun bildirmeyi, bir dersi düzeltmeyi, yeni ders eklemeyi ve uygulama üzerinde çalışmayı anlatır. Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında (İngilizce).
+En çok işe yarayan yardım, dili akıcı konuşanların düzeltmeleridir. [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) sorun bildirmeyi, bir dersi düzeltmeyi ve uygulama üzerinde çalışmayı anlatır.
+
+**İstediğin dil burada yok mu?** Kod yazmadan, elle ya da bir yapay zekâ kodlama aracıyla ekleyebilirsin: [Yeni bir dil ekle](docs/adding-a-language.tr.md).
+
+Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında (İngilizce).

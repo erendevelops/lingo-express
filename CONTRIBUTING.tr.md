@@ -8,11 +8,11 @@ Yardımın için teşekkürler. Issue ve pull request’leri Türkçe ya da İng
 
 Bir issue aç; ne yaptığını, ne beklediğini ve ne olduğunu yaz. Sorun kilitle ilgiliyse Windows sürümünü ve `%APPDATA%\lingo-express\main.log` dosyasının son satırlarını ekle. Göndermeden önce bu satırları oku, herkesin görmesini istemediğin bir şey varsa çıkar.
 
-## Bir dersi düzelt
+## Bir dersi düzelt ya da yeni dil ekle
 
 Dersleri henüz dili akıcı konuşan biri kontrol etmedi, bu yüzden en çok işe yarayan yardım budur. Hangi ders ve hangi cümle olduğunu, neyin yanlış olduğunu ve doğrusunu yaz. Koda dokunman gerekmez.
 
-Değişikliği kendin yapmak ya da yeni bir ders eklemek istersen [Course packs](docs/course-packs.md) sayfasını oku (İngilizce). Yalnızca paylaşma hakkın olan içeriği ekle ve kaynağını yaz.
+**Yeni bir dil eklemek için** [Yeni bir dil ekle](docs/adding-a-language.tr.md) rehberini izle. Elle ya da bir yapay zekâ kodlama aracıyla yapabilirsin. Bir dersi kendin düzeltmek istersen [Course packs](docs/course-packs.md) sayfasını oku (İngilizce). Yalnızca paylaşma hakkın olan içeriği ekle ve kaynağını yaz.
 
 ## Hazırlık
 
@@ -47,7 +47,7 @@ Testlerin çoğu uygulamayı ekranların dışında duran bir pencereyle, geliş
 | `src/renderer` | Ekranda gördüklerin. Metinleri `text/en.ts` ve `text/tr.ts` içinde |
 | `packs` | Dersler: yalnızca veri, hiç kod yok |
 | `test`, `tools` | Testler ve yukarıdaki komutların betikleri |
-| `docs` | [Ders paketleri](docs/course-packs.md) ve [görsel kimlik](docs/visual-identity.md) (İngilizce) |
+| `docs` | [Yeni dil ekleme rehberi](docs/adding-a-language.tr.md), [ders paketleri](docs/course-packs.md) ve [görsel kimlik](docs/visual-identity.md) (son ikisi İngilizce) |
 
 ## Önemli kurallar
 

@@ -135,4 +135,8 @@ The app also uses [Electron](https://www.electronjs.org) and [ts-fsrs](https://w
 
 ## Contributing
 
-Corrections from fluent speakers are the most useful help of all. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, correct a course, add one, or work on the app. [CHANGELOG.md](CHANGELOG.md) lists what has changed.
+Corrections from fluent speakers are the most useful help of all. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, correct a course, or work on the app.
+
+**Your language is not here?** You can add it without writing code, by hand or with an AI coding agent: see [Add a language](docs/adding-a-language.md).
+
+[CHANGELOG.md](CHANGELOG.md) lists what has changed.

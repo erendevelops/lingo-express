@@ -8,11 +8,11 @@ Thank you for helping. You can write issues and pull requests in English or Turk
 
 Open an issue and say what you did, what you expected and what happened. If the lock is involved, add your Windows version and the last lines of `%APPDATA%\lingo-express\main.log`. Read them first, and take out anything you do not want to be public.
 
-## Correct a course
+## Correct or add a course
 
 No fluent speaker has checked the courses yet, so this is the most useful help. Say which course and which sentence, what is wrong, and what it should be. You do not need to touch any code.
 
-To make the change yourself, or to add a course, read [Course packs](docs/course-packs.md). Only add content that you are allowed to share, and name its source.
+**To add a language,** follow [Add a language](docs/adding-a-language.md). You can do it by hand or with an AI coding agent. To correct a course yourself, read [Course packs](docs/course-packs.md). Only add content that you are allowed to share, and name its source.
 
 ## Set up
 
@@ -47,7 +47,7 @@ Many tests start the app with its window off every screen, in development mode a
 | `src/renderer` | What you see, with its texts in `text/en.ts` and `text/tr.ts` |
 | `packs` | The courses: data only, never code |
 | `test`, `tools` | Tests, and the scripts behind the commands above |
-| `docs` | [Course packs](docs/course-packs.md) and the [visual identity](docs/visual-identity.md) |
+| `docs` | [Add a language](docs/adding-a-language.md), [course packs](docs/course-packs.md) and the [visual identity](docs/visual-identity.md) |
 
 ## Rules that matter
 

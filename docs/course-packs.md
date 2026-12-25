@@ -1,5 +1,7 @@
 # Course packs
 
+To add a language step by step, start with [Add a language](adding-a-language.md). This page has every field and rule.
+
 A pack is a folder in `packs/`. It holds data only, never code. The easiest way to start is to copy `packs/spanish`, give the copy a new `id`, and change it. Save the files as UTF-8.
 
 | File | What it holds |
