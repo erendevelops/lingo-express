@@ -7,8 +7,10 @@ import type { Item, Pack, PackManifest, Stop, Ui, Unit } from '../shared/types.t
 export interface RawPack { manifest: unknown; units: unknown[]; items: unknown; strokes?: unknown }
 
 const LICENSES = ['CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'CC BY 4.0', 'CC0-1.0'];
+const SCENERIES = ['paddies', 'olives', 'meadows'];
 const ITEM_KINDS = ['character', 'word', 'phrase'];
 const STEP_TYPES = ['recognise', 'meaning', 'recall', 'trace', 'build', 'read', 'order'];
+const UIS: Ui[] = ['en', 'tr'];
 const UNIT_NAME = /^[a-z0-9-]+$/;
 const STROKE_PATH = /^[MmCcSsLlHhVvZz0-9 ,.\-]+$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -71,6 +73,11 @@ function checkManifest(check: Check, m: Fields) {
   check(LICENSES.includes(m.license as string), `pack.json: license must be one of ${LICENSES.join(', ')}`);
   check(Number.isInteger(m.plannedRides) && (m.plannedRides as number) > 0, 'pack.json: plannedRides must be a whole number above 0');
 
+  if (m.speakers !== undefined) {
+    const known = isTexts(m.speakers) && m.speakers.length > 0 && m.speakers.every((ui) => UIS.includes(ui as Ui));
+    check(known, `pack.json: speakers must list some of ${UIS.join(', ')}`);
+  }
+
   const names = list(check, m.units, 'pack.json: units');
   names.forEach((name, index) => {
     const shown = typeof name === 'string' ? `"${name}"` : `${index + 1}`;
@@ -94,7 +101,7 @@ function checkManifest(check: Check, m: Fields) {
   }
   check(isHex(theme.hatch) || (typeof theme.hatch === 'string' && RGBA.test(theme.hatch)), 'pack.json: theme.hatch must be #rrggbb or rgba(r,g,b,a)');
   check(Number.isFinite(theme.radius) && (theme.radius as number) >= 0, 'pack.json: theme.radius must be a number, 0 or more');
-  check(theme.scenery === 'paddies' || theme.scenery === 'olives', 'pack.json: theme.scenery must be paddies or olives');
+  check(SCENERIES.includes(theme.scenery as string), `pack.json: theme.scenery must be one of ${SCENERIES.join(', ')}`);
 }
 
 /** Returns the items by id. */
@@ -109,6 +116,7 @@ function checkItems(check: Check, raw: unknown): Map<string, Fields> {
     check(ITEM_KINDS.includes(item.kind as string), `${where}: kind must be one of ${ITEM_KINDS.join(', ')}`);
     check(typeof item.reviewed === 'boolean', `${where}: reviewed must be true or false`);
     check(item.accept === undefined || isTexts(item.accept), `${where}: accept must be a list of strings`);
+    check(item.say === undefined || typeof item.say === 'string', `${where}: say must be a string`);
     optionalText(check, item, 'note', where);
     check(item.confuse === undefined || (isObject(item.confuse) && Object.values(item.confuse).every(isText)), `${where}: confuse must map readings to sentences`);
     if (isText(item.id)) items.set(item.id, item);
@@ -301,8 +309,6 @@ export interface Translation {
 
 /** A course in English and in the other languages it has texts for. */
 export interface CoursePack { base: Pack; texts: Partial<Record<Ui, Pack>> }
-
-const UIS: Ui[] = ['en', 'tr'];
 
 const stepKey = (stop: Stop, index: number) => `${stop.id}:${index}`;
 const worded = (step: Stop['steps'][number]) => step.hint !== undefined || step.why !== undefined || step.otherwise !== undefined;

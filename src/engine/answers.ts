@@ -7,8 +7,8 @@ export type { Verdict };
 const tidy = (text: string) => text.normalize('NFC').replace(/İ/g, 'i').trim().toLowerCase().replace(/\s+/g, ' ');
 /** For readings, how the letters are grouped does not matter, and neither does the dot of an i. */
 const asReading = (text: string) => tidy(text).replace(/ı/g, 'i').replace(/[ \-'’]/g, '');
-/** For written answers, punctuation is not asked for. */
-const asText = (text: string) => tidy(tidy(text).replace(/[¿?¡!.,]/g, ''));
+/** For written answers, punctuation is not asked for, and a dotless ı is an i from a Turkish keyboard. */
+const asText = (text: string) => tidy(tidy(text).replace(/ı/g, 'i').replace(/[‘’]/g, "'").replace(/[¿?¡!.,]/g, ''));
 /**
  * Drops accents from Latin letters. The tilde of ñ stays, because ñ is a letter of its own,
  * and so do the marks of other scripts.

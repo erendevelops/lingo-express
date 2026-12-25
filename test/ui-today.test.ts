@@ -142,7 +142,7 @@ describe('Today', () => {
   test('when a ride is due it shows the next stop, the week and the skips, and closes nothing off', async (t) => {
     const { app, data } = await start(t, { state: learner() });
     await app.wait(phase('due'));
-    await heading(app, 'Next stop: か');
+    await heading(app, 'Next stop: か き く け こ');
     await logged(data, / locked\n/);
     assert.equal(await text(app, '.notice p'), 'Your PC opens after a seven-minute ride.');
     assert.equal(await focused(app), 'Depart');
@@ -164,7 +164,7 @@ describe('Today', () => {
     await app.click('[data-page=settings]');
     await app.click('.linebtn');
     assert.equal(await app.js(`document.querySelector('.menu')`), null);
-    await heading(app, 'Next stop: か');
+    await heading(app, 'Next stop: か き く け こ');
 
     // The other pages can be read, and focus goes with the page.
     await app.click('[data-page=map]');
@@ -180,7 +180,7 @@ describe('Today', () => {
     await app.click('[data-page=words]');
     await heading(app, 'Words');
     await app.click('[data-page=today]');
-    await heading(app, 'Next stop: か');
+    await heading(app, 'Next stop: か き く け こ');
     await sleep(600);
     await assertSound(app);
   });
@@ -316,7 +316,7 @@ describe('Today', () => {
   });
 
   for (const size of SIZES) {
-    for (const line of ['japanese', 'spanish']) {
+    for (const line of ['japanese', 'spanish', 'english']) {
       test(`free, riding and arrived fit ${size.join('x')} on the ${line} line`, async (t) => {
         const { app } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }, line), size, reducedMotion: true });
         const check = async (today: boolean) => {
@@ -340,7 +340,7 @@ describe('Today', () => {
   }
 
   for (const size of SIZES) {
-    for (const line of ['japanese', 'spanish']) {
+    for (const line of ['japanese', 'spanish', 'english']) {
       test(`fits ${size.join('x')} on the ${line} line, locked`, async (t) => {
         const { app } = await start(t, { state: learner({}, line), size, reducedMotion: true });
         await app.wait(phase('due'));

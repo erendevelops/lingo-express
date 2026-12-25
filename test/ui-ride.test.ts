@@ -262,7 +262,8 @@ describe('a new word', () => {
     await ready(app, 'intro', introducing('がっこう'));
     assert.deepEqual(await plate(app), ['がっこう', 'gakkou', 'school']);
     assert.equal(await text(app, '#msg p'), '');
-    assert.deepEqual(await controls(app), [en.lesson.gotIt]);
+    // Beside it there is only the small speaker, which has no text.
+    assert.deepEqual((await controls(app)).filter(Boolean), [en.lesson.gotIt]);
     // What is read out, the course's word marked as such.
     await app.wait(`document.getElementById('say').textContent === ${JSON.stringify(`${en.lesson.newItem.word}. がっこう. gakkou. school`)}`);
     assert.equal(await app.js(`document.querySelector('#say [lang=ja]')?.textContent`), 'がっこう');
@@ -383,4 +384,28 @@ describe('the window', () => {
     assert.equal(await app.js(`Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.stage')).transform).e)`), 0);
     assert.equal(await app.js(`getComputedStyle(document.querySelector('.stage')).opacity`), '1');
   });
+});
+
+test('a word is said aloud when it is shown and after its answer, never while it is asked', async (t) => {
+  const { app } = await ride(t, { state: at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'meaning')) });
+  // The voices are Windows's own, and a computer may have none for this language.
+  const voiced = await app.js<boolean>(`speechSynthesis.getVoices().some((voice) => voice.localService && voice.lang.startsWith('ja'))`);
+  const said = () => app.js<string[]>(`window.spoken.map(([text]) => text)`);
+  await ready(app);
+  await sleep(1000);
+  const { item } = await screen(app);
+  assert.deepEqual([await said(), await app.js(`document.querySelectorAll('.hear').length`)], [[], 0]);
+  await answer(app, 'japanese', false);
+  await ready(app, 'wrong');
+  await sleep(700);
+  assert.deepEqual(await said(), voiced ? [item] : []);
+  if (voiced) {
+    await app.click('.hear');
+    assert.deepEqual(await said(), [item, item]);
+    // Enter moves on after it, and does not say it once more.
+    await app.key('Enter');
+    await ready(app);
+    assert.deepEqual([await said(), await app.js(`document.querySelectorAll('.hear').length`)], [[item, item], 0]);
+  }
+  assert.deepEqual(app.errors, []);
 });

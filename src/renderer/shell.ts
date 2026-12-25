@@ -168,11 +168,11 @@ function turn(s: Snapshot, page: PageId, from?: PageId, still = false) {
   main.replaceChildren(...content);
   main.scrollTop = 0;
   mounted?.();
-  if (still) return;
+  if (still || calm.matches) return;
   const start = from === undefined ? 14 : at > order.indexOf(from) ? 46 : -46;
   content.forEach((el, i) => {
     set(el, { y: start, o: 0 });
-    setTimeout(() => spring(el, { y: 0, o: 1 }, 260, 25), calm.matches ? 0 : i * 38);
+    setTimeout(() => spring(el, { y: 0, o: 1 }, 260, 25), i * 38);
   });
 }
 

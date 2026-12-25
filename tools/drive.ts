@@ -159,6 +159,10 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
     await send('Log.enable');
     await send('Inspector.enable');
     await send('Page.enable');
+    // Nothing is said aloud on this computer: what would have been is kept for the test to read.
+    const quiet = `window.spoken ??= []; SpeechSynthesis.prototype.speak = (words) => void window.spoken.push([words.text, words.voice?.lang]);`;
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: quiet });
+    await send('Runtime.evaluate', { expression: quiet });
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     if (o.reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await wait(`document.readyState === 'complete' && location.href !== 'about:blank'`, 10_000);

@@ -7,6 +7,7 @@ import { announce, h } from '../dom.ts';
 import type { Page, ShellContext } from '../shell.ts';
 import { setMuted, snd } from '../sound.ts';
 import { LANGUAGE_CHOICE, t } from '../text/index.ts';
+import { voiceMissing } from '../voice.ts';
 
 /** Put in by the build. */
 declare const PACK_CREDITS: Credit[];
@@ -107,12 +108,13 @@ export function settingsPage(s: Snapshot, context: ShellContext): Page {
   };
 
   const { skipsLeft } = s;
+  const { lang, language } = s.line.manifest;
   const head = h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: -1 }, words.title), h('p', {}, words.closedWhileLocked)));
   const options = h('div', { class: 'options' },
     saving('ui', LANGUAGE_CHOICE, words.language, (_, change) => languageChoice(change)),
     saving('minutes', words.rideLength, words.rideLengthDoes, (value, change) => lever(value, () => {}, change)),
     saving('startWithWindows', words.startWithWindows, words.startWithWindowsDoes, (value, change) => toggle(words.startWithWindows, value, change)),
-    saving('sounds', words.sounds, words.soundsDoes, (value, change) => toggle(words.sounds, value, change)),
+    saving('sounds', words.sounds, words.soundsDoes(voiceMissing(lang), language), (value, change) => toggle(words.sounds, value, change)),
     row(words.skips, words.skipsDoes, h('span', { class: 'value' }, words.leftThisWeek(skipsLeft))),
   );
   // Each course is called what the line menu calls it.

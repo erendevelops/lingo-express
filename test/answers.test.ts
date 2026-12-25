@@ -122,6 +122,14 @@ test('a place in the cleaned answer is found again in what was typed', () => {
   assert.equal(typedIndex('ka', 'reading', 2), undefined);
 });
 
+test('a written answer takes the Turkish ı as i and a curly apostrophe as a straight one', async () => {
+  const english = await load('english');
+  const written = (item: string, answer: string) => judge({ type: 'read', item, ask: 'text', key: 'k', group: 'read', review: false, introduce: [] }, english, answer);
+  assert.equal(written('think', 'thınk').correct, true);
+  assert.equal(written("I don't know", 'ı don’t know').correct, true);
+  assert.equal(written("I don't know", 'I dont know').correct, false);
+});
+
 test('a reading takes the Turkish ı and İ as i, and the wrong letter is still found', () => {
   for (const answer of ['ıı', 'İİ', 'İİ'.normalize('NFD'), 'Iİ']) assert.deepEqual(reading('いい', answer), { correct: true }, answer);
   const wrong = reading('きょう', 'KİYOU');

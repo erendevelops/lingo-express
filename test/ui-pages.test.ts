@@ -12,7 +12,7 @@ import { readPack } from '../src/engine/pack.ts';
 import { packCredits } from '../tools/credits.ts';
 import { assertSound, focused, heading, learner, log, phase, root, saved, SIZES, start, TODAY, withToday } from './ui-common.ts';
 
-const LINES = ['japanese', 'spanish'];
+const LINES = ['japanese', 'spanish', 'english'];
 const UNCHECKED = /This course hasn’t been checked by a fluent speaker yet\./;
 
 /** A card of this strength. */
@@ -97,15 +97,16 @@ describe('the Line Map', () => {
       test(`lays out every stop of the ${line} line at ${size.join('x')} with nothing on anything else`, async (t) => {
         const { app } = await start(t, { state: free(line), size, reducedMotion: true });
         await open(app, 'map');
-        assert.equal(await count(app, '.mstop'), line === 'japanese' ? 32 : 12);
+        assert.equal(await count(app, '.mstop'), { japanese: 32, spanish: 12, english: 15 }[line]);
         if (line === 'japanese') assert.equal(await count(app, '.mstop:not(.coming)'), 18);
         assert.deepEqual(await app.js(CLASHES), []);
         const rows = await app.js<number[][]>(ROWS);
-        rows.forEach((row, i) => {
+        for (const [i, row] of rows.entries()) {
           assert.ok(row.length <= 8, `${row.length} stops in a row`);
-          // The rows run one way and then the other, as one line would.
-          assert.deepEqual(row, [...row].sort((a, b) => (i % 2 ? b - a : a - b)), `row ${i}`);
-        });
+          // Every row is read from left to right, and its stops stand under those of the first.
+          assert.deepEqual(row, [...row].sort((a, b) => a - b), `row ${i}`);
+          row.forEach((x, n) => assert.ok(Math.abs(x - rows[0]![n]!) < 1, `row ${i}, stop ${n}`));
+        }
         await assertSound(app);
       });
     }
@@ -123,8 +124,10 @@ describe('the Line Map', () => {
     // The current stop is picked first.
     const picked = () => app.js<string>(`document.querySelector('.mstop[aria-pressed=true]').dataset.stop`);
     assert.equal(await picked(), '1');
-    assert.match(await read(app, '.info'), /か.*The K row.*You are here\. .*ka, ki, ku, ke, ko\./);
-    assert.equal(await count(app, '.info [lang=ja]'), 2);
+    assert.match(await read(app, '.info'), /かka.*こko.*The K row.*You are here\. 5 letters and 6 words\./);
+    // The whole row stands on the map, not only its first sign.
+    assert.equal(await read(app, '.mstop[data-stop="1"] .label'), 'かきくけこ');
+    assert.equal(await count(app, '.info [lang=ja]'), 5);
     assert.equal(await count(app, '.mstop[tabindex="0"]'), 1);
 
     await app.click('.mstop[data-stop="2"]');
@@ -570,17 +573,17 @@ describe('Settings', () => {
   test('shows each pack’s sources and licence as text, with no link to open', async (t) => {
     const { app } = await start(t, { state: free() });
     await open(app, 'settings');
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.credit h3')].map((each) => each.textContent)`), ['Japanese Line', 'Spanish Line']);
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.credit h3')].map((each) => each.textContent)`), ['English Line', 'Japanese Line', 'Spanish Line']);
     assert.match(await read(app, '.credits'), /CC BY-SA 4\.0.*CC BY-NC-SA 4\.0/s);
     const show = async (n: number, what: string) => {
       await app.js(`[...document.querySelectorAll('.credit')[${n}].querySelectorAll('button')].find((b) => b.textContent === '${what}').click()`);
       return read(app, `.credit:nth-of-type(${n + 1}) .paper:not([hidden])`);
     };
-    const sources = await show(0, 'Sources');
+    const sources = await show(1, 'Sources');
     assert.match(sources, /KanjiVG.*http:\/\/kanjivg\.tagaini\.net/s);
     assert.match(sources, /Ulrich Apel/);
-    assert.match(await show(0, 'Licence'), /Creative Commons Attribution-ShareAlike 4\.0.*https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//s);
-    assert.match(await show(1, 'Licence'), /NonCommercial/);
+    assert.match(await show(1, 'Licence'), /Creative Commons Attribution-ShareAlike 4\.0.*https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//s);
+    assert.match(await show(2, 'Licence'), /NonCommercial/);
     assert.equal(await count(app, 'a'), 0);
     await sleep(300);
     await assertSound(app);
@@ -607,7 +610,7 @@ describe('changing the line', () => {
     };
     const here = () => app.js<string>(`document.querySelector('.mstop.next .label').textContent`);
     const colour = () => app.js<string>(`getComputedStyle(document.querySelector('.map .gone')).stroke`);
-    assert.deepEqual([await here(), await colour()], ['か', 'rgb(246, 185, 10)']);
+    assert.deepEqual([await here(), await colour()], ['かきくけこ', 'rgb(246, 185, 10)']);
     await change(2, 'olives');
     await heading(app, 'Spanish Line');
     assert.deepEqual([await here(), await colour()], ['Hola', 'rgb(255, 138, 92)']);
@@ -619,7 +622,7 @@ describe('changing the line', () => {
     await visit(app, 'words');
     assert.equal((await rows(app)).length, 6);
     await visit(app, 'map');
-    assert.equal(await here(), 'か');
+    assert.equal(await here(), 'かきくけこ');
     const state = await saved(data);
     assert.deepEqual([state.lines.japanese!.stop, state.lines.spanish!.stop, Object.keys(state.lines.spanish!.cards).length], [1, 2, 4]);
     assert.deepEqual(state.days[TODAY], { status: 'done' });

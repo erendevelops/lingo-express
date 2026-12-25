@@ -1,5 +1,5 @@
-// The Line Map: the whole course as one line that runs to and fro down the page, a unit at a time, and a
-// sign that says what the picked stop teaches.
+// The Line Map: the whole course as one line, read as a page is: each row from left to right, a unit at a
+// time. A sign at the foot says what the picked stop teaches.
 import type { LineInfo, Snapshot } from '../../shared/types.ts';
 import { courseText, h } from '../dom.ts';
 import { set, spring } from '../motion.ts';
@@ -8,17 +8,19 @@ import { pass } from './today.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 
-interface MapStop { name: string; title: string; summary: string; unit: string; state: 'did' | 'next' | 'later' | 'coming' }
+interface Sign { text: string; reading: string }
+interface MapStop { name: string; signs?: Sign[]; words?: number; title: string; summary: string; unit: string; state: 'did' | 'next' | 'later' | 'coming' }
 interface MapUnit { name: string; stops: MapStop[] }
 
 const PER_ROW = 8;
-/** The room between two stops, beyond the widest name. */
-const BETWEEN = 16;
-/** The least room from one row's track to the next, and above a track that a unit is named over. */
-const ROW = 100;
-const NAMED = 100;
-/** What a unit's name keeps between itself and the track of the unit before. */
-const UNIT_GAP = 56;
+/** The room between two names. */
+const BETWEEN = 26;
+/** From a row's track up to its names, and down to whatever comes next. */
+const ABOVE = 58;
+const BELOW = 46;
+/** What a unit's name keeps between itself and the unit before, and the names under it. */
+const UNIT_GAP = 26;
+const NAME_GAP = 14;
 /** What is read after a stop's name. */
 const said = (state: MapStop['state']) => (state === 'later' ? '' : t().map[({ did: 'passed', next: 'here', coming: 'coming' } as const)[state]]);
 
@@ -36,28 +38,24 @@ function units(line: LineInfo): MapUnit[] {
   return all;
 }
 
-/** A unit's stops in rows of much the same length, none longer than `most`. */
-function inRows(count: number, most: number): number[] {
-  const rows = Math.ceil(count / most);
-  return Array.from({ length: rows }, (_, i) => Math.floor(count / rows) + (i < count % rows ? 1 : 0));
+/** Signs stand in fives, as their table does, and pairs of signs in threes. */
+const across = (signs: Sign[]) => (signs.some(({ text }) => [...text].length > 1) ? 3 : 5);
+
+/** What a stop is called on the map: its name, or the whole row of signs that it teaches. */
+function nameOf(stop: MapStop, lang: string): HTMLElement {
+  if (!stop.signs) return courseText('span', stop.name, lang, { class: 'label' });
+  const label = h('span', { class: 'label row' }, ...stop.signs.map(({ text }) => courseText('span', text, lang)));
+  label.style.setProperty('--across', String(across(stop.signs)));
+  return label;
 }
 
-interface Row { y: number; backwards: boolean }
-/** Where a stop is: its row, and its place across the map, from 0 to 1. */
-interface Place { row: number; x: number }
-
-/** The track through all the rows, joined at alternate ends by curves, as far as `x` of the row `last`. */
-function track(rows: Row[], width: number, last: number, x: number): string {
-  const inset = 0.115;
-  let d = `M${0.03 * width} ${rows[0]!.y}`;
-  for (let i = 0; i < last; i++) {
-    const { y, backwards } = rows[i]!;
-    const end = (backwards ? inset : 1 - inset) * width;
-    const next = rows[i + 1]!.y;
-    const bend = (next - y) / 2;
-    d += `H${end}A${Math.min(bend, inset * width - 8)} ${bend} 0 0 ${backwards ? 0 : 1} ${end} ${next}`;
-  }
-  return `${d}H${x * width}`;
+/** The sign of the picked stop. A row of signs has under each how it sounds. */
+function signOf(stop: MapStop, lang: string): HTMLElement {
+  if (!stop.signs) return courseText('span', stop.name, lang, { class: 'nm' });
+  const each = stop.signs.map(({ text, reading }) => h('span', {}, courseText('b', text, lang), h('small', {}, reading)));
+  const sign = h('span', { class: 'nm row' }, ...each);
+  sign.style.setProperty('--across', String(across(stop.signs) * (across(stop.signs) === 3 ? 2 : 1)));
+  return sign;
 }
 
 /** Text of the course inside a sentence of the interface is marked as such. */
@@ -78,7 +76,7 @@ export function mapPage(s: Snapshot): Page {
 
   const info = h('div', { class: 'info', role: 'status' });
   const buttons = stops.map((stop, i) => {
-    const name = courseText('span', stop.name, lang, { class: 'label' });
+    const name = nameOf(stop, lang);
     const props = { type: 'button', class: `mstop ${stop.state}`, 'data-stop': i, 'aria-pressed': false, tabindex: -1 };
     const button = h('button', props, name, h('span', { class: 'sr' }, said(stop.state)));
     button.onclick = () => {
@@ -94,11 +92,11 @@ export function mapPage(s: Snapshot): Page {
 
   const describe = () => {
     const stop = stops[picked]!;
-    const about = () => sentence(stop.summary, lang);
+    const about = () => (stop.signs ? [t().map.holds(stop.signs.length, stop.words ?? 0)] : sentence(stop.summary, lang));
     const text = stop.state === 'coming' ? [t().map.comingLater(stop.unit)]
       : stop.state === 'did' ? t().map.didAbout(about())
         : stop.state === 'next' ? t().map.nextAbout(about()) : about();
-    const sign = courseText('span', stop.name, lang, { class: 'nm' });
+    const sign = signOf(stop, lang);
     info.replaceChildren(sign, h('div', {}, h('strong', {}, stop.title), h('p', {}, ...text)));
     return sign;
   };
@@ -145,50 +143,45 @@ export function mapPage(s: Snapshot): Page {
     if (to >= 0 && to < stops.length && to !== picked) pick(to);
   };
 
-  /** Places everything for the width there is. Fewer stops share a row when their names need more room. */
+  /** Places everything for the width there is: every row has the same places, so that stops stand in columns. */
   let width = 0;
   const layout = () => {
     width = map.clientWidth;
     const labels = buttons.map((button) => button.querySelector<HTMLElement>('.label')!);
     for (const label of labels) label.style.maxWidth = '';
-    // A wider name is broken into lines: beside a curve, the first and last stops of a row have only this
-    // much before the track. The curve is about half a row high.
-    const curve = Math.min(ROW / 2, 0.115 * width - 8);
-    const longest = 2 * (0.025 * width + 0.87 * curve - 16);
-    const widest = Math.min(longest, Math.max(24, ...labels.map((label) => label.offsetWidth)));
-    const most = Math.max(2, Math.min(PER_ROW, Math.floor((0.72 * width) / (widest + BETWEEN)) + 1));
-    const room = Math.floor(Math.min((0.72 * width) / (most - 1) - 8, longest));
-    for (const label of labels) label.style.maxWidth = `${room}px`;
-    const tallest = Math.max(...labels.map((label) => label.offsetHeight));
-    const rows: Row[] = [];
-    const places: Place[] = [];
+    // Names longer than this are broken into lines.
+    const widest = Math.min(width / 3, Math.max(24, ...labels.map((label) => label.offsetWidth))) + BETWEEN;
+    const most = Math.min(PER_ROW, Math.max(...course.map((unit) => unit.stops.length)));
+    const columns = Math.max(2, Math.min(most, Math.floor(width / widest)));
+    const cell = width / columns;
+    for (const label of labels) label.style.maxWidth = `${Math.floor(cell - BETWEEN / 2)}px`;
+
+    /** The tracks of the rows, and where the last of them ends. */
+    const rows: number[] = [];
+    const places: { row: number; x: number }[] = [];
+    let y = 0;
+    let first = 0;
     course.forEach((unit, u) => {
-      inRows(unit.stops.length, most).forEach((count, r) => {
-        const backwards = rows.length % 2 === 1;
-        const before = rows.at(-1)?.y;
-        let y = before === undefined ? 0 : before + Math.max(ROW, tallest + 73);
-        if (r === 0) {
-          const name = names[u]!;
-          // Beside a curve on the left, a name starts further in.
-          name.style.left = `${rows.length && !backwards ? 13 : 3}%`;
-          const above = Math.max(NAMED, tallest + name.offsetHeight + 36);
-          y = before === undefined ? above : before + above + UNIT_GAP;
-          name.style.top = `${y - above}px`;
-        } else if (before === undefined) y = NAMED;
-        const row = { y, backwards };
-        rows.push(row);
-        for (let i = 0; i < count; i++) {
-          const across = count === 1 ? 0.5 : 0.14 + (i * 0.72) / (count - 1);
-          places.push({ row: rows.length - 1, x: row.backwards ? 1 - across : across });
-        }
-      });
+      const name = names[u]!;
+      if (u) y += UNIT_GAP;
+      name.style.top = `${y}px`;
+      y += name.offsetHeight + NAME_GAP;
+      for (let from = 0; from < unit.stops.length; from += columns) {
+        const count = Math.min(columns, unit.stops.length - from);
+        y += Math.max(...labels.slice(first + from, first + from + count).map((label) => label.offsetHeight)) + ABOVE;
+        for (let i = 0; i < count; i++) places.push({ row: rows.length, x: (i + 0.5) * cell });
+        rows.push(y);
+        y += BELOW;
+      }
+      first += unit.stops.length;
     });
-    places.forEach(({ row, x }, i) => Object.assign(buttons[i]!.style, { left: `${x * 100}%`, top: `${rows[row]!.y}px` }));
-    map.style.height = `${rows.at(-1)!.y + 30}px`;
-    const end = rows.length - 1;
-    all.setAttribute('d', track(rows, width, end, rows[end]!.backwards ? 0.03 : 0.97));
-    const train = places[here];
-    gone.setAttribute('d', train ? track(rows, width, train.row, train.x) : '');
+    places.forEach(({ row, x }, i) => Object.assign(buttons[i]!.style, { left: `${x}px`, top: `${rows[row]!}px` }));
+    map.style.height = `${rows.at(-1)! + 30}px`;
+    /** From the first stop to this one. A row runs off the right, and the next comes in from the left. */
+    const to = (place: { row: number; x: number }) =>
+      rows.slice(0, place.row + 1).map((at, i) => `M${i ? 0 : cell / 2} ${at}H${i === place.row ? place.x : width}`).join('');
+    all.setAttribute('d', to(places.at(-1)!));
+    gone.setAttribute('d', places[here] ? to(places[here]) : '');
   };
 
   // Only what is built is promised.

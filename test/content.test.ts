@@ -52,7 +52,7 @@ function romanise(word: string): string {
 const items = (pack: Pack, kind?: string): Item[] => Object.values(pack.items).filter((item) => !kind || item.kind === kind);
 const steps = (pack: Pack): Step[] => allStops(pack).flatMap((stop) => stop.steps);
 
-for (const name of ['japanese', 'spanish']) {
+for (const name of ['japanese', 'spanish', 'english']) {
   test(`${name}: passes checkPack with no problems`, async () => {
     const dir = packDir(name);
     const manifest = await json(dir, 'pack.json');
@@ -272,6 +272,37 @@ test('spanish: order steps offer the planned wrong tiles, each explained where i
 test('spanish: the words for red say how r and j sound', async () => {
   const pack = await load('spanish');
   for (const id of ['la casa roja', 'el libro rojo']) assert.match(pack.items[id]!.note ?? '', /rolled.*strong h/);
+});
+
+test('english: each item has a meaning step, then is recalled or put in order, and typed when it is short', async () => {
+  const pack = await load('english');
+  assert.deepEqual(pack.manifest.speakers, ['tr']);
+  assert.equal(items(pack).length, 46);
+  for (const item of items(pack)) {
+    const asked = steps(pack).filter((step) => step.item === item.id).map((step) => step.type);
+    assert.equal(asked[0], 'meaning', item.text);
+    assert.equal(asked.filter((type) => type === 'recall' || type === 'order').length, 1, item.text);
+    assert.equal(asked.includes('read'), item.text.length <= 14, item.text);
+  }
+});
+
+test('english: each sentence put in order offers wrong tiles, each explained, and is not there ready', async () => {
+  const pack = await load('english');
+  const order = steps(pack).filter((step) => step.type === 'order');
+  assert.equal(order.length, 24);
+  for (const step of order) {
+    assert.equal(step.answer!.join(' '), pack.items[step.item]!.text);
+    const extra = [...step.tiles!];
+    for (const word of step.answer!) extra.splice(extra.indexOf(word), 1);
+    assert.ok(extra.length > 0 && step.hint && step.otherwise, step.item);
+    assert.deepEqual(step.why!.map((why) => why.tile).sort(), extra.sort(), step.item);
+    assert.notDeepEqual(step.tiles!.slice(0, step.answer!.length), step.answer, step.item);
+  }
+});
+
+test('english: no two items mean the same, so that a meaning has one right answer', async () => {
+  const meanings = items(await load('english')).map((item) => item.meaning);
+  assert.equal(new Set(meanings).size, meanings.length);
 });
 
 // What each word and phrase must say, so that no reading or meaning can change unnoticed.

@@ -106,7 +106,11 @@ for (const license of ['CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'CC BY 4.0', 'CC0-1.0'
 reports('a missing manifest field', (p) => { delete p.manifest.lineName; }, 'lineName');
 reports('a wrong-typed manifest field', (p) => { p.manifest.plannedRides = '10'; }, 'plannedRides');
 reports('a missing theme field', (p) => { delete p.manifest.theme.paper; }, 'theme.paper');
+reports('a wrong-typed say', (p) => { p.items[0].say = 1; }, 'say');
 reports('an unknown scenery', (p) => { p.manifest.theme.scenery = 'moon'; }, 'scenery');
+accepts('a course for some interface languages', (p) => { p.manifest.speakers = ['tr']; });
+reports('an unknown interface language', (p) => { p.manifest.speakers = ['xx']; }, 'speakers');
+reports('a course for nobody', (p) => { p.manifest.speakers = []; }, 'speakers');
 reports('a wrong-typed feature', (p) => { p.manifest.features.tracing = 'yes'; }, 'tracing');
 reports('a wrong-typed coming-later entry', (p) => { p.manifest.comingLater[0].stops = 'x'; }, 'comingLater', 'stops');
 reports('a missing unit name', (p) => { delete p.units[0].name; }, 'basics', 'name');
@@ -483,8 +487,8 @@ test('a translated field the pack has nothing for is reported', () => {
   }
 });
 
-test('both shipped Turkish texts are complete', async () => {
-  for (const name of ['japanese', 'spanish']) {
+test('all shipped Turkish texts are complete', async () => {
+  for (const name of ['japanese', 'spanish', 'english']) {
     const dir = join(import.meta.dirname, '..', 'packs', name);
     assert.deepEqual(checkTranslation(await readPack(dir), await readTranslation(dir, 'tr')), [], name);
   }

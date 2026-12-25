@@ -1,5 +1,5 @@
 // Station platforms and their signs: a white sign with a vending machine among the paddies,
-// a blue tiled sign under an arcade among the olives.
+// a blue tiled sign under an arcade among the olives, a cream board under an iron canopy in the meadows.
 import type { View } from './landscape.ts';
 import { clamp, css, mix, mixRgb, rnd, type Rgb } from './palette.ts';
 
@@ -190,9 +190,118 @@ function arcade(view: View, station: Placed, X: number, line: string) {
   g.fillText(reading, X, y + sh * 0.78);
 }
 
+function canopy(view: View, station: Placed, X: number, line: string) {
+  const { g, R, time } = view;
+  const h = R.h;
+  const top = R.y + h - h * 0.17;
+  const L = X - 1300;
+  const night = 1 - clamp(time / 0.6);
+  const tint = (day: Rgb, dusk: Rgb) => css(mixRgb(day, dusk, night));
+  const iron = tint([36, 74, 62], [16, 30, 42]);
+  const cream = tint([250, 244, 226], [132, 126, 150]);
+  // The brick building, its courses and its tall windows
+  const width = 1040;
+  const bx = X - width / 2;
+  const bt = R.y + h * 0.2;
+  g.fillStyle = tint([92, 100, 116], [42, 42, 70]);
+  g.beginPath();
+  g.moveTo(bx - 26, bt + 2);
+  g.lineTo(bx + 46, bt - h * 0.085);
+  g.lineTo(bx + width - 46, bt - h * 0.085);
+  g.lineTo(bx + width + 26, bt + 2);
+  g.fill();
+  g.fillStyle = tint([178, 92, 68], [74, 44, 66]);
+  g.fillRect(bx, bt, width, top - bt);
+  g.fillStyle = tint([160, 78, 56], [64, 36, 58]);
+  for (let y = bt + 16; y < top; y += 18) g.fillRect(bx, y, width, 2);
+  for (let i = 0; i < 6; i++) {
+    const x = bx + 62 + i * 168;
+    const w = 76;
+    g.fillStyle = cream;
+    g.fillRect(x - 8, bt + h * 0.13, w + 16, h * 0.34);
+    g.fillStyle = night > 0.3 ? '#ffd884' : tint([122, 156, 168], [40, 46, 78]);
+    g.fillRect(x, bt + h * 0.145, w, h * 0.31);
+    g.fillStyle = cream;
+    g.fillRect(x + w / 2 - 2, bt + h * 0.145, 4, h * 0.31);
+    g.fillRect(x, bt + h * 0.29, w, 4);
+  }
+  // The canopy with its wooden fringe, on iron columns
+  g.fillStyle = iron;
+  g.fillRect(L, R.y - 30, 2600, h * 0.09 + 30);
+  for (let i = -3; i <= 3; i++) {
+    if (!i) continue;
+    const x = X + i * 392;
+    g.fillRect(x - 6, R.y, 12, h);
+    g.fillRect(x - 11, top - h * 0.05, 22, h * 0.05);
+    g.beginPath();
+    g.moveTo(x - 62, R.y + h * 0.09);
+    g.quadraticCurveTo(x, R.y + h * 0.1, x, R.y + h * 0.21);
+    g.quadraticCurveTo(x, R.y + h * 0.1, x + 62, R.y + h * 0.09);
+    g.fill();
+  }
+  g.fillStyle = cream;
+  g.beginPath();
+  for (let x = L; x < L + 2600; x += 26) {
+    g.moveTo(x + 2, R.y + h * 0.085);
+    g.lineTo(x + 2, R.y + h * 0.11);
+    g.lineTo(x + 13, R.y + h * 0.13);
+    g.lineTo(x + 24, R.y + h * 0.11);
+    g.lineTo(x + 24, R.y + h * 0.085);
+  }
+  g.fill();
+  // Baskets of flowers
+  for (const x of [X - 520, X + 520, X - 260 * 3.4, X + 260 * 3.4]) {
+    const r = h * 0.05;
+    const y = R.y + h * 0.27;
+    g.fillStyle = iron;
+    g.fillRect(x - 1, R.y + h * 0.1, 2, y - R.y - h * 0.1);
+    g.fillStyle = tint([62, 122, 66], [30, 54, 74]);
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fill();
+    for (let i = 0; i < 14; i++) {
+      g.fillStyle = i % 3 ? tint([232, 96, 128], [140, 76, 110]) : cream;
+      g.beginPath();
+      g.arc(x + (rnd(i + 3) - 0.5) * r * 1.9, y + (rnd(i + 23) - 0.6) * r * 1.7, r * 0.16, 0, 7);
+      g.fill();
+    }
+  }
+  // The platform
+  g.fillStyle = tint([190, 186, 176], [80, 84, 114]);
+  g.fillRect(L, top, 2600, h);
+  g.fillStyle = line;
+  g.fillRect(L, top + h * 0.055, 2600, h * 0.032);
+  g.fillStyle = iron;
+  g.fillRect(L, top + h * 0.125, 2600, h);
+  // The board
+  const w = Math.min(R.w * 0.56, Math.max(h * 1.02, Math.min(h * 1.3, 430)));
+  const sh = w * 0.34;
+  const x = X - w / 2;
+  const y = top - sh - h * 0.1;
+  g.fillStyle = iron;
+  for (const post of [x + w * 0.12, x + w * 0.88 - 10]) g.fillRect(post, y - 12, 10, top - y + 12);
+  g.beginPath();
+  g.roundRect(x - 9, y - 9, w + 18, sh + 18, 10);
+  g.fill();
+  g.fillStyle = '#fff8e6';
+  g.beginPath();
+  g.roundRect(x, y, w, sh, 4);
+  g.fill();
+  g.fillStyle = '#17332b';
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  const reading = station.shown === undefined ? undefined : station.reading;
+  fit(g, station.text, 700, sh * 0.46, TYPE_FONT, w * 0.86);
+  g.fillText(station.text, X, y + sh * (reading ? 0.56 : 0.66));
+  if (!reading) return;
+  fit(g, reading, 500, sh * 0.19, TYPE_FONT, w * 0.8);
+  g.fillText(reading, X, y + sh * 0.83);
+}
+
 export function drawStation(view: View, station: Placed, line: string, now: number, calm: boolean): void {
   const X = view.R.x + view.R.w / 2 + station.x - view.D;
   if (X < -2200 || X > view.W + 2200) return;
-  if (view.dry > 0.5) arcade(view, station, X, line);
+  if (view.scenery === 'olives') arcade(view, station, X, line);
+  else if (view.scenery === 'meadows') canopy(view, station, X, line);
   else halt(view, station, X, line, now, calm);
 }

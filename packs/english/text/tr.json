@@ -1,0 +1,394 @@
+{
+ "lineName": "İngilizce Hattı",
+ "language": "İngilizce",
+ "comingLater": [
+  {
+   "unit": "Günlük Hayat",
+   "stops": [
+    "Was",
+    "Will",
+    "Yemek",
+    "Saat"
+   ]
+  },
+  {
+   "unit": "Dışarıda",
+   "stops": [
+    "Yol sormak",
+    "Alışveriş",
+    "Biletler"
+   ]
+  }
+ ],
+ "units": {
+  "foundations": "Temeller"
+ },
+ "stops": {
+  "hello": {
+   "name": "Hello",
+   "title": "Selamlaşma",
+   "summary": "Merhaba, hoşça kal, lütfen ve teşekkür ederim."
+  },
+  "w-th": {
+   "name": "w · th",
+   "title": "Türkçede olmayan sesler",
+   "summary": "Water, think ve this kelimelerindeki gibi."
+  },
+  "silent": {
+   "name": "kn · gh",
+   "title": "Yazılan ama okunmayan harfler",
+   "summary": "İngilizce yazıldığı gibi okunmaz: know, night, listen."
+  },
+  "to-be": {
+   "name": "am · is · are",
+   "title": "-im, -sin ve -dir yerine geçen kelime",
+   "summary": "Türkçede kelimenin sonuna eklenir. İngilizcede ayrı bir kelimedir."
+  },
+  "meeting": {
+   "name": "Tanışma",
+   "title": "Kendini tanıtmak",
+   "summary": "Adın, nereli olduğun ve nasıl olduğun."
+  },
+  "articles": {
+   "name": "a · an · the",
+   "title": "İsimden önceki küçük kelimeler",
+   "summary": "A ve an herhangi bir tanesidir. The ise ikinizin de bildiği o şeydir."
+  },
+  "word-order": {
+   "name": "I drink tea",
+   "title": "Fiil ikinci sırada",
+   "summary": "Türkçede fiil sondadır: ben çay içerim. İngilizcede kişiden hemen sonra gelir."
+  },
+  "do-does": {
+   "name": "do · does",
+   "title": "Olumsuz cümle ve soru",
+   "summary": "Türkçede -me ve -mi eklerinin işini, İngilizcede do ve does görür."
+  }
+ },
+ "items": {
+  "hello": {
+   "meaning": "merhaba"
+  },
+  "goodbye": {
+   "meaning": "hoşça kal"
+  },
+  "please": {
+   "meaning": "lütfen"
+  },
+  "thank you": {
+   "meaning": "teşekkür ederim",
+   "note": "th için dilinin ucunu dişlerinin arasına koy."
+  },
+  "good morning": {
+   "meaning": "günaydın"
+  },
+  "yes": {
+   "meaning": "evet"
+  },
+  "no": {
+   "meaning": "hayır"
+  },
+  "water": {
+   "meaning": "su",
+   "note": "w için dudaklarını yuvarla. v gibi okunmaz."
+  },
+  "window": {
+   "meaning": "pencere",
+   "note": "w için dudaklarını yuvarla. v gibi okunmaz."
+  },
+  "three": {
+   "meaning": "üç",
+   "note": "th için dilinin ucunu dişlerinin arasına koy."
+  },
+  "think": {
+   "meaning": "düşünmek",
+   "note": "th için dilinin ucunu dişlerinin arasına koy."
+  },
+  "this": {
+   "meaning": "bu",
+   "note": "Dil think kelimesindeki yerdedir, ama ses titreşir."
+  },
+  "mother": {
+   "meaning": "anne",
+   "note": "Buradaki th, this kelimesindeki gibi okunur."
+  },
+  "know": {
+   "meaning": "bilmek",
+   "note": "k okunmaz."
+  },
+  "night": {
+   "meaning": "gece",
+   "note": "gh okunmaz."
+  },
+  "listen": {
+   "meaning": "dinlemek",
+   "note": "t okunmaz."
+  },
+  "write": {
+   "meaning": "yazmak",
+   "note": "w okunmaz."
+  },
+  "half": {
+   "meaning": "yarım",
+   "note": "l okunmaz."
+  },
+  "I am ready": {
+   "meaning": "hazırım"
+  },
+  "you are right": {
+   "meaning": "haklısın"
+  },
+  "he is tired": {
+   "meaning": "o yorgun (erkek)"
+  },
+  "she is happy": {
+   "meaning": "o mutlu (kadın)"
+  },
+  "it is cold": {
+   "meaning": "hava soğuk"
+  },
+  "we are here": {
+   "meaning": "buradayız"
+  },
+  "how are you?": {
+   "meaning": "nasılsın?"
+  },
+  "my name is Deniz": {
+   "meaning": "benim adım Deniz"
+  },
+  "what is your name?": {
+   "meaning": "adın ne?"
+  },
+  "nice to meet you": {
+   "meaning": "tanıştığımıza memnun oldum"
+  },
+  "where are you from?": {
+   "meaning": "nerelisin?"
+  },
+  "I am from Turkey": {
+   "meaning": "Türkiye’denim"
+  },
+  "a book": {
+   "meaning": "bir kitap"
+  },
+  "an apple": {
+   "meaning": "bir elma"
+  },
+  "the book": {
+   "meaning": "(belirli) kitap"
+  },
+  "the door": {
+   "meaning": "(belirli) kapı"
+  },
+  "an hour": {
+   "meaning": "bir saat (60 dakika)",
+   "note": "h okunmaz. Bu yüzden kelime ünlü bir sesle başlar."
+  },
+  "a university": {
+   "meaning": "bir üniversite",
+   "note": "Kelime y sesiyle başlar, bu da ünlü değildir."
+  },
+  "I drink tea": {
+   "meaning": "çay içerim"
+  },
+  "we speak Turkish": {
+   "meaning": "Türkçe konuşuruz"
+  },
+  "she reads books": {
+   "meaning": "o kitap okur (kadın)"
+  },
+  "he works here": {
+   "meaning": "o burada çalışır (erkek)"
+  },
+  "you like music": {
+   "meaning": "müzik seversin"
+  },
+  "I don't know": {
+   "meaning": "bilmiyorum"
+  },
+  "she doesn't drink coffee": {
+   "meaning": "o kahve içmez (kadın)"
+  },
+  "do you speak English?": {
+   "meaning": "İngilizce konuşur musun?"
+  },
+  "does he live here?": {
+   "meaning": "o burada mı yaşıyor? (erkek)"
+  },
+  "where do you live?": {
+   "meaning": "nerede yaşıyorsun?"
+  }
+ },
+ "steps": {
+  "to-be:12": {
+   "hint": "I ile am kullanılır.",
+   "why": [
+    "“Is”, he, she ve it ile kullanılır. “I” ile “am” gelir."
+   ],
+   "otherwise": "Önce kim, sonra am, sonra nasıl olduğu gelir."
+  },
+  "to-be:13": {
+   "hint": "You ile are kullanılır.",
+   "why": [
+    "“You” tek kişi için bile hep “are” alır."
+   ],
+   "otherwise": "Önce kim, sonra are, sonra nasıl olduğu gelir."
+  },
+  "to-be:14": {
+   "hint": "He erkek, she kadın içindir.",
+   "why": [
+    "“She” kadınlar içindir. Erkekler için “he” kullanılır."
+   ],
+   "otherwise": "Önce kim, sonra is, sonra nasıl olduğu gelir."
+  },
+  "to-be:15": {
+   "hint": "He erkek, she kadın içindir.",
+   "why": [
+    "“He” erkekler içindir. Kadınlar için “she” kullanılır."
+   ],
+   "otherwise": "Önce kim, sonra is, sonra nasıl olduğu gelir."
+  },
+  "to-be:16": {
+   "hint": "Hava için hep it kullanılır.",
+   "why": [
+    "Hava bir insan değildir. Bu yüzden “it” kullanılır."
+   ],
+   "otherwise": "Önce it, sonra is, sonra nasıl olduğu gelir."
+  },
+  "to-be:17": {
+   "hint": "We ile are kullanılır.",
+   "why": [
+    "“We” birden çok kişidir. Bu yüzden “are” alır."
+   ],
+   "otherwise": "Önce kim, sonra are, sonra nerede olduğu gelir."
+  },
+  "meeting:9": {
+   "hint": "My benim demektir.",
+   "why": [
+    "“Me” beni demektir. Benim için “my” kullanılır."
+   ],
+   "otherwise": "Önce my, sonra name, sonra is, en sonda isim gelir."
+  },
+  "meeting:10": {
+   "hint": "Soru kelimesi başa gelir.",
+   "why": [
+    "“You” sen demektir. Senin için “your” kullanılır."
+   ],
+   "otherwise": "Sıra şöyledir: what, is, your, name."
+  },
+  "meeting:11": {
+   "hint": "Soru kelimesi başa, from sona gelir.",
+   "why": [
+    "“You” hep “are” alır."
+   ],
+   "otherwise": "Sıra şöyledir: where, are, you, from."
+  },
+  "meeting:12": {
+   "hint": "From, -den ekinin işini görür, ama kelimeden önce gelir.",
+   "why": [
+    "“I” ile “am” kullanılır."
+   ],
+   "otherwise": "Önce I, sonra am, sonra from, en sonda yer gelir."
+  },
+  "articles:14": {
+   "hint": "Book ünsüz bir sesle başlar.",
+   "why": [
+    "“An” ünlü bir sesten önce gelir. Book ise b ile başlar."
+   ],
+   "otherwise": "Küçük kelime başa gelir."
+  },
+  "articles:15": {
+   "hint": "Apple ünlü bir sesle başlar.",
+   "why": [
+    "Apple ünlü bir sesle başlar. Bu yüzden “an” alır."
+   ],
+   "otherwise": "Küçük kelime başa gelir."
+  },
+  "articles:16": {
+   "hint": "Harfe değil, sese bak.",
+   "why": [
+    "Hour kelimesinin h harfi okunmaz. Kelime ünlü bir sesle başlar ve “an” alır."
+   ],
+   "otherwise": "Küçük kelime başa gelir."
+  },
+  "articles:17": {
+   "hint": "Harfe değil, sese bak.",
+   "why": [
+    "University y sesiyle başlar. Bu yüzden “a” alır."
+   ],
+   "otherwise": "Küçük kelime başa gelir."
+  },
+  "word-order:8": {
+   "hint": "Önce kim, sonra fiil, sonra ne.",
+   "why": [
+    "Burada “am” gerekmez. Fiil zaten drink."
+   ],
+   "otherwise": "Önce kim, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "word-order:9": {
+   "hint": "Önce kim, sonra fiil, sonra ne.",
+   "why": [
+    "Fiile yalnızca he, she ve it ile s eklenir."
+   ],
+   "otherwise": "Önce kim, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "word-order:10": {
+   "hint": "She ile fiil s alır.",
+   "why": [
+    "He, she ve it ile fiil s alır: “reads”."
+   ],
+   "otherwise": "Önce kim, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "word-order:11": {
+   "hint": "He ile fiil s alır.",
+   "why": [
+    "He, she ve it ile fiil s alır: “works”."
+   ],
+   "otherwise": "Önce kim, sonra fiil, sonra nerede olduğu gelir."
+  },
+  "word-order:12": {
+   "hint": "Önce kim, sonra fiil, sonra ne.",
+   "why": [
+    "Burada “are” gerekmez. Fiil zaten like."
+   ],
+   "otherwise": "Önce kim, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "do-does:6": {
+   "hint": "Don’t fiilden önce gelir.",
+   "why": [
+    "“Am”, know gibi bir fiille kullanılmaz. Olumsuzu “don’t” yapar."
+   ],
+   "otherwise": "Önce kim, sonra don’t, sonra fiil gelir."
+  },
+  "do-does:7": {
+   "hint": "She ile doesn’t gelir ve fiil s almaz.",
+   "why": [
+    "“She” ile “doesn’t” kullanılır.",
+    "Doesn’t s harfini zaten almıştır. Fiil bu yüzden s almaz."
+   ],
+   "otherwise": "Önce kim, sonra doesn’t, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "do-does:8": {
+   "hint": "Do, -mi ekinin işini görür ve başa gelir.",
+   "why": [
+    "“Are”, speak gibi bir fiille kullanılmaz. Soru “do” ile başlar."
+   ],
+   "otherwise": "Önce do, sonra kim, sonra fiil, sonra ne geldiği söylenir."
+  },
+  "do-does:9": {
+   "hint": "He ile does gelir ve fiil s almaz.",
+   "why": [
+    "“He” ile “does” kullanılır.",
+    "Does s harfini zaten almıştır. Fiil bu yüzden s almaz."
+   ],
+   "otherwise": "Önce does, sonra kim, sonra fiil, sonra yer gelir."
+  },
+  "do-does:10": {
+   "hint": "Soru kelimesi do’dan önce gelir.",
+   "why": [
+    "“Are”, live gibi bir fiille kullanılmaz. Burada “do” gelir."
+   ],
+   "otherwise": "Önce where, sonra do, sonra kim, sonra fiil gelir."
+  }
+ }
+}

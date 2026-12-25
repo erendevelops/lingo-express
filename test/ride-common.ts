@@ -9,7 +9,7 @@ import type { AppState, Pack, Step } from '../src/shared/types.ts';
 import type { Driver } from '../tools/drive.ts';
 import { choose, learner, phase, root, saved, start, text, type Start } from './ui-common.ts';
 
-export const packs = { japanese: await readPack(join(root, 'packs', 'japanese')), spanish: await readPack(join(root, 'packs', 'spanish')) };
+export const packs = { japanese: await readPack(join(root, 'packs', 'japanese')), spanish: await readPack(join(root, 'packs', 'spanish')), english: await readPack(join(root, 'packs', 'english')) };
 export type Line = keyof typeof packs;
 export const stopIndex = (line: Line, id: string) => allStops(packs[line]).findIndex((stop) => stop.id === id);
 export const stepAt = (line: Line, id: string, type: Step['type']) => allStops(packs[line])[stopIndex(line, id)]!.steps.findIndex((step) => step.type === type);

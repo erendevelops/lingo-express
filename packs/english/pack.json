@@ -1,0 +1,47 @@
+{
+ "id": "english",
+ "lineName": "English Line",
+ "language": "English",
+ "lang": "en",
+ "glyph": "w",
+ "version": "0.1.0",
+ "license": "CC BY-NC-SA 4.0",
+ "speakers": [
+  "tr"
+ ],
+ "plannedRides": 40,
+ "units": [
+  "foundations"
+ ],
+ "comingLater": [
+  {
+   "unit": "Everyday Life",
+   "stops": [
+    "Was",
+    "Will",
+    "Food",
+    "Time"
+   ]
+  },
+  {
+   "unit": "Out and About",
+   "stops": [
+    "Directions",
+    "Shopping",
+    "Tickets"
+   ]
+  }
+ ],
+ "features": {
+  "tracing": false
+ },
+ "theme": {
+  "colour": "#7fc4ea",
+  "press": "#5caedb",
+  "paper": "#f8e8e3",
+  "paper2": "#edcfc6",
+  "hatch": "rgba(150,60,40,.1)",
+  "radius": 16,
+  "scenery": "meadows"
+ }
+}

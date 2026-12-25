@@ -1,0 +1,430 @@
+[
+ {
+  "id": "hello",
+  "kind": "word",
+  "text": "hello",
+  "reading": "he-LOU",
+  "meaning": "merhaba",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "goodbye",
+  "kind": "word",
+  "text": "goodbye",
+  "reading": "gud-BAY",
+  "meaning": "hoşça kal",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "please",
+  "kind": "word",
+  "text": "please",
+  "reading": "PLİİZ",
+  "meaning": "lütfen",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "thank you",
+  "kind": "phrase",
+  "text": "thank you",
+  "reading": "TENK yu",
+  "meaning": "teşekkür ederim",
+  "note": "Put the tip of your tongue between your teeth for th.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "good morning",
+  "kind": "phrase",
+  "text": "good morning",
+  "reading": "gud MOR-ning",
+  "meaning": "günaydın",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "yes",
+  "kind": "word",
+  "text": "yes",
+  "reading": "yes",
+  "meaning": "evet",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "no",
+  "kind": "word",
+  "text": "no",
+  "reading": "nou",
+  "meaning": "hayır",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "water",
+  "kind": "word",
+  "text": "water",
+  "reading": "UO-tır",
+  "meaning": "su",
+  "note": "Round your lips for w. It is not a v.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "window",
+  "kind": "word",
+  "text": "window",
+  "reading": "UİN-dou",
+  "meaning": "pencere",
+  "note": "Round your lips for w. It is not a v.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "three",
+  "kind": "word",
+  "text": "three",
+  "reading": "trii",
+  "meaning": "üç",
+  "note": "Put the tip of your tongue between your teeth for th.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "think",
+  "kind": "word",
+  "text": "think",
+  "reading": "tink",
+  "meaning": "düşünmek",
+  "note": "Put the tip of your tongue between your teeth for th.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "this",
+  "kind": "word",
+  "text": "this",
+  "reading": "dis",
+  "meaning": "bu",
+  "note": "The tongue sits as in think, but the voice is on.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "mother",
+  "kind": "word",
+  "text": "mother",
+  "reading": "MA-dır",
+  "meaning": "anne",
+  "note": "This th sounds as in this.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "know",
+  "kind": "word",
+  "text": "know",
+  "reading": "nou",
+  "meaning": "bilmek",
+  "note": "The k is silent.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "night",
+  "kind": "word",
+  "text": "night",
+  "reading": "nayt",
+  "meaning": "gece",
+  "note": "The gh is silent.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "listen",
+  "kind": "word",
+  "text": "listen",
+  "reading": "Lİ-sın",
+  "meaning": "dinlemek",
+  "note": "The t is silent.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "write",
+  "kind": "word",
+  "text": "write",
+  "reading": "rayt",
+  "meaning": "yazmak",
+  "note": "The w is silent.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "half",
+  "kind": "word",
+  "text": "half",
+  "reading": "haaf",
+  "meaning": "yarım",
+  "note": "The l is silent.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "I am ready",
+  "kind": "phrase",
+  "text": "I am ready",
+  "reading": "ay em RE-di",
+  "meaning": "hazırım",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "you are right",
+  "kind": "phrase",
+  "text": "you are right",
+  "reading": "yu ar RAYT",
+  "meaning": "haklısın",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "he is tired",
+  "kind": "phrase",
+  "text": "he is tired",
+  "reading": "hi iz TAY-ırd",
+  "meaning": "o yorgun (erkek)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "she is happy",
+  "kind": "phrase",
+  "text": "she is happy",
+  "reading": "şi iz HE-pi",
+  "meaning": "o mutlu (kadın)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "it is cold",
+  "kind": "phrase",
+  "text": "it is cold",
+  "reading": "it iz KOULD",
+  "meaning": "hava soğuk",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "we are here",
+  "kind": "phrase",
+  "text": "we are here",
+  "reading": "ui ar HİR",
+  "meaning": "buradayız",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "how are you?",
+  "kind": "phrase",
+  "text": "how are you?",
+  "reading": "hau AR yu",
+  "meaning": "nasılsın?",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "my name is Deniz",
+  "kind": "phrase",
+  "text": "my name is Deniz",
+  "reading": "may NEYM iz de-NİZ",
+  "meaning": "benim adım Deniz",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "what is your name?",
+  "kind": "phrase",
+  "text": "what is your name?",
+  "reading": "uat iz yor NEYM",
+  "meaning": "adın ne?",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "nice to meet you",
+  "kind": "phrase",
+  "text": "nice to meet you",
+  "reading": "nays tu MİİT yu",
+  "meaning": "tanıştığımıza memnun oldum",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "where are you from?",
+  "kind": "phrase",
+  "text": "where are you from?",
+  "reading": "uer ar yu FROM",
+  "meaning": "nerelisin?",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "I am from Turkey",
+  "kind": "phrase",
+  "text": "I am from Turkey",
+  "reading": "ay em from TÖR-ki",
+  "meaning": "Türkiye’denim",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "a book",
+  "kind": "phrase",
+  "text": "a book",
+  "reading": "ı BUK",
+  "meaning": "bir kitap",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "an apple",
+  "kind": "phrase",
+  "text": "an apple",
+  "reading": "ın E-pıl",
+  "meaning": "bir elma",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "the book",
+  "kind": "phrase",
+  "text": "the book",
+  "reading": "dı BUK",
+  "meaning": "(belirli) kitap",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "the door",
+  "kind": "phrase",
+  "text": "the door",
+  "reading": "dı DOR",
+  "meaning": "(belirli) kapı",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "an hour",
+  "kind": "phrase",
+  "text": "an hour",
+  "reading": "ın AU-ır",
+  "meaning": "bir saat (60 dakika)",
+  "note": "The h is silent, so it starts with a vowel sound.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "a university",
+  "kind": "phrase",
+  "text": "a university",
+  "reading": "ı yu-ni-VÖR-si-ti",
+  "meaning": "bir üniversite",
+  "note": "It starts with the sound y, which isn’t a vowel.",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "I drink tea",
+  "kind": "phrase",
+  "text": "I drink tea",
+  "reading": "ay drink Tİİ",
+  "meaning": "çay içerim",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "we speak Turkish",
+  "kind": "phrase",
+  "text": "we speak Turkish",
+  "reading": "ui spiik TÖR-kiş",
+  "meaning": "Türkçe konuşuruz",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "she reads books",
+  "kind": "phrase",
+  "text": "she reads books",
+  "reading": "şi riidz BUKS",
+  "meaning": "o kitap okur (kadın)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "he works here",
+  "kind": "phrase",
+  "text": "he works here",
+  "reading": "hi UÖRKS hir",
+  "meaning": "o burada çalışır (erkek)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "you like music",
+  "kind": "phrase",
+  "text": "you like music",
+  "reading": "yu layk MYU-zik",
+  "meaning": "müzik seversin",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "I don't know",
+  "kind": "phrase",
+  "text": "I don't know",
+  "reading": "ay dount NOU",
+  "meaning": "bilmiyorum",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "she doesn't drink coffee",
+  "kind": "phrase",
+  "text": "she doesn't drink coffee",
+  "reading": "şi DA-zınt drink KO-fi",
+  "meaning": "o kahve içmez (kadın)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "do you speak English?",
+  "kind": "phrase",
+  "text": "do you speak English?",
+  "reading": "du yu spiik İNG-liş",
+  "meaning": "İngilizce konuşur musun?",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "does he live here?",
+  "kind": "phrase",
+  "text": "does he live here?",
+  "reading": "daz hi LİV hir",
+  "meaning": "o burada mı yaşıyor? (erkek)",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ },
+ {
+  "id": "where do you live?",
+  "kind": "phrase",
+  "text": "where do you live?",
+  "reading": "uer du yu LİV",
+  "meaning": "nerede yaşıyorsun?",
+  "source": "Written for ForceLanguage",
+  "reviewed": false
+ }
+]

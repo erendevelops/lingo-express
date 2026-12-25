@@ -201,7 +201,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .head .note { margin-top: 4px; font-size: 1rem; }
 .page .head .note { margin: 4px 0 0; }
 .map { position: relative; margin-top: 6px; }
-.map svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 16; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 16; mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .map .track { stroke: #cbd6cf; }
 .map .gone { stroke: var(--line); }
 .page .map h2 { position: absolute; margin: 0; font-size: clamp(1rem, 1.6vw, 1.375rem); line-height: 1.3; overflow-wrap: anywhere; }
@@ -214,7 +214,11 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .mstop[aria-pressed="true"]::before { scale: 1.3; border-color: var(--ink); box-shadow: 0 0 0 5px var(--line); }
 .mstop .label { position: absolute; left: 50%; bottom: 43px; translate: -50% 0; width: max-content; line-height: 1.25; overflow-wrap: anywhere; font-size: clamp(.8125rem, 1.35vw, 1.125rem); font-weight: 600; }
 .mstop .label.glyphs { font-size: clamp(1rem, 1.7vw, 1.375rem); }
-.mstop.next .label, .mstop[aria-pressed="true"] .label { bottom: 52px; }
+/* A row of signs, on the map and on the sign at its foot. */
+.mstop .label.row { display: grid; grid-template-columns: repeat(var(--across), auto); justify-content: center; gap: 0 .3em; font: 600 clamp(1rem, 1.6vw, 1.3125rem)/1.35 var(--sign); white-space: nowrap; }
+.mstop.did .label.row { color: #56635d; }
+.mstop.next .label.row { font-weight: 700; }
+.mstop.next .label, .mstop[aria-pressed="true"] .label { bottom: 57px; }
 .mstop.coming .label { color: #56635d; font-weight: 500; }
 .mstop.coming .label.glyphs { font-weight: 400; }
 /* The sign stays at the foot of the page, however far down the line runs. */
@@ -224,6 +228,11 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page > .info::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(rgba(237, 242, 238, 0), var(--page)); pointer-events: none; }
 .info .nm { flex: 0 1 auto; min-width: 170px; max-width: 40%; overflow-wrap: anywhere; padding: 13px 22px 21px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; text-align: center; font-size: 1.875rem; line-height: 1.3; font-weight: 600; }
 .info .nm.glyphs { font-weight: 700; }
+
+.info .nm.row { display: grid; grid-template-columns: repeat(var(--across), auto); flex: none; max-width: 62%; gap: 2px 18px; padding: 10px 24px 21px; font-size: 1.625rem; }
+.info .nm.row > span { display: grid; }
+.info .nm.row b { font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.info .nm.row small { font: 500 .9375rem/1.25 var(--type); color: #44514b; }
 .info > div { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .info strong { display: block; font-size: 1.25rem; }
 
@@ -301,7 +310,9 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4vh, 40px); padding: 24px; }
 
 /* One sign: the word, and under it the strip that asks and then answers. */
-.sign { flex: none; width: min(780px, 90%); overflow: hidden; background: #fff; border-radius: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); text-align: center; }
+.sign { position: relative; flex: none; width: min(780px, 90%); overflow: hidden; background: #fff; border-radius: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); text-align: center; }
+.sign > .hear { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; }
+.sign > .hear svg { width: 28px; }
 .sign:has(.siding) { width: min(1080px, 96%); }
 #face:empty, #msg:empty { display: none; }
 .big { padding: 3vh 28px 0; font-size: min(11rem, 23vh); line-height: 1.15; white-space: nowrap; }
@@ -394,7 +405,8 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .track .fill { position: absolute; inset: 0; width: calc(var(--way) * 100%); background: var(--line); border-radius: 5px; transition: width 1s linear; }
 /* The train is as wide as it is, so its run is that much shorter than the line. */
 .track .trip { position: absolute; left: 0; right: 46px; top: 50%; height: 0; }
-#car { position: absolute; left: calc(var(--way) * 100%); top: -14px; width: 46px; height: 28px; background: var(--ink); border-radius: 8px 14px 6px 6px; transition: left 1s linear; }
+/* On a layer of its own, or its edge is left behind where it stood. */
+#car { will-change: transform; position: absolute; left: calc(var(--way) * 100%); top: -14px; width: 46px; height: 28px; background: var(--ink); border-radius: 8px 14px 6px 6px; transition: left 1s linear; }
 #car::before, #car::after { content: ""; position: absolute; top: 6px; height: 9px; border-radius: 3px; background: #ffe9b0; }
 #car::before { right: 6px; width: 12px; }
 #car::after { left: 7px; width: 15px; }
@@ -477,6 +489,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
   .page:has(.whole) { padding-top: 22px; padding-bottom: 18px; }
   .sos { margin: 6px 0 0; }
   .head { flex-wrap: wrap; }
+  .info .nm.row { gap: 2px 9px; padding: 8px 14px 17px; font-size: 1.25rem; }
   .opt, .named { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .words [role="row"] { grid-template-columns: 1fr 1fr 1.2fr; }
   .words [role="row"] > :nth-child(2), .words [role="row"] > :nth-child(5) { display: none; }

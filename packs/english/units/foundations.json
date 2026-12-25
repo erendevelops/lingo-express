@@ -1,0 +1,1175 @@
+{
+ "id": "foundations",
+ "name": "Foundations",
+ "stops": [
+  {
+   "id": "hello",
+   "name": "Hello",
+   "title": "Greetings",
+   "summary": "Hello, goodbye, please and thank you.",
+   "items": [
+    "hello",
+    "goodbye",
+    "please",
+    "thank you",
+    "good morning",
+    "yes",
+    "no"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "hello"
+    },
+    {
+     "type": "meaning",
+     "item": "goodbye"
+    },
+    {
+     "type": "meaning",
+     "item": "please"
+    },
+    {
+     "type": "meaning",
+     "item": "thank you"
+    },
+    {
+     "type": "meaning",
+     "item": "good morning"
+    },
+    {
+     "type": "meaning",
+     "item": "yes"
+    },
+    {
+     "type": "meaning",
+     "item": "no"
+    },
+    {
+     "type": "recall",
+     "item": "thank you"
+    },
+    {
+     "type": "recall",
+     "item": "please"
+    },
+    {
+     "type": "recall",
+     "item": "good morning"
+    },
+    {
+     "type": "recall",
+     "item": "yes"
+    },
+    {
+     "type": "recall",
+     "item": "no"
+    },
+    {
+     "type": "recall",
+     "item": "hello"
+    },
+    {
+     "type": "recall",
+     "item": "goodbye"
+    },
+    {
+     "type": "read",
+     "item": "hello",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "goodbye",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "please",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "thank you",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "good morning",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "yes",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "no",
+     "ask": "text"
+    }
+   ]
+  },
+  {
+   "id": "w-th",
+   "name": "w · th",
+   "title": "Sounds Turkish doesn’t have",
+   "summary": "As in water, think and this.",
+   "items": [
+    "water",
+    "window",
+    "three",
+    "think",
+    "this",
+    "mother"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "water"
+    },
+    {
+     "type": "meaning",
+     "item": "window"
+    },
+    {
+     "type": "meaning",
+     "item": "three"
+    },
+    {
+     "type": "meaning",
+     "item": "think"
+    },
+    {
+     "type": "meaning",
+     "item": "this"
+    },
+    {
+     "type": "meaning",
+     "item": "mother"
+    },
+    {
+     "type": "recall",
+     "item": "think"
+    },
+    {
+     "type": "recall",
+     "item": "three"
+    },
+    {
+     "type": "recall",
+     "item": "this"
+    },
+    {
+     "type": "recall",
+     "item": "mother"
+    },
+    {
+     "type": "recall",
+     "item": "water"
+    },
+    {
+     "type": "recall",
+     "item": "window"
+    },
+    {
+     "type": "read",
+     "item": "water",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "window",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "three",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "think",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "this",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "mother",
+     "ask": "text"
+    }
+   ]
+  },
+  {
+   "id": "silent",
+   "name": "kn · gh",
+   "title": "Letters nobody says",
+   "summary": "English isn’t read as it’s written: know, night, listen.",
+   "items": [
+    "know",
+    "night",
+    "listen",
+    "write",
+    "half"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "know"
+    },
+    {
+     "type": "meaning",
+     "item": "night"
+    },
+    {
+     "type": "meaning",
+     "item": "listen"
+    },
+    {
+     "type": "meaning",
+     "item": "write"
+    },
+    {
+     "type": "meaning",
+     "item": "half"
+    },
+    {
+     "type": "recall",
+     "item": "write"
+    },
+    {
+     "type": "recall",
+     "item": "listen"
+    },
+    {
+     "type": "recall",
+     "item": "half"
+    },
+    {
+     "type": "recall",
+     "item": "know"
+    },
+    {
+     "type": "recall",
+     "item": "night"
+    },
+    {
+     "type": "read",
+     "item": "know",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "night",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "listen",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "write",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "half",
+     "ask": "text"
+    }
+   ]
+  },
+  {
+   "id": "to-be",
+   "name": "am · is · are",
+   "title": "The word for -im, -sin and -dir",
+   "summary": "Turkish puts it at the end of a word. English gives it a word of its own.",
+   "items": [
+    "I am ready",
+    "you are right",
+    "he is tired",
+    "she is happy",
+    "it is cold",
+    "we are here"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "I am ready"
+    },
+    {
+     "type": "meaning",
+     "item": "you are right"
+    },
+    {
+     "type": "meaning",
+     "item": "he is tired"
+    },
+    {
+     "type": "meaning",
+     "item": "she is happy"
+    },
+    {
+     "type": "meaning",
+     "item": "it is cold"
+    },
+    {
+     "type": "meaning",
+     "item": "we are here"
+    },
+    {
+     "type": "read",
+     "item": "I am ready",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "you are right",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "he is tired",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "she is happy",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "it is cold",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "we are here",
+     "ask": "text"
+    },
+    {
+     "type": "order",
+     "item": "I am ready",
+     "tiles": [
+      "am",
+      "is",
+      "I",
+      "ready"
+     ],
+     "answer": [
+      "I",
+      "am",
+      "ready"
+     ],
+     "hint": "I takes am.",
+     "why": [
+      {
+       "tile": "is",
+       "slot": 1,
+       "text": "“Is” goes with he, she and it. “I” takes “am”."
+      }
+     ],
+     "otherwise": "The order is who, then am, then how."
+    },
+    {
+     "type": "order",
+     "item": "you are right",
+     "tiles": [
+      "are",
+      "is",
+      "you",
+      "right"
+     ],
+     "answer": [
+      "you",
+      "are",
+      "right"
+     ],
+     "hint": "You takes are.",
+     "why": [
+      {
+       "tile": "is",
+       "slot": 1,
+       "text": "“You” always takes “are”, even for one person."
+      }
+     ],
+     "otherwise": "The order is who, then are, then how."
+    },
+    {
+     "type": "order",
+     "item": "he is tired",
+     "tiles": [
+      "is",
+      "she",
+      "he",
+      "tired"
+     ],
+     "answer": [
+      "he",
+      "is",
+      "tired"
+     ],
+     "hint": "He is for a man, she for a woman.",
+     "why": [
+      {
+       "tile": "she",
+       "slot": 0,
+       "text": "“She” is for a woman. For a man it is “he”."
+      }
+     ],
+     "otherwise": "The order is who, then is, then how."
+    },
+    {
+     "type": "order",
+     "item": "she is happy",
+     "tiles": [
+      "is",
+      "he",
+      "she",
+      "happy"
+     ],
+     "answer": [
+      "she",
+      "is",
+      "happy"
+     ],
+     "hint": "He is for a man, she for a woman.",
+     "why": [
+      {
+       "tile": "he",
+       "slot": 0,
+       "text": "“He” is for a man. For a woman it is “she”."
+      }
+     ],
+     "otherwise": "The order is who, then is, then how."
+    },
+    {
+     "type": "order",
+     "item": "it is cold",
+     "tiles": [
+      "is",
+      "he",
+      "it",
+      "cold"
+     ],
+     "answer": [
+      "it",
+      "is",
+      "cold"
+     ],
+     "hint": "The weather is always it.",
+     "why": [
+      {
+       "tile": "he",
+       "slot": 0,
+       "text": "The weather isn’t a person. It takes “it”."
+      }
+     ],
+     "otherwise": "The order is it, then is, then how."
+    },
+    {
+     "type": "order",
+     "item": "we are here",
+     "tiles": [
+      "are",
+      "is",
+      "we",
+      "here"
+     ],
+     "answer": [
+      "we",
+      "are",
+      "here"
+     ],
+     "hint": "We takes are.",
+     "why": [
+      {
+       "tile": "is",
+       "slot": 1,
+       "text": "“We” is more than one person, so it takes “are”."
+      }
+     ],
+     "otherwise": "The order is who, then are, then where."
+    }
+   ]
+  },
+  {
+   "id": "meeting",
+   "name": "Name",
+   "title": "Introducing yourself",
+   "summary": "Your name, where you’re from and how you are.",
+   "items": [
+    "how are you?",
+    "my name is Deniz",
+    "what is your name?",
+    "nice to meet you",
+    "where are you from?",
+    "I am from Turkey"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "how are you?"
+    },
+    {
+     "type": "meaning",
+     "item": "my name is Deniz"
+    },
+    {
+     "type": "meaning",
+     "item": "what is your name?"
+    },
+    {
+     "type": "meaning",
+     "item": "nice to meet you"
+    },
+    {
+     "type": "meaning",
+     "item": "where are you from?"
+    },
+    {
+     "type": "meaning",
+     "item": "I am from Turkey"
+    },
+    {
+     "type": "recall",
+     "item": "how are you?"
+    },
+    {
+     "type": "recall",
+     "item": "nice to meet you"
+    },
+    {
+     "type": "read",
+     "item": "how are you?",
+     "ask": "text"
+    },
+    {
+     "type": "order",
+     "item": "my name is Deniz",
+     "tiles": [
+      "name",
+      "Deniz",
+      "me",
+      "my",
+      "is"
+     ],
+     "answer": [
+      "my",
+      "name",
+      "is",
+      "Deniz"
+     ],
+     "hint": "My means benim.",
+     "why": [
+      {
+       "tile": "me",
+       "slot": 0,
+       "text": "“Me” means beni. For benim, it is “my”."
+      }
+     ],
+     "otherwise": "The order is my, name, is, then the name."
+    },
+    {
+     "type": "order",
+     "item": "what is your name?",
+     "tiles": [
+      "is",
+      "name?",
+      "you",
+      "what",
+      "your"
+     ],
+     "answer": [
+      "what",
+      "is",
+      "your",
+      "name?"
+     ],
+     "hint": "The question word comes first.",
+     "why": [
+      {
+       "tile": "you",
+       "slot": 2,
+       "text": "“You” means sen. For senin, it is “your”."
+      }
+     ],
+     "otherwise": "The order is what, is, your, name."
+    },
+    {
+     "type": "order",
+     "item": "where are you from?",
+     "tiles": [
+      "are",
+      "from?",
+      "is",
+      "where",
+      "you"
+     ],
+     "answer": [
+      "where",
+      "are",
+      "you",
+      "from?"
+     ],
+     "hint": "The question word comes first, and from comes last.",
+     "why": [
+      {
+       "tile": "is",
+       "slot": 1,
+       "text": "“You” always takes “are”."
+      }
+     ],
+     "otherwise": "The order is where, are, you, from."
+    },
+    {
+     "type": "order",
+     "item": "I am from Turkey",
+     "tiles": [
+      "am",
+      "Turkey",
+      "is",
+      "I",
+      "from"
+     ],
+     "answer": [
+      "I",
+      "am",
+      "from",
+      "Turkey"
+     ],
+     "hint": "From does the work of -den.",
+     "why": [
+      {
+       "tile": "is",
+       "slot": 1,
+       "text": "“I” takes “am”."
+      }
+     ],
+     "otherwise": "The order is I, am, from, then the place."
+    }
+   ]
+  },
+  {
+   "id": "articles",
+   "name": "a · an · the",
+   "title": "The small words before a noun",
+   "summary": "A or an is any one. The is the one you both know.",
+   "items": [
+    "a book",
+    "an apple",
+    "the book",
+    "the door",
+    "an hour",
+    "a university"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "a book"
+    },
+    {
+     "type": "meaning",
+     "item": "an apple"
+    },
+    {
+     "type": "meaning",
+     "item": "the book"
+    },
+    {
+     "type": "meaning",
+     "item": "the door"
+    },
+    {
+     "type": "meaning",
+     "item": "an hour"
+    },
+    {
+     "type": "meaning",
+     "item": "a university"
+    },
+    {
+     "type": "recall",
+     "item": "the book"
+    },
+    {
+     "type": "recall",
+     "item": "the door"
+    },
+    {
+     "type": "read",
+     "item": "a book",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "an apple",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "the book",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "the door",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "an hour",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "a university",
+     "ask": "text"
+    },
+    {
+     "type": "order",
+     "item": "a book",
+     "tiles": [
+      "a",
+      "an",
+      "book"
+     ],
+     "answer": [
+      "a",
+      "book"
+     ],
+     "hint": "Book starts with a consonant sound.",
+     "why": [
+      {
+       "tile": "an",
+       "slot": 0,
+       "text": "“An” comes before a vowel sound. Book starts with b."
+      }
+     ],
+     "otherwise": "The small word comes first."
+    },
+    {
+     "type": "order",
+     "item": "an apple",
+     "tiles": [
+      "an",
+      "a",
+      "apple"
+     ],
+     "answer": [
+      "an",
+      "apple"
+     ],
+     "hint": "Apple starts with a vowel sound.",
+     "why": [
+      {
+       "tile": "a",
+       "slot": 0,
+       "text": "Apple starts with a vowel sound, so it takes “an”."
+      }
+     ],
+     "otherwise": "The small word comes first."
+    },
+    {
+     "type": "order",
+     "item": "an hour",
+     "tiles": [
+      "an",
+      "a",
+      "hour"
+     ],
+     "answer": [
+      "an",
+      "hour"
+     ],
+     "hint": "Go by the sound, not the letter.",
+     "why": [
+      {
+       "tile": "a",
+       "slot": 0,
+       "text": "The h of hour is silent. The word starts with a vowel sound, so it takes “an”."
+      }
+     ],
+     "otherwise": "The small word comes first."
+    },
+    {
+     "type": "order",
+     "item": "a university",
+     "tiles": [
+      "a",
+      "an",
+      "university"
+     ],
+     "answer": [
+      "a",
+      "university"
+     ],
+     "hint": "Go by the sound, not the letter.",
+     "why": [
+      {
+       "tile": "an",
+       "slot": 0,
+       "text": "University starts with the sound y, so it takes “a”."
+      }
+     ],
+     "otherwise": "The small word comes first."
+    }
+   ]
+  },
+  {
+   "id": "word-order",
+   "name": "I drink tea",
+   "title": "The verb comes second",
+   "summary": "Turkish says I tea drink. English says I drink tea.",
+   "items": [
+    "I drink tea",
+    "we speak Turkish",
+    "she reads books",
+    "he works here",
+    "you like music"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "I drink tea"
+    },
+    {
+     "type": "meaning",
+     "item": "we speak Turkish"
+    },
+    {
+     "type": "meaning",
+     "item": "she reads books"
+    },
+    {
+     "type": "meaning",
+     "item": "he works here"
+    },
+    {
+     "type": "meaning",
+     "item": "you like music"
+    },
+    {
+     "type": "read",
+     "item": "I drink tea",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "he works here",
+     "ask": "text"
+    },
+    {
+     "type": "read",
+     "item": "you like music",
+     "ask": "text"
+    },
+    {
+     "type": "order",
+     "item": "I drink tea",
+     "tiles": [
+      "drink",
+      "am",
+      "I",
+      "tea"
+     ],
+     "answer": [
+      "I",
+      "drink",
+      "tea"
+     ],
+     "hint": "Who, then the verb, then what.",
+     "why": [
+      {
+       "tile": "am",
+       "slot": 1,
+       "text": "“Am” isn’t needed here. Drink is the verb."
+      }
+     ],
+     "otherwise": "The order is who, then the verb, then what."
+    },
+    {
+     "type": "order",
+     "item": "we speak Turkish",
+     "tiles": [
+      "speak",
+      "speaks",
+      "we",
+      "Turkish"
+     ],
+     "answer": [
+      "we",
+      "speak",
+      "Turkish"
+     ],
+     "hint": "Who, then the verb, then what.",
+     "why": [
+      {
+       "tile": "speaks",
+       "slot": 1,
+       "text": "Only he, she and it add an s to the verb."
+      }
+     ],
+     "otherwise": "The order is who, then the verb, then what."
+    },
+    {
+     "type": "order",
+     "item": "she reads books",
+     "tiles": [
+      "reads",
+      "read",
+      "she",
+      "books"
+     ],
+     "answer": [
+      "she",
+      "reads",
+      "books"
+     ],
+     "hint": "With she, the verb takes an s.",
+     "why": [
+      {
+       "tile": "read",
+       "slot": 1,
+       "text": "After he, she and it, the verb takes an s: “reads”."
+      }
+     ],
+     "otherwise": "The order is who, then the verb, then what."
+    },
+    {
+     "type": "order",
+     "item": "he works here",
+     "tiles": [
+      "works",
+      "work",
+      "he",
+      "here"
+     ],
+     "answer": [
+      "he",
+      "works",
+      "here"
+     ],
+     "hint": "With he, the verb takes an s.",
+     "why": [
+      {
+       "tile": "work",
+       "slot": 1,
+       "text": "After he, she and it, the verb takes an s: “works”."
+      }
+     ],
+     "otherwise": "The order is who, then the verb, then where."
+    },
+    {
+     "type": "order",
+     "item": "you like music",
+     "tiles": [
+      "like",
+      "are",
+      "you",
+      "music"
+     ],
+     "answer": [
+      "you",
+      "like",
+      "music"
+     ],
+     "hint": "Who, then the verb, then what.",
+     "why": [
+      {
+       "tile": "are",
+       "slot": 1,
+       "text": "“Are” isn’t needed here. Like is the verb."
+      }
+     ],
+     "otherwise": "The order is who, then the verb, then what."
+    }
+   ]
+  },
+  {
+   "id": "do-does",
+   "name": "do · does",
+   "title": "Saying no and asking",
+   "summary": "What -me and -mi do in Turkish, do and does do in English.",
+   "items": [
+    "I don't know",
+    "she doesn't drink coffee",
+    "do you speak English?",
+    "does he live here?",
+    "where do you live?"
+   ],
+   "steps": [
+    {
+     "type": "meaning",
+     "item": "I don't know"
+    },
+    {
+     "type": "meaning",
+     "item": "she doesn't drink coffee"
+    },
+    {
+     "type": "meaning",
+     "item": "do you speak English?"
+    },
+    {
+     "type": "meaning",
+     "item": "does he live here?"
+    },
+    {
+     "type": "meaning",
+     "item": "where do you live?"
+    },
+    {
+     "type": "read",
+     "item": "I don't know",
+     "ask": "text"
+    },
+    {
+     "type": "order",
+     "item": "I don't know",
+     "tiles": [
+      "don't",
+      "am",
+      "I",
+      "know"
+     ],
+     "answer": [
+      "I",
+      "don't",
+      "know"
+     ],
+     "hint": "Don’t comes before the verb.",
+     "why": [
+      {
+       "tile": "am",
+       "slot": 1,
+       "text": "“Am” isn’t used with a verb such as know. For no, it is “don’t”."
+      }
+     ],
+     "otherwise": "The order is who, then don’t, then the verb."
+    },
+    {
+     "type": "order",
+     "item": "she doesn't drink coffee",
+     "tiles": [
+      "doesn't",
+      "coffee",
+      "don't",
+      "drinks",
+      "she",
+      "drink"
+     ],
+     "answer": [
+      "she",
+      "doesn't",
+      "drink",
+      "coffee"
+     ],
+     "hint": "She takes doesn’t, and the verb loses its s.",
+     "why": [
+      {
+       "tile": "don't",
+       "slot": 1,
+       "text": "“She” takes “doesn’t”."
+      },
+      {
+       "tile": "drinks",
+       "slot": 2,
+       "text": "Doesn’t has the s already, so the verb goes without it."
+      }
+     ],
+     "otherwise": "The order is who, doesn’t, the verb, then what."
+    },
+    {
+     "type": "order",
+     "item": "do you speak English?",
+     "tiles": [
+      "you",
+      "English?",
+      "are",
+      "do",
+      "speak"
+     ],
+     "answer": [
+      "do",
+      "you",
+      "speak",
+      "English?"
+     ],
+     "hint": "Do does the work of -mi, and comes first.",
+     "why": [
+      {
+       "tile": "are",
+       "slot": 0,
+       "text": "“Are” isn’t used with a verb such as speak. The question starts with “do”."
+      }
+     ],
+     "otherwise": "The order is do, who, the verb, then what."
+    },
+    {
+     "type": "order",
+     "item": "does he live here?",
+     "tiles": [
+      "he",
+      "here?",
+      "do",
+      "lives",
+      "does",
+      "live"
+     ],
+     "answer": [
+      "does",
+      "he",
+      "live",
+      "here?"
+     ],
+     "hint": "He takes does, and the verb loses its s.",
+     "why": [
+      {
+       "tile": "do",
+       "slot": 0,
+       "text": "“He” takes “does”."
+      },
+      {
+       "tile": "lives",
+       "slot": 2,
+       "text": "Does has the s already, so the verb goes without it."
+      }
+     ],
+     "otherwise": "The order is does, who, the verb, then where."
+    },
+    {
+     "type": "order",
+     "item": "where do you live?",
+     "tiles": [
+      "do",
+      "live?",
+      "are",
+      "where",
+      "you"
+     ],
+     "answer": [
+      "where",
+      "do",
+      "you",
+      "live?"
+     ],
+     "hint": "The question word comes before do.",
+     "why": [
+      {
+       "tile": "are",
+       "slot": 1,
+       "text": "“Are” isn’t used with a verb such as live. It is “do”."
+      }
+     ],
+     "otherwise": "The order is where, do, who, then the verb."
+    }
+   ]
+  }
+ ]
+}

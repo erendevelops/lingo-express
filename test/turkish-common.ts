@@ -11,8 +11,8 @@ import type { Line } from './ride-common.ts';
 import { assertSound, root, SIZES } from './ui-common.ts';
 
 const read = (line: Line) => readCoursePack(join(root, 'packs', line), assert.fail);
-export const courses = { japanese: await read('japanese'), spanish: await read('spanish') };
-export const turkish = { japanese: courses.japanese.texts.tr!, spanish: courses.spanish.texts.tr! };
+export const courses = { japanese: await read('japanese'), spanish: await read('spanish'), english: await read('english') };
+export const turkish = { japanese: courses.japanese.texts.tr!, spanish: courses.spanish.texts.tr!, english: courses.english.texts.tr! };
 
 export const inTurkish = (state: AppState): AppState => ({ ...state, settings: { ...state.settings, ui: 'tr' } });
 

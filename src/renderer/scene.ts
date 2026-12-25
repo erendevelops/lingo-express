@@ -3,7 +3,7 @@ import type { PackManifest } from '../shared/types.ts';
 import { calm, kick, onFrame } from './motion.ts';
 import { Fog, type FogLayer } from './scene/fog.ts';
 import { drawLandscape, type Box, type View } from './scene/landscape.ts';
-import { clamp, coloursAt, mix, rnd } from './scene/palette.ts';
+import { clamp, coloursAt, landOf, mix, mostOf, rnd, type Land, type Scenery } from './scene/palette.ts';
 import { drawStation, type Placed, type Station } from './scene/stations.ts';
 import { snd } from './sound.ts';
 
@@ -31,8 +31,7 @@ export class Scene {
   #arrived: (() => void) | undefined;
   #time = 0.36;
   #light = 0.36;
-  /** 0 is paddies, 1 olive hills. */
-  #dry = 0;
+  #land: Land = landOf('paddies');
   #braking = 0;
   #bump = { p: 0, v: 0 };
   /** How far the window has grown from `#from`. */
@@ -71,7 +70,7 @@ export class Scene {
   }
 
   setTheme(t: PackManifest['theme']): void {
-    if (!this.#theme) this.#dry = t.scenery === 'olives' ? 1 : 0;
+    if (!this.#theme) this.#land = landOf(t.scenery);
     this.#theme = t;
   }
 
@@ -207,7 +206,10 @@ export class Scene {
     const near = (from: number, to: number, rate: number) => (calm.matches ? to : from + (to - from) * (1 - Math.exp(-dt * rate)));
     this.#time = near(this.#time, this.#light, 1.3);
     this.#mist = near(this.#mist, this.#mistGoal, 3.2);
-    this.#dry = near(this.#dry, this.#theme?.scenery === 'olives' ? 1 : 0, 5);
+    if (this.#theme) {
+      const goal = landOf(this.#theme.scenery);
+      for (const each of Object.keys(goal) as Scenery[]) this.#land[each] = near(this.#land[each], goal[each], 5);
+    }
     if (this.#wiping) {
       this.#wipe = calm.matches ? 1 : Math.min(1, this.#wipe + dt * 1.5);
       if (this.#wipe >= 1) {
@@ -262,8 +264,8 @@ export class Scene {
     }
     const radius = this.#theme.radius;
     const view: View = {
-      g, W, H, R, D: this.#distance + this.#bump.p, v: this.#speed, time: this.#time, dry: this.#dry,
-      colours: coloursAt(this.#time, this.#dry),
+      g, W, H, R, D: this.#distance + this.#bump.p, v: this.#speed, time: this.#time, land: this.#land, scenery: mostOf(this.#land),
+      colours: coloursAt(this.#time, this.#land),
     };
     if (framed) {
       g.fillStyle = PAGE;

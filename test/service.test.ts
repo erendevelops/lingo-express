@@ -812,7 +812,7 @@ test('a snapshot shows the week, the lines, the stops, the place and the words m
   assert.deepEqual(snapshot.week.map((day) => day.state), ['done', 'missed', 'done', 'later', 'later', 'later', 'later']);
   assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30, stops: 5, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
   assert.equal(snapshot.line.stops.length, allStops(japanese).length);
-  assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did', reading: 'a' });
+  assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did', reading: 'a', signs: [...'あいうえお'].map((text, i) => ({ text, reading: 'aiueo'[i] })), words: 5 });
   assert.deepEqual(snapshot.line.place, { stop: 'hiragana-ka', done: 0, of: allStops(japanese)[1]!.steps.length });
   assert.equal(snapshot.line.words.length, allStops(japanese)[0]!.items.length);
   assert.deepEqual(snapshot.line.words[0], { id: 'あ', text: 'あ', reading: 'a', meaning: japanese.items['あ']!.meaning, kind: 'character', strength: 1, comesBack: { days: 2, date: '2026-12-25' }, reviewed: false });
@@ -1325,6 +1325,20 @@ test('a new install takes Turkish from a Turkish system, and an existing one sta
   delete (state.settings as { ui?: string }).ui;
   const old = await setup(t, { courses, locale: 'tr-TR', state });
   assert.equal((await old.app.snapshot()).settings.ui, 'en');
+});
+
+test('a course for speakers of one language comes last, and is offered in that language or while it is the line', async (t) => {
+  const some = await readCoursePack(join(import.meta.dirname, '..', 'packs', 'english'), () => {});
+  const { app } = await setup(t, { courses: [some, ...courses], state: ready() });
+  const ids = async (snapshot: ReturnType<typeof app.snapshot>) => (await snapshot).lines.map((line) => line.id);
+  assert.deepEqual(await ids(app.snapshot()), ['japanese', 'spanish']);
+  assert.deepEqual(await ids(app.setSettings({ ui: 'tr' })), ['japanese', 'spanish', 'english']);
+  await app.setLine('english');
+  assert.deepEqual(await ids(app.setSettings({ ui: 'en' })), ['japanese', 'spanish', 'english']);
+  assert.deepEqual(await ids(app.setLine('japanese')), ['japanese', 'spanish']);
+  // A new install never starts on it.
+  const fresh = await setup(t, { courses: [some, ...courses], locale: 'tr-TR' });
+  assert.equal((await fresh.app.snapshot()).line.manifest.id, 'japanese');
 });
 
 test('changing the interface language changes every text at once and keeps the progress', async (t) => {

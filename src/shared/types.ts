@@ -9,12 +9,12 @@ export interface LineProgress { cards: Record<string, CardState>; stop: number; 
 export interface AppState { version: 1; firstRunDone: boolean; line: string; settings: Settings; skipDays: string[]; days: Record<string, DayRecord>; lines: Record<string, LineProgress> }
 
 export type ItemKind = 'character' | 'word' | 'phrase';
-export interface Item { id: string; kind: ItemKind; text: string; reading: string; accept?: string[]; meaning: string; note?: string; confuse?: Record<string, string>; source: string; reviewed: boolean }
+export interface Item { id: string; kind: ItemKind; text: string; /** What the voice says when `text` alone would be said wrongly, or `''` for nothing. */ say?: string; reading: string; accept?: string[]; meaning: string; note?: string; confuse?: Record<string, string>; source: string; reviewed: boolean }
 export type StepType = 'recognise' | 'meaning' | 'recall' | 'trace' | 'build' | 'read' | 'order';
 export interface Step { type: StepType; item: string; ask?: 'reading' | 'text'; tiles?: string[]; answer?: string[]; hint?: string; why?: { tile: string; slot: number; text: string }[]; otherwise?: string }
 export interface Stop { id: string; name: string; title: string; summary: string; items: string[]; steps: Step[] }
 export interface Unit { id: string; name: string; stops: Stop[] }
-export interface PackManifest { id: string; lineName: string; language: string; lang: string; glyph: string; version: string; license: string; plannedRides: number; units: string[]; comingLater: { unit: string; stops: string[] }[]; features: { tracing: boolean }; theme: { colour: string; press: string; paper: string; paper2: string; hatch: string; radius: number; scenery: 'paddies' | 'olives' } }
+export interface PackManifest { id: string; lineName: string; language: string; lang: string; glyph: string; version: string; license: string; /** The interface languages that the course is offered in. Without this, in all. */ speakers?: Ui[]; plannedRides: number; units: string[]; comingLater: { unit: string; stops: string[] }[]; features: { tracing: boolean }; theme: { colour: string; press: string; paper: string; paper2: string; hatch: string; radius: number; scenery: 'paddies' | 'olives' | 'meadows' } }
 export interface Pack { manifest: PackManifest; units: Unit[]; items: Record<string, Item>; strokes: Record<string, string[]> }
 /** `introduce` lists the items to show and explain before the step is asked. */
 export interface RideStep extends Step { key: string; group: StepType | 'review'; review: boolean; introduce: string[]; options?: string[] }
@@ -34,7 +34,7 @@ export interface Verdict {
 }
 
 export interface WordRow { id: string; text: string; reading: string; meaning: string; kind: ItemKind; strength: 1 | 2 | 3; comesBack: { days: number; date: string /* YYYY-MM-DD */ }; reviewed: boolean }
-export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later'; /** When the stop is named after a single sign. */ reading?: string }[]; /** The id of the current stop, `''` past the end, and how many of its steps are done. */ place: { stop: string; done: number; of: number }; words: WordRow[]; rides: number; unreviewed: boolean }
+export interface LineInfo { manifest: PackManifest; stops: { id: string; unit: string; name: string; title: string; summary: string; state: 'did' | 'next' | 'later'; /** When the stop is named after a single sign. */ reading?: string; /** When the stop teaches a whole row of signs. */ signs?: { text: string; reading: string }[]; /** How many words and phrases it teaches. */ words: number }[]; /** The id of the current stop, `''` past the end, and how many of its steps are done. */ place: { stop: string; done: number; of: number }; words: WordRow[]; rides: number; unreviewed: boolean }
 export type Phase = 'welcome' | 'due' | 'riding' | 'arrived' | 'free';
 export interface RideResult {
   /** The time ran out with a lesson half done. */

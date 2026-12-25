@@ -143,6 +143,8 @@ export const en = {
     comingLater: (unit: string): string => `${unit}. This stop comes in a later version.`,
     didAbout: (summary: (string | Node)[]): (string | Node)[] => ['Passed. ', ...summary],
     nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['You are here. ', ...summary],
+    /** What a stop holds that teaches a row of signs, which stand beside this. */
+    holds: (signs: number, words: number): string => `${signs} letters${words ? ` and ${words} ${words === 1 ? 'word' : 'words'}` : ''}.`,
     /** Under the heading. `more` is true when the course is to get more stops. */
     ready: (stops: number, more: boolean): string =>
       `${stops} ${stops === 1 ? 'stop' : 'stops'} ready${more ? ', more to come' : ''}. Pick a stop to see what it teaches.`,
@@ -179,7 +181,9 @@ export const en = {
     startWithWindows: 'Start with Windows',
     startWithWindowsDoes: 'Starts ForceLanguage when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
     sounds: 'Sounds',
-    soundsDoes: 'Chimes, punches and the rails.',
+    /** `voiceless` is true when Windows has no voice for the course's language. */
+    soundsDoes: (voiceless: boolean, language: string): string =>
+      `Chimes, the rails and each word said aloud.${voiceless ? ` Windows has no ${language} voice yet. You can add one in Windows Settings, under Speech.` : ''}`,
     skips: 'Skips',
     skipsDoes: 'Two full skips a week, back every Monday.',
     leftThisWeek: (n: number): string => `${n} left this week`,
@@ -242,6 +246,7 @@ export const en = {
     /** For screen readers, before an item not seen before, by its kind. */
     newItem: { character: 'New sign', word: 'New word', phrase: 'New phrase' },
     gotIt: 'Got It',
+    hear: 'Hear it again',
     rideStuck: 'The ride didn’t go on.',
     answerStuck: 'Your answer didn’t get through.',
     tryAgain: 'Try Again',

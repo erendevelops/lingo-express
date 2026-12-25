@@ -163,16 +163,18 @@ The data folder holds your progress and settings (`state.json`, with a backup) a
 
 ## What the course contains today
 
-The course is small and unfinished. Both lines can be studied with the meanings and explanations in English or in Turkish.
+The course is small and unfinished. The Japanese and Spanish lines can be studied with the meanings and explanations in English or in Turkish.
 
 **Japanese Line: hiragana only.** 18 stops, with 105 characters and combinations and 85 words. It covers the basic characters, the voiced ones, the joined sounds and the small tsu. You trace most characters, recognise them, and build, pick out and read words. Tracing can be skipped. There is no katakana, no kanji and no sentences yet.
 
 **Spanish Line: the first stops only.** 5 stops, with 13 words and 15 phrases: the vowels, ñ and ll, greetings, introducing yourself, and *el* and *la*.
 
+**English Line: for speakers of Turkish.** 8 stops, with 16 words and 30 phrases: greetings, *w* and *th*, silent letters, *am*, *is* and *are*, introducing yourself, *a*, *an* and *the*, word order, and *do* and *does*. It is offered when the app is in Turkish.
+
 Please know:
 
-- **A fluent speaker has not checked either course yet.** There may be mistakes.
-- **There is no audio yet.** The sounds you hear are only chimes and train noises.
+- **A fluent speaker has not checked any of the courses yet.** There may be mistakes.
+- **Words are said aloud by Windows, not by a person.** The app uses the voices installed on your PC, so nothing goes over the network. If Windows has no voice for a course, that course stays silent. You can add one in Windows Settings, under **Speech**. The **Sounds** setting turns the voice off too.
 - There is no listening or speaking practice.
 
 ## Sources and licences
@@ -185,8 +187,9 @@ The app shows these too, under **Settings**, in **Sources and Licences**.
 | Japanese course | [CC BY-SA 4.0](packs/japanese/LICENSE) | Words and explanations written for ForceLanguage. Readings follow standard Hepburn romanisation. |
 | Japanese stroke shapes | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [KanjiVG](http://kanjivg.tagaini.net) by Ulrich Apel |
 | Spanish course | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (no commercial use) | Written for ForceLanguage. No outside course or word list was used. |
+| English course | [CC BY-NC-SA 4.0](packs/english/LICENSE) (no commercial use) | Written for ForceLanguage. No outside course or word list was used. |
 
-Details are in [packs/japanese/SOURCES.md](packs/japanese/SOURCES.md) and [packs/spanish/SOURCES.md](packs/spanish/SOURCES.md).
+Details are in the `SOURCES.md` of each pack: [Japanese](packs/japanese/SOURCES.md), [Spanish](packs/spanish/SOURCES.md) and [English](packs/english/SOURCES.md).
 
 The app also uses [Electron](https://www.electronjs.org) and [ts-fsrs](https://www.npmjs.com/package/ts-fsrs) (which schedules your reviews). Both are under the MIT licence.
 
@@ -207,9 +210,12 @@ The main rules:
 
 - `license` is one of `CC BY-SA 4.0`, `CC BY-NC-SA 4.0`, `CC BY 4.0` or `CC0-1.0`.
 - `units` lists at least one unit file by name, using only `a-z`, `0-9` and `-`.
-- `scenery` is `paddies` or `olives`.
+- `scenery` is `paddies`, `olives` or `meadows`.
+- `speakers` in `pack.json` is optional. With `["tr"]`, the course is offered only while the app is in Turkish. `packs/english` is an example.
+- A stop with more than one `character` item is shown on the Line Map as that whole row of characters.
 - `kind` is `character`, `word` or `phrase`.
 - A step has a `type` (`recognise`, `meaning`, `recall`, `trace`, `build`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
+- An item can have `say`, for what the voice says when `text` alone would be said wrongly. An empty `say` keeps it silent.
 - `build` and `order` steps need `tiles` and an `answer`. In a `build` step, the answer must spell the item's `text`.
 - `trace` steps need `features.tracing` to be `true` and strokes for the item.
 

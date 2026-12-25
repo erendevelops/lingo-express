@@ -46,9 +46,12 @@ export function lineView(pack: Pack, progress: LineProgress, now: Date): LineInf
 
   return {
     manifest: pack.manifest,
-    stops: stops.map(({ unit, stop: { id, name, title, summary } }, at) => {
+    stops: stops.map(({ unit, stop: { id, name, title, summary, items } }, at) => {
       const reading = readings.get(name);
-      return { id, unit, name, title, summary, state: state(at), ...(reading !== undefined && { reading }) };
+      const taught = items.map((item) => pack.items[item]!);
+      const signs = taught.filter((item) => item.kind === 'character').map((item) => ({ text: item.text, reading: item.reading }));
+      const row = signs.length > 1 && { signs };
+      return { id, unit, name, title, summary, state: state(at), ...(reading !== undefined && { reading }), ...row, words: taught.length - signs.length };
     }),
     place: placeOf(stops.map(({ stop }) => stop), progress),
     words,

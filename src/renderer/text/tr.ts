@@ -106,6 +106,7 @@ export const tr: Texts = {
     comingLater: (unit: string): string => `${unit}. Bu durak sonraki bir sürümde gelecek.`,
     didAbout: (summary: (string | Node)[]): (string | Node)[] => ['Geçildi. ', ...summary],
     nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['Buradasın. ', ...summary],
+    holds: (signs: number, words: number): string => `${signs} harf${words ? ` ve ${words} kelime` : ''}.`,
     ready: (stops: number, more: boolean): string => `${stops} durak hazır${more ? ', devamı gelecek' : ''}. Ne öğrettiğini görmek için bir durak seç.`,
     unchecked: 'Bu dersi henüz dili akıcı konuşan biri kontrol etmedi.',
     stopsOnLine: 'Hattaki duraklar',
@@ -136,7 +137,8 @@ export const tr: Texts = {
     startWithWindows: 'Windows ile başlat',
     startWithWindowsDoes: 'Windows’ta oturum açtığında ForceLanguage da başlar ve günlük kilit kendiliğinden gelir. Kapalıysa kilit yalnızca uygulama zaten açıkken gelir.',
     sounds: 'Sesler',
-    soundsDoes: 'Çanlar, bilet zımbası ve raylar.',
+    soundsDoes: (voiceless: boolean, language: string): string =>
+      `Çanlar, raylar ve her kelimenin sesli okunuşu.${voiceless ? ` Windows’ta ${language} için bir ses yok. Windows Ayarları’ndaki Konuşma bölümünden ekleyebilirsin.` : ''}`,
     skips: 'Atlama hakkı',
     skipsDoes: 'Haftada iki tam gün, her pazartesi yenilenir.',
     leftThisWeek: (n: number): string => `Bu hafta kalan: ${n}`,
@@ -187,6 +189,7 @@ export const tr: Texts = {
   lesson: {
     newItem: { character: 'Yeni harf', word: 'Yeni kelime', phrase: 'Yeni ifade' },
     gotIt: 'Anladım',
+    hear: 'Yeniden dinle',
     rideStuck: 'Yolculuk devam edemedi.',
     answerStuck: 'Cevabın ulaşmadı.',
     tryAgain: 'Yeniden Dene',

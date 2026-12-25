@@ -11,6 +11,9 @@ import { t } from '../text/index.ts';
 
 // What the window shows
 
+/** The longest row of signs that the sign on the window has room for. */
+const ROW_MOST = 5;
+
 export const nextStop = (line: LineInfo) => line.stops.find((stop) => stop.state === 'next');
 
 export function stationAt(line: LineInfo, at: number): Station {
@@ -38,7 +41,9 @@ function headline(s: Snapshot): { title: (string | Node)[]; text: (string | Node
   const { lang } = s.line.manifest;
   const named = (name: string) => courseText('span', name, lang);
   const words = t().today;
-  const next = nextStop(s.line)?.name;
+  const stop = nextStop(s.line);
+  // A stop that teaches one row of signs is announced by the whole row.
+  const next = stop?.signs && stop.signs.length <= ROW_MOST ? stop.signs.map(({ text }) => text).join(' ') : stop?.name;
   const title = next === undefined ? [words.endOfLine] : words.nextStop(named(next));
   const today = s.week[s.today]!.state;
   if (s.phase === 'due') return { title, text: [words.due(s.settings.minutes)] };

@@ -24,7 +24,7 @@ test('the welcome changes language at once, keeping the course and the focus', a
   assert.equal(await app.js(focusedUi), 'tr');
   assert.equal(await app.js('window.stayed'), true);
   assert.equal(await app.js(`document.querySelectorAll('.course')[1].getAttribute('aria-checked')`), 'true');
-  assert.deepEqual(await all(app, '.course strong'), [turkish.japanese.manifest.lineName, turkish.spanish.manifest.lineName]);
+  assert.deepEqual(await all(app, '.course strong'), [turkish.japanese.manifest.lineName, turkish.spanish.manifest.lineName, turkish.english.manifest.lineName]);
   assert.equal((await saved(data)).settings.ui, 'tr');
   await assertScreen(app);
   // And back, and forth again.

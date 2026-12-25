@@ -8,6 +8,7 @@ import { calm, set, spring } from '../motion.ts';
 import type { Scene } from '../scene.ts';
 import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
+import { hearButton, hush, speak } from '../voice.ts';
 import { build } from './build.ts';
 import { order } from './order.ts';
 import { bringIn, LEAVE_MS, message, moveOn, newSign, part, shake, spoken } from './parts.ts';
@@ -34,6 +35,9 @@ const GUARD_MS = 250;
 const RIGHT_MS = 2400;
 const LONG_RIGHT_MS = 4500;
 const SKIPPED_MS = 1000;
+/** A word is said once its sign stands, and after the chime of a verdict: never while it is still asked. */
+const SAY_NEW_MS = 450;
+const SAY_VERDICT_MS = 550;
 /** The answers are gone before the button that moves on takes their place. */
 const BUTTON_AFTER_MS = 320;
 
@@ -109,6 +113,7 @@ export async function runRide(): Promise<Snapshot> {
   current = {
     stop() {
       over = true;
+      hush();
       leave();
       release();
       clearTimeout(guard);
@@ -168,6 +173,7 @@ export async function runRide(): Promise<Snapshot> {
         gone = true;
         for (const timer of timers) clearTimeout(timer);
         lesson?.destroy();
+        part('.sign .hear')?.remove();
       };
       let leaving = false;
       const finish = () => {
@@ -187,6 +193,16 @@ export async function runRide(): Promise<Snapshot> {
           if (!gone) fn();
         }, ms);
         timers.add(timer);
+      };
+      const aloud = (after: number) => {
+        const { text: written, say = written } = pack.items[item]!;
+        if (!say) return;
+        const again = hearButton(say, lang);
+        if (!again) return;
+        part('.sign').append(again);
+        // Enter still moves on after it.
+        again.addEventListener('click', () => document.getElementById('next')?.focus({ preventScroll: true }));
+        later(() => speak(say, lang), after);
       };
       const onward = (label = t().common.continue) => {
         const next = button(label, { main: true, glyph: 'forward', onclick: finish });
@@ -214,6 +230,7 @@ export async function runRide(): Promise<Snapshot> {
           shake(ok);
           message(title, text, { lang, lamp: ok ? 'ok' : 'no' });
           announce(spoken());
+          aloud(SAY_VERDICT_MS);
           later(() => {
             const next = onward();
             tiles.replaceChildren(next);
@@ -274,6 +291,7 @@ export async function runRide(): Promise<Snapshot> {
         const next = onward(words.gotIt);
         tiles.replaceChildren(next);
         announce(words.newItem[pack.items[item]!.kind], '. ', ...shown);
+        aloud(SAY_NEW_MS);
         setState('intro');
         next.focus({ preventScroll: true });
       } else {
