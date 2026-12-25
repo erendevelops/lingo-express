@@ -205,6 +205,8 @@ export const tr: Texts = {
     pickMeaning: 'Doğru anlamın yazdığı bileti seç.',
     howSounds: 'Nasıl okunur?',
     whatMeans: 'Ne demek?',
+    whatHeard: 'Ne duyuyorsun?',
+    youHeard: (word: Node): (string | Node)[] => ['Duyduğun: ', word],
     whichOne: { character: 'Hangi harf?', word: 'Hangi kelime?', phrase: 'Hangi ifade?' },
     wrongSound: (reading: string): string => `Okunuşu: “${reading}”`,
     wrongMeaning: (meaning: string): string => `Anlamı: “${meaning}”`,

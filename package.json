@@ -1,6 +1,6 @@
 {
   "name": "forcelanguage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A locked language lesson once a day.",
   "license": "MIT",
   "author": "ForceLanguage contributors",
@@ -16,6 +16,7 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
     "start": "npm run build && electron . --replace",
+    "installer": "npm run build && electron-builder --win nsis --publish never",
     "validate": "node tools/validate-packs.ts",
     "lock-test": "node tools/lock-test.ts"
   },
@@ -25,7 +26,46 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
+  },
+  "build": {
+    "appId": "org.forcelanguage.app",
+    "productName": "ForceLanguage",
+    "files": [
+      "dist/**",
+      "package.json",
+      "LICENSE"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "tr"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "tools/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "include": "tools/installer.nsh",
+      "installerLanguages": [
+        "en_US",
+        "tr_TR"
+      ],
+      "artifactName": "ForceLanguage-Setup-${version}.${ext}"
+    },
+    "npmRebuild": false
   }
 }

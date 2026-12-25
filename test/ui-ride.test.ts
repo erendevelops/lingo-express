@@ -344,7 +344,7 @@ describe('a new word', () => {
     await cp(join(root, 'packs', 'spanish'), join(packsDir, 'spanish'), { recursive: true });
     const file = join(packsDir, 'spanish', 'items.json');
     const wide = 'mammmmmmmmmmmmmm';
-    await writeFile(file, (await readFile(file, 'utf8')).replace('"text":"sol"', `"text":"${wide}"`));
+    await writeFile(file, (await readFile(file, 'utf8')).replace(/"text": ?"sol"/, `"text":"${wide}"`));
     const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'meaning') + 3), size: [1440, 860], env: { FORCELANGUAGE_PACKS: packsDir } });
     await ready(app, 'asking', introducing(wide));
     const size = () => app.js<number>(`parseFloat(getComputedStyle(document.querySelector('#face .big')).fontSize)`);
@@ -384,6 +384,39 @@ describe('the window', () => {
     assert.equal(await app.js(`Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.stage')).transform).e)`), 0);
     assert.equal(await app.js(`getComputedStyle(document.querySelector('.stage')).opacity`), '1');
   });
+});
+
+test('a listening question says the word and shows it only once it is answered', async (t) => {
+  const { app } = await ride(t, { state: at('japanese', 'ni-iku', stepAt('japanese', 'ni-iku', 'listen')) });
+  const voiced = await app.js<boolean>(`speechSynthesis.getVoices().some((voice) => voice.localService && voice.lang.startsWith('ja'))`);
+  await ready(app);
+  await sleep(1000);
+  const { item, type } = await screen(app);
+  const { text: written, say = written, meaning } = packs.japanese.items[item]!;
+  assert.equal(type, 'listen');
+  // Without a voice for the language the meaning is asked instead.
+  assert.equal(await text(app, '#msg h1'), voiced ? 'What do you hear?' : 'Which word is it?');
+  assert.deepEqual(await app.js(`window.spoken.map(([text]) => text)`), voiced ? [say] : []);
+  if (voiced) {
+    assert.equal(await text(app, '#face'), '');
+    await app.click('.heard .hear');
+    assert.deepEqual(await app.js(`window.spoken.map(([text]) => text)`), [say, say]);
+  }
+  await answer(app, 'japanese', false);
+  await ready(app, 'wrong');
+  if (voiced) assert.deepEqual([await text(app, '#face .big'), await text(app, '#msg h1'), await text(app, '#msg p')], [written, `You heard ${written}`, meaning]);
+  assert.deepEqual(app.errors, []);
+});
+
+test('with the sounds off, a listening question asks for the word by its meaning', async (t) => {
+  const state = at('japanese', 'ni-iku', stepAt('japanese', 'ni-iku', 'listen'));
+  state.settings.sounds = false;
+  const { app } = await ride(t, { state });
+  await ready(app);
+  const { item } = await screen(app);
+  assert.deepEqual([await text(app, '#msg h1'), await text(app, '#face .big')], ['Which word is it?', packs.japanese.items[item]!.meaning]);
+  await answer(app, 'japanese');
+  await ready(app, 'right');
 });
 
 test('a word is said aloud when it is shown and after its answer, never while it is asked', async (t) => {

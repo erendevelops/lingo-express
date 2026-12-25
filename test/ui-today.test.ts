@@ -26,7 +26,7 @@ describe('the welcome', () => {
     await heading(app, 'Choose Your Line');
     assert.notEqual(await focused(app), 'BODY');
     // Each line's ticket is its own paper, and promises only what is built.
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.course small')].map((each) => each.textContent)`), ['18 stops ready', '5 stops ready']);
+    assert.deepEqual(await app.js(`[...document.querySelectorAll('.course small')].map((each) => each.textContent)`), ['48 stops ready', '22 stops ready']);
     assert.match(await app.js<string>(`getComputedStyle(document.querySelectorAll('.course')[1]).backgroundImage + getComputedStyle(document.querySelectorAll('.course')[1]).backgroundColor`), /rgb\(228, 238, 245\)/);
     // The arrows move between the lines.
     await app.key('ArrowDown');

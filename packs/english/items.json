@@ -1,430 +1,1370 @@
 [
- {
-  "id": "hello",
-  "kind": "word",
-  "text": "hello",
-  "reading": "he-LOU",
-  "meaning": "merhaba",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "goodbye",
-  "kind": "word",
-  "text": "goodbye",
-  "reading": "gud-BAY",
-  "meaning": "hoşça kal",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "please",
-  "kind": "word",
-  "text": "please",
-  "reading": "PLİİZ",
-  "meaning": "lütfen",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "thank you",
-  "kind": "phrase",
-  "text": "thank you",
-  "reading": "TENK yu",
-  "meaning": "teşekkür ederim",
-  "note": "Put the tip of your tongue between your teeth for th.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "good morning",
-  "kind": "phrase",
-  "text": "good morning",
-  "reading": "gud MOR-ning",
-  "meaning": "günaydın",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "yes",
-  "kind": "word",
-  "text": "yes",
-  "reading": "yes",
-  "meaning": "evet",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "no",
-  "kind": "word",
-  "text": "no",
-  "reading": "nou",
-  "meaning": "hayır",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "water",
-  "kind": "word",
-  "text": "water",
-  "reading": "UO-tır",
-  "meaning": "su",
-  "note": "Round your lips for w. It is not a v.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "window",
-  "kind": "word",
-  "text": "window",
-  "reading": "UİN-dou",
-  "meaning": "pencere",
-  "note": "Round your lips for w. It is not a v.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "three",
-  "kind": "word",
-  "text": "three",
-  "reading": "trii",
-  "meaning": "üç",
-  "note": "Put the tip of your tongue between your teeth for th.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "think",
-  "kind": "word",
-  "text": "think",
-  "reading": "tink",
-  "meaning": "düşünmek",
-  "note": "Put the tip of your tongue between your teeth for th.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "this",
-  "kind": "word",
-  "text": "this",
-  "reading": "dis",
-  "meaning": "bu",
-  "note": "The tongue sits as in think, but the voice is on.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "mother",
-  "kind": "word",
-  "text": "mother",
-  "reading": "MA-dır",
-  "meaning": "anne",
-  "note": "This th sounds as in this.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "know",
-  "kind": "word",
-  "text": "know",
-  "reading": "nou",
-  "meaning": "bilmek",
-  "note": "The k is silent.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "night",
-  "kind": "word",
-  "text": "night",
-  "reading": "nayt",
-  "meaning": "gece",
-  "note": "The gh is silent.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "listen",
-  "kind": "word",
-  "text": "listen",
-  "reading": "Lİ-sın",
-  "meaning": "dinlemek",
-  "note": "The t is silent.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "write",
-  "kind": "word",
-  "text": "write",
-  "reading": "rayt",
-  "meaning": "yazmak",
-  "note": "The w is silent.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "half",
-  "kind": "word",
-  "text": "half",
-  "reading": "haaf",
-  "meaning": "yarım",
-  "note": "The l is silent.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "I am ready",
-  "kind": "phrase",
-  "text": "I am ready",
-  "reading": "ay em RE-di",
-  "meaning": "hazırım",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "you are right",
-  "kind": "phrase",
-  "text": "you are right",
-  "reading": "yu ar RAYT",
-  "meaning": "haklısın",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "he is tired",
-  "kind": "phrase",
-  "text": "he is tired",
-  "reading": "hi iz TAY-ırd",
-  "meaning": "o yorgun (erkek)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "she is happy",
-  "kind": "phrase",
-  "text": "she is happy",
-  "reading": "şi iz HE-pi",
-  "meaning": "o mutlu (kadın)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "it is cold",
-  "kind": "phrase",
-  "text": "it is cold",
-  "reading": "it iz KOULD",
-  "meaning": "hava soğuk",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "we are here",
-  "kind": "phrase",
-  "text": "we are here",
-  "reading": "ui ar HİR",
-  "meaning": "buradayız",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "how are you?",
-  "kind": "phrase",
-  "text": "how are you?",
-  "reading": "hau AR yu",
-  "meaning": "nasılsın?",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "my name is Deniz",
-  "kind": "phrase",
-  "text": "my name is Deniz",
-  "reading": "may NEYM iz de-NİZ",
-  "meaning": "benim adım Deniz",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "what is your name?",
-  "kind": "phrase",
-  "text": "what is your name?",
-  "reading": "uat iz yor NEYM",
-  "meaning": "adın ne?",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "nice to meet you",
-  "kind": "phrase",
-  "text": "nice to meet you",
-  "reading": "nays tu MİİT yu",
-  "meaning": "tanıştığımıza memnun oldum",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "where are you from?",
-  "kind": "phrase",
-  "text": "where are you from?",
-  "reading": "uer ar yu FROM",
-  "meaning": "nerelisin?",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "I am from Turkey",
-  "kind": "phrase",
-  "text": "I am from Turkey",
-  "reading": "ay em from TÖR-ki",
-  "meaning": "Türkiye’denim",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "a book",
-  "kind": "phrase",
-  "text": "a book",
-  "reading": "ı BUK",
-  "meaning": "bir kitap",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "an apple",
-  "kind": "phrase",
-  "text": "an apple",
-  "reading": "ın E-pıl",
-  "meaning": "bir elma",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "the book",
-  "kind": "phrase",
-  "text": "the book",
-  "reading": "dı BUK",
-  "meaning": "(belirli) kitap",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "the door",
-  "kind": "phrase",
-  "text": "the door",
-  "reading": "dı DOR",
-  "meaning": "(belirli) kapı",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "an hour",
-  "kind": "phrase",
-  "text": "an hour",
-  "reading": "ın AU-ır",
-  "meaning": "bir saat (60 dakika)",
-  "note": "The h is silent, so it starts with a vowel sound.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "a university",
-  "kind": "phrase",
-  "text": "a university",
-  "reading": "ı yu-ni-VÖR-si-ti",
-  "meaning": "bir üniversite",
-  "note": "It starts with the sound y, which isn’t a vowel.",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "I drink tea",
-  "kind": "phrase",
-  "text": "I drink tea",
-  "reading": "ay drink Tİİ",
-  "meaning": "çay içerim",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "we speak Turkish",
-  "kind": "phrase",
-  "text": "we speak Turkish",
-  "reading": "ui spiik TÖR-kiş",
-  "meaning": "Türkçe konuşuruz",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "she reads books",
-  "kind": "phrase",
-  "text": "she reads books",
-  "reading": "şi riidz BUKS",
-  "meaning": "o kitap okur (kadın)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "he works here",
-  "kind": "phrase",
-  "text": "he works here",
-  "reading": "hi UÖRKS hir",
-  "meaning": "o burada çalışır (erkek)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "you like music",
-  "kind": "phrase",
-  "text": "you like music",
-  "reading": "yu layk MYU-zik",
-  "meaning": "müzik seversin",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "I don't know",
-  "kind": "phrase",
-  "text": "I don't know",
-  "reading": "ay dount NOU",
-  "meaning": "bilmiyorum",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "she doesn't drink coffee",
-  "kind": "phrase",
-  "text": "she doesn't drink coffee",
-  "reading": "şi DA-zınt drink KO-fi",
-  "meaning": "o kahve içmez (kadın)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "do you speak English?",
-  "kind": "phrase",
-  "text": "do you speak English?",
-  "reading": "du yu spiik İNG-liş",
-  "meaning": "İngilizce konuşur musun?",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "does he live here?",
-  "kind": "phrase",
-  "text": "does he live here?",
-  "reading": "daz hi LİV hir",
-  "meaning": "o burada mı yaşıyor? (erkek)",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- },
- {
-  "id": "where do you live?",
-  "kind": "phrase",
-  "text": "where do you live?",
-  "reading": "uer du yu LİV",
-  "meaning": "nerede yaşıyorsun?",
-  "source": "Written for ForceLanguage",
-  "reviewed": false
- }
+  {"id": "hello", "kind": "word", "text": "hello", "reading": "he-LOU", "meaning": "merhaba", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "goodbye",
+    "kind": "word",
+    "text": "goodbye",
+    "reading": "gud-BAY",
+    "meaning": "hoşça kal",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "please", "kind": "word", "text": "please", "reading": "PLİİZ", "meaning": "lütfen", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "thank you",
+    "kind": "phrase",
+    "text": "thank you",
+    "reading": "TENK yu",
+    "meaning": "teşekkür ederim",
+    "note": "Put the tip of your tongue between your teeth for th.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "good morning",
+    "kind": "phrase",
+    "text": "good morning",
+    "reading": "gud MOR-ning",
+    "meaning": "günaydın",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "yes", "kind": "word", "text": "yes", "reading": "yes", "meaning": "evet", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "no", "kind": "word", "text": "no", "reading": "nou", "meaning": "hayır", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "water",
+    "kind": "word",
+    "text": "water",
+    "reading": "UO-tır",
+    "meaning": "su",
+    "note": "Round your lips for w. It is not a v.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "window",
+    "kind": "word",
+    "text": "window",
+    "reading": "UİN-dou",
+    "meaning": "pencere",
+    "note": "Round your lips for w. It is not a v.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "three",
+    "kind": "word",
+    "text": "three",
+    "reading": "trii",
+    "meaning": "üç",
+    "note": "Put the tip of your tongue between your teeth for th.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "think",
+    "kind": "word",
+    "text": "think",
+    "reading": "tink",
+    "meaning": "düşünmek",
+    "note": "Put the tip of your tongue between your teeth for th.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "this",
+    "kind": "word",
+    "text": "this",
+    "reading": "dis",
+    "meaning": "bu",
+    "note": "The tongue sits as in think, but the voice is on.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "mother",
+    "kind": "word",
+    "text": "mother",
+    "reading": "MA-dır",
+    "meaning": "anne",
+    "note": "This th sounds as in this.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "know",
+    "kind": "word",
+    "text": "know",
+    "reading": "nou",
+    "meaning": "bilmek",
+    "note": "The k is silent.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "night",
+    "kind": "word",
+    "text": "night",
+    "reading": "nayt",
+    "meaning": "gece",
+    "note": "The gh is silent.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "listen",
+    "kind": "word",
+    "text": "listen",
+    "reading": "Lİ-sın",
+    "meaning": "dinlemek",
+    "note": "The t is silent.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "write",
+    "kind": "word",
+    "text": "write",
+    "reading": "rayt",
+    "meaning": "yazmak",
+    "note": "The w is silent.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "half",
+    "kind": "word",
+    "text": "half",
+    "reading": "haaf",
+    "meaning": "yarım",
+    "note": "The l is silent.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I am ready",
+    "kind": "phrase",
+    "text": "I am ready",
+    "reading": "ay em RE-di",
+    "meaning": "hazırım",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "you are right",
+    "kind": "phrase",
+    "text": "you are right",
+    "reading": "yu ar RAYT",
+    "meaning": "haklısın",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "he is tired",
+    "kind": "phrase",
+    "text": "he is tired",
+    "reading": "hi iz TAY-ırd",
+    "meaning": "o yorgun (erkek)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "she is happy",
+    "kind": "phrase",
+    "text": "she is happy",
+    "reading": "şi iz HE-pi",
+    "meaning": "o mutlu (kadın)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "it is cold",
+    "kind": "phrase",
+    "text": "it is cold",
+    "reading": "it iz KOULD",
+    "meaning": "hava soğuk",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "we are here",
+    "kind": "phrase",
+    "text": "we are here",
+    "reading": "ui ar HİR",
+    "meaning": "buradayız",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "how are you?",
+    "kind": "phrase",
+    "text": "how are you?",
+    "reading": "hau AR yu",
+    "meaning": "nasılsın?",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "my name is Deniz",
+    "kind": "phrase",
+    "text": "my name is Deniz",
+    "reading": "may NEYM iz de-NİZ",
+    "meaning": "benim adım Deniz",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "what is your name?",
+    "kind": "phrase",
+    "text": "what is your name?",
+    "reading": "uat iz yor NEYM",
+    "meaning": "adın ne?",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "nice to meet you",
+    "kind": "phrase",
+    "text": "nice to meet you",
+    "reading": "nays tu MİİT yu",
+    "meaning": "tanıştığımıza memnun oldum",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "where are you from?",
+    "kind": "phrase",
+    "text": "where are you from?",
+    "reading": "uer ar yu FROM",
+    "meaning": "nerelisin?",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I am from Turkey",
+    "kind": "phrase",
+    "text": "I am from Turkey",
+    "reading": "ay em from TÖR-ki",
+    "meaning": "Türkiye’denim",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "a book",
+    "kind": "phrase",
+    "text": "a book",
+    "reading": "ı BUK",
+    "meaning": "bir kitap",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "an apple",
+    "kind": "phrase",
+    "text": "an apple",
+    "reading": "ın E-pıl",
+    "meaning": "bir elma",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "the book",
+    "kind": "phrase",
+    "text": "the book",
+    "reading": "dı BUK",
+    "meaning": "(belirli) kitap",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "the door",
+    "kind": "phrase",
+    "text": "the door",
+    "reading": "dı DOR",
+    "meaning": "(belirli) kapı",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "an hour",
+    "kind": "phrase",
+    "text": "an hour",
+    "reading": "ın AU-ır",
+    "meaning": "bir saat (60 dakika)",
+    "note": "The h is silent, so it starts with a vowel sound.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "a university",
+    "kind": "phrase",
+    "text": "a university",
+    "reading": "ı yu-ni-VÖR-si-ti",
+    "meaning": "bir üniversite",
+    "note": "It starts with the sound y, which isn’t a vowel.",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I drink tea",
+    "kind": "phrase",
+    "text": "I drink tea",
+    "reading": "ay drink Tİİ",
+    "meaning": "çay içerim",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "we speak Turkish",
+    "kind": "phrase",
+    "text": "we speak Turkish",
+    "reading": "ui spiik TÖR-kiş",
+    "meaning": "Türkçe konuşuruz",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "she reads books",
+    "kind": "phrase",
+    "text": "she reads books",
+    "reading": "şi riidz BUKS",
+    "meaning": "o kitap okur (kadın)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "he works here",
+    "kind": "phrase",
+    "text": "he works here",
+    "reading": "hi UÖRKS hir",
+    "meaning": "o burada çalışır (erkek)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "you like music",
+    "kind": "phrase",
+    "text": "you like music",
+    "reading": "yu layk MYU-zik",
+    "meaning": "müzik seversin",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I don't know",
+    "kind": "phrase",
+    "text": "I don't know",
+    "reading": "ay dount NOU",
+    "meaning": "bilmiyorum",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "she doesn't drink coffee",
+    "kind": "phrase",
+    "text": "she doesn't drink coffee",
+    "reading": "şi DA-zınt drink KO-fi",
+    "meaning": "o kahve içmez (kadın)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "do you speak English?",
+    "kind": "phrase",
+    "text": "do you speak English?",
+    "reading": "du yu spiik İNG-liş",
+    "meaning": "İngilizce konuşur musun?",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "does he live here?",
+    "kind": "phrase",
+    "text": "does he live here?",
+    "reading": "daz hi LİV hir",
+    "meaning": "o burada mı yaşıyor? (erkek)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "where do you live?",
+    "kind": "phrase",
+    "text": "where do you live?",
+    "reading": "uer du yu LİV",
+    "meaning": "nerede yaşıyorsun?",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "cat", "kind": "word", "text": "cat", "reading": "ket", "meaning": "kedi", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "house", "kind": "word", "text": "house", "reading": "haus", "meaning": "ev", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "pen", "kind": "word", "text": "pen", "reading": "pen", "meaning": "tükenmez kalem", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "time", "kind": "word", "text": "time", "reading": "taym", "meaning": "zaman", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "question",
+    "kind": "word",
+    "text": "question",
+    "reading": "KUES-çın",
+    "meaning": "soru",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I have a question",
+    "kind": "phrase",
+    "text": "I have a question",
+    "reading": "ay hev ı KUES-çın",
+    "meaning": "bir sorum var",
+    "source": "Tatoeba 378292 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "she has a cat",
+    "kind": "phrase",
+    "text": "she has a cat",
+    "reading": "şi hez ı KET",
+    "meaning": "onun bir kedisi var (kadın)",
+    "source": "Tatoeba 7882964 by shekitten",
+    "reviewed": false
+  },
+  {
+    "id": "he has a big house",
+    "kind": "phrase",
+    "text": "he has a big house",
+    "reading": "hi hez ı big HAUS",
+    "meaning": "onun büyük bir evi var (erkek)",
+    "source": "Tatoeba 13650736 by araneo",
+    "reviewed": false
+  },
+  {
+    "id": "I have two brothers",
+    "kind": "phrase",
+    "text": "I have two brothers",
+    "reading": "ay hev tu BRA-dırz",
+    "meaning": "iki erkek kardeşim var",
+    "source": "Tatoeba 249765 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "do you have a pen?",
+    "kind": "phrase",
+    "text": "do you have a pen?",
+    "reading": "du yu hev ı PEN",
+    "meaning": "tükenmez kalemin var mı?",
+    "source": "Tatoeba 33771 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I don't have time",
+    "kind": "phrase",
+    "text": "I don't have time",
+    "reading": "ay dount hev TAYM",
+    "meaning": "vaktim yok",
+    "source": "Tatoeba 458023 by qcomplex5",
+    "reviewed": false
+  },
+  {"id": "swim", "kind": "word", "text": "swim", "reading": "suim", "meaning": "yüzmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "sleep", "kind": "word", "text": "sleep", "reading": "sliip", "meaning": "uyumak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "help", "kind": "word", "text": "help", "reading": "help", "meaning": "yardım etmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "speak", "kind": "word", "text": "speak", "reading": "spiik", "meaning": "konuşmak", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "I can swim",
+    "kind": "phrase",
+    "text": "I can swim",
+    "reading": "ay ken SUİM",
+    "meaning": "yüzebilirim",
+    "source": "Tatoeba 256178 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "she can speak English",
+    "kind": "phrase",
+    "text": "she can speak English",
+    "reading": "şi ken spiik İNG-liş",
+    "meaning": "o İngilizce konuşabilir (kadın)",
+    "source": "Tatoeba 10801901 by jsannemo",
+    "reviewed": false
+  },
+  {
+    "id": "I can't sleep",
+    "kind": "phrase",
+    "text": "I can't sleep",
+    "reading": "ay kent SLİİP",
+    "meaning": "uyuyamıyorum",
+    "source": "Tatoeba 1189413 by Vortarulo",
+    "reviewed": false
+  },
+  {
+    "id": "can you help me?",
+    "kind": "phrase",
+    "text": "can you help me?",
+    "reading": "ken yu HELP mi",
+    "meaning": "bana yardım edebilir misin?",
+    "source": "Tatoeba 434410 by lukaszpp",
+    "reviewed": false
+  },
+  {
+    "id": "can I come in?",
+    "kind": "phrase",
+    "text": "can I come in?",
+    "reading": "ken ay kam İN",
+    "meaning": "girebilir miyim?",
+    "source": "Tatoeba 427920 by CK",
+    "reviewed": false
+  },
+  {"id": "read", "kind": "word", "text": "read", "reading": "riid", "meaning": "okumak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "work", "kind": "word", "text": "work", "reading": "uörk", "meaning": "çalışmak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "rain", "kind": "word", "text": "rain", "reading": "reyn", "meaning": "yağmur", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "eat", "kind": "word", "text": "eat", "reading": "iit", "meaning": "yemek yemek", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "I'm working",
+    "kind": "phrase",
+    "text": "I'm working",
+    "reading": "aym UÖR-king",
+    "meaning": "çalışıyorum",
+    "source": "Tatoeba 2111668 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I am reading a book",
+    "kind": "phrase",
+    "text": "I am reading a book",
+    "reading": "ay em RİI-ding ı BUK",
+    "meaning": "kitap okuyorum",
+    "source": "Tatoeba 322105 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "it is raining",
+    "kind": "phrase",
+    "text": "it is raining",
+    "reading": "it iz REY-ning",
+    "meaning": "yağmur yağıyor",
+    "source": "Tatoeba 1862 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "she is sleeping",
+    "kind": "phrase",
+    "text": "she is sleeping",
+    "reading": "şi iz SLİİ-ping",
+    "meaning": "o uyuyor (kadın)",
+    "source": "Tatoeba 7213191 by TracyPoff",
+    "reviewed": false
+  },
+  {
+    "id": "what are you doing?",
+    "kind": "phrase",
+    "text": "what are you doing?",
+    "reading": "uat ar yu DU-ing",
+    "meaning": "ne yapıyorsun?",
+    "source": "Tatoeba 16492 by CK",
+    "reviewed": false
+  },
+  {"id": "table", "kind": "word", "text": "table", "reading": "TEY-bıl", "meaning": "masa", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "under", "kind": "word", "text": "under", "reading": "AN-dır", "meaning": "altında", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "bank", "kind": "word", "text": "bank", "reading": "benk", "meaning": "banka", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "near", "kind": "word", "text": "near", "reading": "nir", "meaning": "yakınında", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "there is no water",
+    "kind": "phrase",
+    "text": "there is no water",
+    "reading": "der iz nou UO-tır",
+    "meaning": "su yok",
+    "source": "Tatoeba 270745 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "there is a cat on the table",
+    "kind": "phrase",
+    "text": "there is a cat on the table",
+    "reading": "der iz ı KET on dı TEY-bıl",
+    "meaning": "masanın üstünde bir kedi var",
+    "source": "Tatoeba 3688329 by tom0483",
+    "reviewed": false
+  },
+  {
+    "id": "there is a cat under the table",
+    "kind": "phrase",
+    "text": "there is a cat under the table",
+    "reading": "der iz ı KET an-dır dı TEY-bıl",
+    "meaning": "masanın altında bir kedi var",
+    "source": "Tatoeba 6889801 by quagliarella",
+    "reviewed": false
+  },
+  {
+    "id": "is there a bank near here?",
+    "kind": "phrase",
+    "text": "is there a bank near here?",
+    "reading": "iz der ı BENK nir hir",
+    "meaning": "buraya yakın bir banka var mı?",
+    "source": "Tatoeba 57186 by CK",
+    "reviewed": false
+  },
+  {"id": "bread", "kind": "word", "text": "bread", "reading": "bred", "meaning": "ekmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "milk", "kind": "word", "text": "milk", "reading": "milk", "meaning": "süt", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "coffee", "kind": "word", "text": "coffee", "reading": "KO-fi", "meaning": "kahve", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "bill", "kind": "word", "text": "bill", "reading": "bil", "meaning": "hesap", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "I'm hungry",
+    "kind": "phrase",
+    "text": "I'm hungry",
+    "reading": "aym HANG-ri",
+    "meaning": "acıktım",
+    "source": "Tatoeba 404096 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I'm thirsty",
+    "kind": "phrase",
+    "text": "I'm thirsty",
+    "reading": "aym TÖR-sti",
+    "meaning": "susadım",
+    "source": "Tatoeba 1814 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I'd like a coffee",
+    "kind": "phrase",
+    "text": "I'd like a coffee",
+    "reading": "ayd layk ı KO-fi",
+    "meaning": "bir kahve istiyorum",
+    "source": "Tatoeba 5166559 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "the bill, please",
+    "kind": "phrase",
+    "text": "the bill, please",
+    "reading": "dı BİL pliiz",
+    "meaning": "hesap lütfen",
+    "source": "Tatoeba 462578 by lukaszpp",
+    "reviewed": false
+  },
+  {
+    "id": "I would like some water",
+    "kind": "phrase",
+    "text": "I would like some water",
+    "reading": "ay vud layk sam UO-tır",
+    "meaning": "biraz su istiyorum",
+    "source": "Tatoeba 10701257 by AlanF_US",
+    "reviewed": false
+  },
+  {
+    "id": "would you like some coffee?",
+    "kind": "phrase",
+    "text": "would you like some coffee?",
+    "reading": "vud yu layk sam KO-fi",
+    "meaning": "biraz kahve ister misin?",
+    "source": "Tatoeba 62220 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "Monday",
+    "kind": "word",
+    "text": "Monday",
+    "reading": "MAN-dey",
+    "meaning": "pazartesi",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "Friday", "kind": "word", "text": "Friday", "reading": "FRAY-dey", "meaning": "cuma", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "today", "kind": "word", "text": "today", "reading": "tı-DEY", "meaning": "bugün", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "tomorrow",
+    "kind": "word",
+    "text": "tomorrow",
+    "reading": "tı-MO-rou",
+    "meaning": "yarın",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "early", "kind": "word", "text": "early", "reading": "ÖR-li", "meaning": "erken", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "see you tomorrow",
+    "kind": "phrase",
+    "text": "see you tomorrow",
+    "reading": "sii yu tı-MO-rou",
+    "meaning": "yarın görüşürüz",
+    "source": "Tatoeba 497969 by CM",
+    "reviewed": false
+  },
+  {
+    "id": "see you on Monday",
+    "kind": "phrase",
+    "text": "see you on Monday",
+    "reading": "sii yu on MAN-dey",
+    "meaning": "pazartesi günü görüşürüz",
+    "source": "Tatoeba 2648461 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "what time is it?",
+    "kind": "phrase",
+    "text": "what time is it?",
+    "reading": "uat TAYM iz it",
+    "meaning": "saat kaç?",
+    "source": "Tatoeba 428402 by laofmoonster",
+    "reviewed": false
+  },
+  {
+    "id": "it's seven o'clock",
+    "kind": "phrase",
+    "text": "it's seven o'clock",
+    "reading": "its SE-vın ı KLOK",
+    "meaning": "saat yedi",
+    "source": "Tatoeba 875819 by CM",
+    "reviewed": false
+  },
+  {
+    "id": "I get up early",
+    "kind": "phrase",
+    "text": "I get up early",
+    "reading": "ay get ap ÖR-li",
+    "meaning": "erken kalkarım",
+    "source": "Tatoeba 2266968 by _undertoad",
+    "reviewed": false
+  },
+  {
+    "id": "I get up at six",
+    "kind": "phrase",
+    "text": "I get up at six",
+    "reading": "ay get ap et SİKS",
+    "meaning": "altıda kalkarım",
+    "source": "Tatoeba 321577 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "yesterday",
+    "kind": "word",
+    "text": "yesterday",
+    "reading": "YES-tır-dey",
+    "meaning": "dün",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "happy", "kind": "word", "text": "happy", "reading": "HE-pi", "meaning": "mutlu", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "tired", "kind": "word", "text": "tired", "reading": "TAY-ırd", "meaning": "yorgun", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "I was tired",
+    "kind": "phrase",
+    "text": "I was tired",
+    "reading": "ay uoz TAY-ırd",
+    "meaning": "yorgundum",
+    "source": "Tatoeba 261394 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "she was happy",
+    "kind": "phrase",
+    "text": "she was happy",
+    "reading": "şi uoz HE-pi",
+    "meaning": "o mutluydu (kadın)",
+    "source": "Tatoeba 11377110 by Amastan",
+    "reviewed": false
+  },
+  {
+    "id": "it was cold yesterday",
+    "kind": "phrase",
+    "text": "it was cold yesterday",
+    "reading": "it uoz KOULD yes-tır-dey",
+    "meaning": "dün hava soğuktu",
+    "source": "Tatoeba 244508 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "where were you?",
+    "kind": "phrase",
+    "text": "where were you?",
+    "reading": "uer uör YU",
+    "meaning": "neredeydin?",
+    "source": "Tatoeba 16486 by CK",
+    "reviewed": false
+  },
+  {"id": "saw", "kind": "word", "text": "saw", "reading": "soo", "meaning": "gördüm, gördü", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "went",
+    "kind": "word",
+    "text": "went",
+    "reading": "uent",
+    "meaning": "gittim, gitti",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "bought",
+    "kind": "word",
+    "text": "bought",
+    "reading": "boot",
+    "meaning": "satın aldım, aldı",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "did", "kind": "word", "text": "did", "reading": "did", "meaning": "yaptım, yaptı", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "we went home",
+    "kind": "phrase",
+    "text": "we went home",
+    "reading": "ui uent HOUM",
+    "meaning": "eve gittik",
+    "source": "Tatoeba 7449055 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I bought a book",
+    "kind": "phrase",
+    "text": "I bought a book",
+    "reading": "ay boot ı BUK",
+    "meaning": "bir kitap aldım",
+    "source": "Tatoeba 256043 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I saw him yesterday",
+    "kind": "phrase",
+    "text": "I saw him yesterday",
+    "reading": "ay SOO him yes-tır-dey",
+    "meaning": "onu dün gördüm (erkek)",
+    "source": "Tatoeba 6133842 by Blabla",
+    "reviewed": false
+  },
+  {
+    "id": "I didn't know",
+    "kind": "phrase",
+    "text": "I didn't know",
+    "reading": "ay Dİ-dınt nou",
+    "meaning": "bilmiyordum",
+    "source": "Tatoeba 2245692 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "did you eat?",
+    "kind": "phrase",
+    "text": "did you eat?",
+    "reading": "did yu İİT",
+    "meaning": "yemek yedin mi?",
+    "source": "Tatoeba 9606050 by megamanenm",
+    "reviewed": false
+  },
+  {
+    "id": "what did you do yesterday?",
+    "kind": "phrase",
+    "text": "what did you do yesterday?",
+    "reading": "uat did yu DU yes-tır-dey",
+    "meaning": "dün ne yaptın?",
+    "source": "Tatoeba 70131 by CK",
+    "reviewed": false
+  },
+  {"id": "go", "kind": "word", "text": "go", "reading": "gou", "meaning": "gitmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "soon", "kind": "word", "text": "soon", "reading": "suun", "meaning": "yakında", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "later",
+    "kind": "word",
+    "text": "later",
+    "reading": "LEY-tır",
+    "meaning": "daha sonra",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "we'll see",
+    "kind": "phrase",
+    "text": "we'll see",
+    "reading": "uil Sİİ",
+    "meaning": "göreceğiz",
+    "source": "Tatoeba 2203796 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I won't go",
+    "kind": "phrase",
+    "text": "I won't go",
+    "reading": "ay uount GOU",
+    "meaning": "gitmeyeceğim",
+    "source": "Tatoeba 2247629 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I will help you",
+    "kind": "phrase",
+    "text": "I will help you",
+    "reading": "ay uil HELP yu",
+    "meaning": "sana yardım edeceğim",
+    "source": "Tatoeba 880650 by CC",
+    "reviewed": false
+  },
+  {
+    "id": "it will rain tomorrow",
+    "kind": "phrase",
+    "text": "it will rain tomorrow",
+    "reading": "it uil REYN tı-mo-rou",
+    "meaning": "yarın yağmur yağacak",
+    "source": "Tatoeba 1345228 by Chrikaru",
+    "reviewed": false
+  },
+  {
+    "id": "what will you do?",
+    "kind": "phrase",
+    "text": "what will you do?",
+    "reading": "uat uil yu DU",
+    "meaning": "ne yapacaksın?",
+    "source": "Tatoeba 533171 by darinmex",
+    "reviewed": false
+  },
+  {"id": "left", "kind": "word", "text": "left", "reading": "left", "meaning": "sol", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "right", "kind": "word", "text": "right", "reading": "rayt", "meaning": "sağ", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "station",
+    "kind": "word",
+    "text": "station",
+    "reading": "STEY-şın",
+    "meaning": "istasyon",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "far", "kind": "word", "text": "far", "reading": "faar", "meaning": "uzak", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "turn left",
+    "kind": "phrase",
+    "text": "turn left",
+    "reading": "törn LEFT",
+    "meaning": "sola dön",
+    "source": "Tatoeba 2158930 by faraway9911",
+    "reviewed": false
+  },
+  {
+    "id": "turn right",
+    "kind": "phrase",
+    "text": "turn right",
+    "reading": "törn RAYT",
+    "meaning": "sağa dön",
+    "source": "Tatoeba 464290 by lukaszpp",
+    "reviewed": false
+  },
+  {
+    "id": "go straight",
+    "kind": "phrase",
+    "text": "go straight",
+    "reading": "gou STREYT",
+    "meaning": "düz git",
+    "source": "Tatoeba 6619660 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "where is the station?",
+    "kind": "phrase",
+    "text": "where is the station?",
+    "reading": "uer iz dı STEY-şın",
+    "meaning": "istasyon nerede?",
+    "source": "Tatoeba 544611 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "is it far from here?",
+    "kind": "phrase",
+    "text": "is it far from here?",
+    "reading": "iz it FAAR from hir",
+    "meaning": "buradan uzak mı?",
+    "source": "Tatoeba 1651 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "how do I get there?",
+    "kind": "phrase",
+    "text": "how do I get there?",
+    "reading": "hau du ay GET der",
+    "meaning": "oraya nasıl giderim?",
+    "source": "Tatoeba 4135169 by CK",
+    "reviewed": false
+  },
+  {"id": "cheap", "kind": "word", "text": "cheap", "reading": "çiip", "meaning": "ucuz", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "expensive",
+    "kind": "word",
+    "text": "expensive",
+    "reading": "ik-SPEN-siv",
+    "meaning": "pahalı",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "shop", "kind": "word", "text": "shop", "reading": "şop", "meaning": "dükkân", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "money", "kind": "word", "text": "money", "reading": "MA-ni", "meaning": "para", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "I'll take it",
+    "kind": "phrase",
+    "text": "I'll take it",
+    "reading": "ayl TEYK it",
+    "meaning": "bunu alıyorum",
+    "source": "Tatoeba 54925 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I'm just looking",
+    "kind": "phrase",
+    "text": "I'm just looking",
+    "reading": "aym cast LU-king",
+    "meaning": "sadece bakıyorum",
+    "source": "Tatoeba 499998 by drnm2",
+    "reviewed": false
+  },
+  {
+    "id": "it's too expensive",
+    "kind": "phrase",
+    "text": "it's too expensive",
+    "reading": "its tuu ik-SPEN-siv",
+    "meaning": "çok pahalı",
+    "source": "Tatoeba 276955 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "how much is this?",
+    "kind": "phrase",
+    "text": "how much is this?",
+    "reading": "hau MAÇ iz dis",
+    "meaning": "bu ne kadar?",
+    "source": "Tatoeba 925040 by zvaigzne",
+    "reviewed": false
+  },
+  {
+    "id": "how much does it cost?",
+    "kind": "phrase",
+    "text": "how much does it cost?",
+    "reading": "hau maç daz it KOST",
+    "meaning": "fiyatı ne kadar?",
+    "source": "Tatoeba 436193 by lukaszpp",
+    "reviewed": false
+  },
+  {
+    "id": "this one is cheaper",
+    "kind": "phrase",
+    "text": "this one is cheaper",
+    "reading": "dis uan iz ÇİI-pır",
+    "meaning": "bu daha ucuz",
+    "source": "Tatoeba 6357393 by CK",
+    "reviewed": false
+  },
+  {"id": "train", "kind": "word", "text": "train", "reading": "treyn", "meaning": "tren", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ticket", "kind": "word", "text": "ticket", "reading": "Tİ-kıt", "meaning": "bilet", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "leave",
+    "kind": "word",
+    "text": "leave",
+    "reading": "liiv",
+    "meaning": "ayrılmak, kalkmak",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "buy", "kind": "word", "text": "buy", "reading": "bay", "meaning": "satın almak", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "say it again",
+    "kind": "phrase",
+    "text": "say it again",
+    "reading": "sey it ı-GEN",
+    "meaning": "bir daha söyle",
+    "source": "Tatoeba 2249856 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I don't understand",
+    "kind": "phrase",
+    "text": "I don't understand",
+    "reading": "ay dount an-dır-STEND",
+    "meaning": "anlamıyorum",
+    "source": "Tatoeba 376611 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "what does this mean?",
+    "kind": "phrase",
+    "text": "what does this mean?",
+    "reading": "uat daz dis MİİN",
+    "meaning": "bu ne demek?",
+    "source": "Tatoeba 464566 by lukaszpp",
+    "reviewed": false
+  },
+  {
+    "id": "I missed the train",
+    "kind": "phrase",
+    "text": "I missed the train",
+    "reading": "ay MİST dı treyn",
+    "meaning": "treni kaçırdım",
+    "source": "Tatoeba 506844 by darinmex",
+    "reviewed": false
+  },
+  {
+    "id": "when does the train leave?",
+    "kind": "phrase",
+    "text": "when does the train leave?",
+    "reading": "uen daz dı treyn LİİV",
+    "meaning": "tren ne zaman kalkıyor?",
+    "source": "Tatoeba 9199663 by sundown",
+    "reviewed": false
+  },
+  {
+    "id": "where can I buy a ticket?",
+    "kind": "phrase",
+    "text": "where can I buy a ticket?",
+    "reading": "uer ken ay bay ı Tİ-kıt",
+    "meaning": "nereden bilet alabilirim?",
+    "source": "Tatoeba 24537 by CK",
+    "reviewed": false
+  },
+  {"id": "want", "kind": "word", "text": "want", "reading": "uont", "meaning": "istemek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "dance", "kind": "word", "text": "dance", "reading": "dens", "meaning": "dans etmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "need",
+    "kind": "word",
+    "text": "need",
+    "reading": "niid",
+    "meaning": "ihtiyaç duymak",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I want to sleep",
+    "kind": "phrase",
+    "text": "I want to sleep",
+    "reading": "ay uont tu SLİİP",
+    "meaning": "uyumak istiyorum",
+    "source": "Tatoeba 5111920 by WM3DAS",
+    "reviewed": false
+  },
+  {
+    "id": "I want to go home",
+    "kind": "phrase",
+    "text": "I want to go home",
+    "reading": "ay uont tu gou HOUM",
+    "meaning": "eve gitmek istiyorum",
+    "source": "Tatoeba 256506 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I like to read",
+    "kind": "phrase",
+    "text": "I like to read",
+    "reading": "ay layk tu RİİD",
+    "meaning": "okumayı severim",
+    "source": "Tatoeba 2164515 by CM",
+    "reviewed": false
+  },
+  {
+    "id": "do you want to dance?",
+    "kind": "phrase",
+    "text": "do you want to dance?",
+    "reading": "du yu uont tu DENS",
+    "meaning": "dans etmek ister misin?",
+    "source": "Tatoeba 2275790 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "what do you want to eat?",
+    "kind": "phrase",
+    "text": "what do you want to eat?",
+    "reading": "uat du yu uont tu İİT",
+    "meaning": "ne yemek istiyorsun?",
+    "source": "Tatoeba 372015 by saeb",
+    "reviewed": false
+  },
+  {
+    "id": "I need help",
+    "kind": "phrase",
+    "text": "I need help",
+    "reading": "ay niid HELP",
+    "meaning": "yardıma ihtiyacım var",
+    "source": "Tatoeba 2795088 by megamanenm",
+    "reviewed": false
+  },
+  {"id": "rest", "kind": "word", "text": "rest", "reading": "rest", "meaning": "dinlenmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "doctor",
+    "kind": "word",
+    "text": "doctor",
+    "reading": "DOK-tır",
+    "meaning": "doktor",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "sick", "kind": "word", "text": "sick", "reading": "sik", "meaning": "hasta", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "headache",
+    "kind": "word",
+    "text": "headache",
+    "reading": "HE-deyk",
+    "meaning": "baş ağrısı",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "I feel sick",
+    "kind": "phrase",
+    "text": "I feel sick",
+    "reading": "ay fiil SİK",
+    "meaning": "kendimi hasta hissediyorum",
+    "source": "Tatoeba 759379 by vgigregg",
+    "reviewed": false
+  },
+  {
+    "id": "I have a headache",
+    "kind": "phrase",
+    "text": "I have a headache",
+    "reading": "ay hev ı HE-deyk",
+    "meaning": "başım ağrıyor",
+    "source": "Tatoeba 1712 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "call a doctor",
+    "kind": "phrase",
+    "text": "call a doctor",
+    "reading": "kool ı DOK-tır",
+    "meaning": "bir doktor çağır",
+    "source": "Tatoeba 2245023 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "you should rest",
+    "kind": "phrase",
+    "text": "you should rest",
+    "reading": "yu şud REST",
+    "meaning": "dinlenmelisin",
+    "source": "Tatoeba 2255219 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I have to go",
+    "kind": "phrase",
+    "text": "I have to go",
+    "reading": "ay hev tu GOU",
+    "meaning": "gitmem lazım",
+    "source": "Tatoeba 1887384 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "you don't have to go",
+    "kind": "phrase",
+    "text": "you don't have to go",
+    "reading": "yu dount HEV tu gou",
+    "meaning": "gitmek zorunda değilsin",
+    "source": "Tatoeba 2283652 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "older",
+    "kind": "word",
+    "text": "older",
+    "reading": "OUL-dır",
+    "meaning": "daha yaşlı, daha eski",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "taller",
+    "kind": "word",
+    "text": "taller",
+    "reading": "TOO-lır",
+    "meaning": "daha uzun boylu",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "better",
+    "kind": "word",
+    "text": "better",
+    "reading": "BE-tır",
+    "meaning": "daha iyi",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {"id": "best", "kind": "word", "text": "best", "reading": "best", "meaning": "en iyi", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "this is better",
+    "kind": "phrase",
+    "text": "this is better",
+    "reading": "dis iz BE-tır",
+    "meaning": "bu daha iyi",
+    "source": "Tatoeba 2233659 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "he is the best",
+    "kind": "phrase",
+    "text": "he is the best",
+    "reading": "hi iz dı BEST",
+    "meaning": "o en iyisi (erkek)",
+    "source": "Tatoeba 12452183 by Orange",
+    "reviewed": false
+  },
+  {
+    "id": "he's taller than me",
+    "kind": "phrase",
+    "text": "he's taller than me",
+    "reading": "hiz TOO-lır den mi",
+    "meaning": "o benden daha uzun (erkek)",
+    "source": "Tatoeba 749281 by Serhiy",
+    "reviewed": false
+  },
+  {
+    "id": "she is older than me",
+    "kind": "phrase",
+    "text": "she is older than me",
+    "reading": "şi iz OUL-dır den mi",
+    "meaning": "o benden yaşça büyük (kadın)",
+    "source": "Tatoeba 12638033 by anzart",
+    "reviewed": false
+  },
+  {"id": "snow", "kind": "word", "text": "snow", "reading": "snou", "meaning": "kar", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "key", "kind": "word", "text": "key", "reading": "kii", "meaning": "anahtar", "source": "Written for ForceLanguage", "reviewed": false},
+  {
+    "id": "never",
+    "kind": "word",
+    "text": "never",
+    "reading": "NE-vır",
+    "meaning": "hiçbir zaman",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "ever",
+    "kind": "word",
+    "text": "ever",
+    "reading": "E-vır",
+    "meaning": "hiç (soruda)",
+    "source": "Written for ForceLanguage",
+    "reviewed": false
+  },
+  {
+    "id": "have you eaten?",
+    "kind": "phrase",
+    "text": "have you eaten?",
+    "reading": "hev yu İİ-tın",
+    "meaning": "yemeğini yedin mi?",
+    "source": "Tatoeba 953286 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I have lost my key",
+    "kind": "phrase",
+    "text": "I have lost my key",
+    "reading": "ay hev LOST may kii",
+    "meaning": "anahtarımı kaybettim",
+    "source": "Tatoeba 257266 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "I've never seen snow",
+    "kind": "phrase",
+    "text": "I've never seen snow",
+    "reading": "ayv NE-vır siin SNOU",
+    "meaning": "hiç kar görmedim",
+    "source": "Tatoeba 8916867 by CK",
+    "reviewed": false
+  },
+  {
+    "id": "have you ever been to London?",
+    "kind": "phrase",
+    "text": "have you ever been to London?",
+    "reading": "hev yu E-vır biin tu LAN-dın",
+    "meaning": "hiç Londra’da bulundun mu?",
+    "source": "Tatoeba 1526432 by pauldhunt",
+    "reviewed": false
+  }
 ]

@@ -46,9 +46,12 @@ export function speak(text: string, lang: string): void {
   }
 }
 
+/** Whether words of this language are heard now. */
+export const audible = (lang: string) => !isMuted() && !!voiceFor(lang);
+
 /** Says it again. There is none where it could say nothing. */
 export function hearButton(text: string, lang: string): HTMLElement | null {
-  if (!voiceFor(lang) || isMuted()) return null;
+  if (!audible(lang)) return null;
   const button = h('button', { type: 'button', class: 'icon hear', 'data-press': true, 'aria-label': t().lesson.hear, onclick: () => speak(text, lang) });
   button.append(svg(WAVES, { width: 2.4 }));
   return button;

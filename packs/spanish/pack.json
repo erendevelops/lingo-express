@@ -4,41 +4,11 @@
   "language": "Spanish",
   "lang": "es",
   "glyph": "ñ",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "CC BY-NC-SA 4.0",
-  "plannedRides": 30,
-  "units": [
-    "first-words"
-  ],
-  "comingLater": [
-    {
-      "unit": "People and Food",
-      "stops": [
-        "Ser",
-        "Estar",
-        "Family",
-        "Food"
-      ]
-    },
-    {
-      "unit": "Getting Around",
-      "stops": [
-        "Streets",
-        "Tickets",
-        "Days"
-      ]
-    }
-  ],
-  "features": {
-    "tracing": false
-  },
-  "theme": {
-    "colour": "#ff8a5c",
-    "press": "#ee7747",
-    "paper": "#e4eef5",
-    "paper2": "#c4d7e4",
-    "hatch": "rgba(30,90,140,.11)",
-    "radius": 8,
-    "scenery": "olives"
-  }
+  "plannedRides": 40,
+  "units": ["first-words", "people", "around", "every-day"],
+  "comingLater": [{"unit": "Further On", "stops": ["Había", "Mañana iré", "Ojalá"]}],
+  "features": {"tracing": false},
+  "theme": {"colour": "#ff8a5c", "press": "#ee7747", "paper": "#e4eef5", "paper2": "#c4d7e4", "hatch": "rgba(30,90,140,.11)", "radius": 8, "scenery": "olives"}
 }

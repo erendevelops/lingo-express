@@ -97,15 +97,16 @@ describe('the Line Map', () => {
       test(`lays out every stop of the ${line} line at ${size.join('x')} with nothing on anything else`, async (t) => {
         const { app } = await start(t, { state: free(line), size, reducedMotion: true });
         await open(app, 'map');
-        assert.equal(await count(app, '.mstop'), { japanese: 32, spanish: 12, english: 15 }[line]);
-        if (line === 'japanese') assert.equal(await count(app, '.mstop:not(.coming)'), 18);
+        assert.equal(await count(app, '.mstop'), { japanese: 53, spanish: 25, english: 27 }[line]);
+        if (line === 'japanese') assert.equal(await count(app, '.mstop:not(.coming)'), 48);
         assert.deepEqual(await app.js(CLASHES), []);
         const rows = await app.js<number[][]>(ROWS);
+        const longest = rows.reduce((a, b) => (b.length > a.length ? b : a));
         for (const [i, row] of rows.entries()) {
           assert.ok(row.length <= 8, `${row.length} stops in a row`);
-          // Every row is read from left to right, and its stops stand under those of the first.
+          // Every row is read from left to right, and its stops stand in the same columns.
           assert.deepEqual(row, [...row].sort((a, b) => a - b), `row ${i}`);
-          row.forEach((x, n) => assert.ok(Math.abs(x - rows[0]![n]!) < 1, `row ${i}, stop ${n}`));
+          row.forEach((x, n) => assert.ok(Math.abs(x - longest[n]!) < 1, `row ${i}, stop ${n}`));
         }
         await assertSound(app);
       });
@@ -119,7 +120,7 @@ describe('the Line Map', () => {
     await heading(app, 'Japanese Line');
     assert.match(await read(app, '.page'), UNCHECKED);
     // Only what is built is promised.
-    assert.equal(await read(app, '.head p'), '18 stops ready, more to come. Pick a stop to see what it teaches.');
+    assert.equal(await read(app, '.head p'), '48 stops ready, more to come. Pick a stop to see what it teaches.');
 
     // The current stop is picked first.
     const picked = () => app.js<string>(`document.querySelector('.mstop[aria-pressed=true]').dataset.stop`);
@@ -151,11 +152,11 @@ describe('the Line Map', () => {
       return stop.top >= page.top - 1 && stop.bottom <= info.top + 1 && info.bottom <= innerHeight + 1;
     })()`;
     await app.key('End');
-    assert.equal(await picked(), '31');
-    assert.match(await read(app, '.info'), /Travel.*Not built yet/);
+    assert.equal(await picked(), '52');
+    assert.match(await read(app, '.info'), /とき.*Not built yet/);
     await app.wait(visible);
     await app.key('ArrowRight');
-    assert.equal(await picked(), '31', 'the end of the line');
+    assert.equal(await picked(), '52', 'the end of the line');
     await app.key('Home');
     assert.equal(await picked(), '0');
     assert.match(await read(app, '.info'), /The five vowels.*Passed\. /);
@@ -184,6 +185,7 @@ async function longNames(t: TestContext) {
   const json = async (name: string) => JSON.parse(await readFile(join(real, name), 'utf8'));
   const manifest = await json('pack.json');
   manifest.comingLater = [];
+  manifest.units = ['first-words'];
   const unit = await json('units/first-words.json');
   unit.name = 'The very first words that anybody arriving in an unfamiliar town would want to have ready';
   unit.stops.forEach((stop: { name: string; title: string }, i: number) => {
@@ -192,7 +194,8 @@ async function longNames(t: TestContext) {
   });
   await writeFile(join(made, 'pack.json'), JSON.stringify(manifest));
   await writeFile(join(made, 'units', 'first-words.json'), JSON.stringify(unit));
-  await writeFile(join(made, 'items.json'), await readFile(join(real, 'items.json')));
+  const taught = new Set(unit.stops.flatMap((stop: { items: string[] }) => stop.items));
+  await writeFile(join(made, 'items.json'), JSON.stringify((await json('items.json')).filter((item: { id: string }) => taught.has(item.id))));
   return packs;
 }
 
@@ -215,7 +218,7 @@ describe('the Line Map, further', () => {
   /** A learner at the last stop that is built, far down the line. */
   const late = () => {
     const state = learner();
-    state.lines.japanese!.stop = 17;
+    state.lines.japanese!.stop = 47;
     return state;
   };
 
@@ -225,7 +228,7 @@ describe('the Line Map, further', () => {
       const { app } = await start(t, { state: late(), size: [760, height], reducedMotion: true });
       await app.wait(phase('due'));
       await visit(app, 'map');
-      assert.equal(await app.js(`document.querySelector('.mstop.next').dataset.stop`), '17');
+      assert.equal(await app.js(`document.querySelector('.mstop.next').dataset.stop`), '47');
       await app.wait(inView('.mstop.next'));
     });
   }

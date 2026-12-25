@@ -101,8 +101,8 @@ export async function type(app: Driver, answer: string) {
 export async function answer(app: Driver, line: Line, right = true, pack: Pack = packs[line]) {
   const s = await screen(app);
   const item = pack.items[s.item]!;
-  if (s.type === 'recognise' || s.type === 'meaning' || s.type === 'recall') {
-    const good = s.type === 'recognise' ? item.reading : s.type === 'recall' ? item.text : item.meaning;
+  if (s.type === 'recognise' || s.type === 'meaning' || s.type === 'recall' || s.type === 'listen') {
+    const good = s.type === 'recognise' ? item.reading : s.type === 'recall' || s.type === 'listen' ? item.text : item.meaning;
     const options = await app.js<string[]>(`[...document.querySelectorAll('.choice strong')].map((each) => each.textContent)`);
     await app.click(`.choice[data-key="${1 + options.findIndex((each) => (each === good) === right)}"]`);
   } else if (s.type === 'trace') {

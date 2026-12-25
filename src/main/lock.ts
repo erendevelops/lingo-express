@@ -66,20 +66,21 @@ export function setAside(mode: Mode, win: BrowserWindow) {
   if (!mode.offscreen && win.isVisible()) win.minimize();
 }
 
-export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSettings'>, on: boolean, appPath: string) {
+/** `program` is what Electron has to be told to run: the project folder, and nothing once the app is installed. */
+export function setStartup(mode: Mode, app: Pick<Electron.App, 'setLoginItemSettings'>, on: boolean, program: string[]) {
   if (!mode.takeOver) return;
   // Electron quotes each of these itself. Quoted here as well, the path would not be found.
-  app.setLoginItemSettings({ openAtLogin: on, args: [appPath, '--background'] });
+  app.setLoginItemSettings({ openAtLogin: on, args: [...program, '--background'] });
 }
 
 /**
  * Writes the startup entry again, for an app that is to start with Windows: the one that is there can be
  * from an older version, or from before the folder was moved. One turned off in Task Manager stays off.
  */
-export function keepStartup(mode: Mode, app: Pick<Electron.App, 'getLoginItemSettings' | 'setLoginItemSettings'>, appPath: string) {
+export function keepStartup(mode: Mode, app: Pick<Electron.App, 'getLoginItemSettings' | 'setLoginItemSettings'>, program: string[]) {
   if (!mode.takeOver) return;
   const enabled = !app.getLoginItemSettings().launchItems.some((item) => !item.enabled);
-  app.setLoginItemSettings({ openAtLogin: true, enabled, args: [appPath, '--background'] });
+  app.setLoginItemSettings({ openAtLogin: true, enabled, args: [...program, '--background'] });
 }
 
 export interface Takeover {

@@ -9,6 +9,14 @@ import type { Item, Pack, Step } from '../src/shared/types.ts';
 
 const packDir = (name: string) => join(import.meta.dirname, '..', 'packs', name);
 const load = (name: string) => readPack(packDir(name));
+/** The first unit of a course, as a course of its own. Its words are all written down in this file. */
+async function beginning(name: string): Promise<Pack> {
+  const pack = await load(name);
+  const units = pack.units.slice(0, 1);
+  const own = new Set(units.flatMap((unit) => unit.stops.flatMap((stop) => stop.items)));
+  const only = <T>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([id]) => own.has(id)));
+  return { ...pack, units, items: only(pack.items), strokes: only(pack.strokes) };
+}
 const json = async (...path: string[]) => JSON.parse(await readFile(join(...path), 'utf8'));
 
 // Hepburn, written out here independently of the pack.
@@ -62,7 +70,7 @@ for (const name of ['japanese', 'spanish', 'english']) {
   });
 
   test(`${name}: the steps of each stop are grouped by exercise`, async () => {
-    const order = ['trace', 'recognise', 'meaning', 'build', 'read', 'order'];
+    const order = ['trace', 'recognise', 'meaning', 'build', 'listen', 'read', 'order'];
     for (const stop of allStops(await load(name))) {
       // Building and recalling are asked of different words, and may take turns.
       const found = stop.steps.map((step) => order.indexOf(step.type === 'recall' ? 'build' : step.type));
@@ -74,12 +82,12 @@ for (const name of ['japanese', 'spanish', 'english']) {
     const pack = await load(name);
     assert.ok(items(pack).every((item) => item.reviewed === false && item.id === item.text));
     const used = new Set(steps(pack).map((step) => step.item));
-    assert.deepEqual(items(pack).filter((item) => !used.has(item.id)).map((item) => item.id), name === 'japanese' ? ['っ'] : []);
+    assert.deepEqual(items(pack).filter((item) => !used.has(item.id)).map((item) => item.id), name === 'japanese' ? ['っ', 'ー', 'ッ'] : []);
   });
 }
 
 test('japanese: hiragana has all base, voiced and joined characters and the small tsu', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   assert.equal(BASE.length, 46);
   assert.equal(VOICED.length, 25);
   assert.equal(JOINED.length, 33);
@@ -90,7 +98,7 @@ test('japanese: hiragana has all base, voiced and joined characters and the smal
 });
 
 test('japanese: other common spellings of characters are accepted', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   const expected: [string, string][] = [['し', 'si'], ['ち', 'ti'], ['つ', 'tu'], ['ふ', 'hu'], ['じ', 'zi'], ['ぢ', 'di'], ['づ', 'du'], ['を', 'wo'], ['ん', 'nn']];
   for (const [text, romaji] of expected) assert.ok(pack.items[text]?.accept?.includes(romaji), `${text} accepts ${romaji}`);
 });
@@ -104,7 +112,7 @@ const STROKE_COUNTS = Object.fromEntries(
 );
 
 test('japanese: single characters have strokes and are traced, joined sounds are only recognised', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   for (const [text] of [...BASE, ...VOICED]) {
     assert.ok((pack.strokes[text]?.length ?? 0) > 0, `strokes for ${text}`);
     assert.deepEqual(steps(pack).filter((step) => step.item === text && step.type !== 'build').map((step) => step.type), ['trace', 'recognise'], text);
@@ -115,7 +123,7 @@ test('japanese: single characters have strokes and are traced, joined sounds are
 });
 
 test('japanese: no word uses a character that has not been taught yet', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   const taught = new Set<string>();
   for (const stop of allStops(pack)) {
     const here = stop.items.map((id) => pack.items[id]!);
@@ -127,7 +135,7 @@ test('japanese: no word uses a character that has not been taught yet', async ()
 });
 
 test('japanese: every word reading matches its kana', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   assert.ok(items(pack, 'word').length > 80);
   for (const item of items(pack, 'word')) assert.equal(item.reading, romanise(item.text), item.text);
 });
@@ -161,7 +169,7 @@ function spellings(word: string): Set<string> {
 }
 
 test('japanese: every common spelling of a word is accepted, and nothing else', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   for (const item of items(pack, 'word')) {
     const expected = spellings(item.text);
     // Traditional Hepburn writes ん as m before p, as in empitsu.
@@ -176,7 +184,7 @@ test('japanese: every common spelling of a word is accepted, and nothing else', 
 });
 
 test('japanese: each word gets a meaning step, and build or both recall and read in turn', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   for (const stop of allStops(pack)) {
     const words = stop.items.filter((id) => pack.items[id]!.kind === 'word');
     const asked = stop.steps.filter((step) => words.includes(step.item) && step.type !== 'recall');
@@ -196,7 +204,7 @@ test('japanese: each word gets a meaning step, and build or both recall and read
 });
 
 test('japanese: every build answer rebuilds its word, from taught tiles that sound different', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   const taught = new Set<string>();
   for (const stop of allStops(pack)) {
     for (const id of stop.items) if (pack.items[id]!.kind === 'character') taught.add(id);
@@ -215,7 +223,7 @@ test('japanese: every build answer rebuilds its word, from taught tiles that sou
 });
 
 test('japanese: look-alike characters explain each other in both directions', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   const pairs = 'いり いこ さき さち はほ ぬめ ねれ れわ るろ しつ けは あお まも うら'.split(' ');
   const expected = pairs.flatMap(([a, b]) => [`${a}>${ROMAJI.get(b!)}`, `${b}>${ROMAJI.get(a!)}`]);
   const found = items(pack).flatMap((item) => Object.keys(item.confuse ?? {}).map((key) => `${item.text}>${key}`));
@@ -230,7 +238,7 @@ test('japanese: look-alike characters explain each other in both directions', as
 });
 
 test('spanish: each item has a meaning step, a recall step unless it is put in order, and a typed read step', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   assert.equal(items(pack).length, 28);
   for (const item of items(pack)) {
     const asked = steps(pack).filter((step) => step.item === item.id && step.type !== 'order');
@@ -241,7 +249,7 @@ test('spanish: each item has a meaning step, a recall step unless it is put in o
 });
 
 test('spanish: every order answer spells its item', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   const order = steps(pack).filter((step) => step.type === 'order');
   assert.equal(order.length, 7);
   for (const step of order) {
@@ -251,7 +259,7 @@ test('spanish: every order answer spells its item', async () => {
 });
 
 test('spanish: order steps offer the planned wrong tiles, each explained where it would go', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   const wrong = Object.fromEntries(steps(pack).filter((step) => step.type === 'order').map((step) => {
     const extra = [...step.tiles!];
     for (const word of step.answer!) extra.splice(extra.indexOf(word), 1);
@@ -270,12 +278,12 @@ test('spanish: order steps offer the planned wrong tiles, each explained where i
 });
 
 test('spanish: the words for red say how r and j sound', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   for (const id of ['la casa roja', 'el libro rojo']) assert.match(pack.items[id]!.note ?? '', /rolled.*strong h/);
 });
 
 test('english: each item has a meaning step, then is recalled or put in order, and typed when it is short', async () => {
-  const pack = await load('english');
+  const pack = await beginning('english');
   assert.deepEqual(pack.manifest.speakers, ['tr']);
   assert.equal(items(pack).length, 46);
   for (const item of items(pack)) {
@@ -287,7 +295,7 @@ test('english: each item has a meaning step, then is recalled or put in order, a
 });
 
 test('english: each sentence put in order offers wrong tiles, each explained, and is not there ready', async () => {
-  const pack = await load('english');
+  const pack = await beginning('english');
   const order = steps(pack).filter((step) => step.type === 'order');
   assert.equal(order.length, 24);
   for (const step of order) {
@@ -301,7 +309,7 @@ test('english: each sentence put in order offers wrong tiles, each explained, an
 });
 
 test('english: no two items mean the same, so that a meaning has one right answer', async () => {
-  const meanings = items(await load('english')).map((item) => item.meaning);
+  const meanings = items(await beginning('english')).map((item) => item.meaning);
   assert.equal(new Set(meanings).size, meanings.length);
 });
 
@@ -427,7 +435,7 @@ const SPANISH: [string, string, string][] = [
 const said = (list: Item[]) => list.map((item) => [item.text, item.reading, item.meaning]).sort();
 
 test('japanese: every item has the planned reading and meaning', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   const characters = [...ROMAJI].map(([text, reading]): [string, string, string] => [
     text, reading, text === 'を' ? 'the sound o, which marks the object of a verb' : `the sound ${reading}`,
   ]);
@@ -438,19 +446,19 @@ test('japanese: every item has the planned reading and meaning', async () => {
 });
 
 test('japanese: characters that sound like another say so', async () => {
-  const pack = await load('japanese');
+  const pack = await beginning('japanese');
   assert.equal(pack.items['ぢ']!.note, 'Sounds the same as じ, and is rare.');
   assert.equal(pack.items['づ']!.note, 'Sounds the same as ず, and is rare.');
   assert.equal(pack.items['を']!.note, 'Sounds like お, and is used to mark the object of a verb.');
 });
 
 test('spanish: every item has the planned reading guide and meaning', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   assert.deepEqual(said(items(pack)), [...SPANISH].sort());
 });
 
 test('spanish: me is explained as myself and te as yourself', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   for (const id of ['Me llamo Ana', '¿cómo te llamas?']) {
     const step = steps(pack).find((each) => each.type === 'order' && each.item === id)!;
     const text = `${step.hint} ${step.why![0]!.text}`;
@@ -461,9 +469,92 @@ test('spanish: me is explained as myself and te as yourself', async () => {
 });
 
 test('spanish: the article stop does not claim that every noun takes el or la', async () => {
-  const pack = await load('spanish');
+  const pack = await beginning('spanish');
   const stop = allStops(pack).find((each) => each.id === 'el-la')!;
   assert.match(stop.summary, /^Most nouns take one of them/);
+});
+
+for (const name of ['japanese', 'spanish', 'english']) {
+  test(`${name}: every word and phrase is asked in two ways or more, its meaning first`, async () => {
+    const pack = await load(name);
+    for (const item of items(pack).filter((each) => each.kind !== 'character')) {
+      const types = steps(pack).filter((step) => step.item === item.id).map((step) => step.type).filter((type) => type !== 'trace');
+      assert.equal(types[0], 'meaning', item.text);
+      assert.ok(new Set(types).size >= 2, item.text);
+    }
+  });
+
+  test(`${name}: after the first unit, sentences put in order spell their item and explain each wrong tile`, async () => {
+    const pack = await load(name);
+    const plain = (text: string) => text.replace(/[¿?,\s]/g, '').toLowerCase();
+    const order = steps({ ...pack, units: pack.units.slice(1) }).filter((step) => step.type === 'order');
+    assert.ok(order.length > 30);
+    for (const step of order) {
+      assert.equal(plain(step.answer!.join('')), plain(step.item));
+      assert.ok(step.answer!.length >= 3 && step.hint && step.otherwise, step.item);
+      const extra = [...step.tiles!];
+      for (const tile of step.answer!) extra.splice(extra.indexOf(tile), 1);
+      assert.deepEqual((step.why ?? []).map((why) => why.tile), extra, step.item);
+      for (const why of step.why ?? []) assert.ok(!step.answer!.includes(why.tile), `${step.item}: ${why.tile} would be right somewhere`);
+      assert.notDeepEqual(step.tiles!.filter((tile) => step.answer!.includes(tile)), step.answer, `${step.item} lies there ready`);
+    }
+  });
+
+  test(`${name}: after the first unit, every phrase says which Tatoeba sentence it is`, async () => {
+    const pack = await load(name);
+    const phrases = pack.units.slice(1).flatMap((unit) => unit.stops).flatMap((stop) => stop.items).map((id) => pack.items[id]!).filter((item) => item.kind === 'phrase');
+    assert.ok(phrases.length > 60);
+    for (const { text, source } of phrases) assert.match(source, /^Tatoeba \d+( by \S+)?$/, text);
+  });
+}
+
+test('spanish, english: no two items mean the same in either language', async () => {
+  for (const name of ['spanish', 'english']) {
+    const pack = await load(name);
+    const tr = await json(packDir(name), 'text', 'tr.json');
+    for (const meanings of [items(pack).map((item) => item.meaning), items(pack).map((item) => tr.items[item.id].meaning)]) {
+      assert.deepEqual(meanings.filter((each, i) => meanings.indexOf(each) !== i), [], name);
+    }
+  }
+});
+
+const KATAKANA = /[ァ-ヶ]/;
+const toHiragana = (text: string) => text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+
+test('japanese: katakana characters sound like their hiragana, and nothing is written with one before it is taught', async () => {
+  const pack = await load('japanese');
+  const kana = items(pack, 'character').filter((item) => KATAKANA.test(item.text));
+  for (const item of kana.filter(({ text }) => !['ッ', 'ティ', 'ファ', 'フォ'].includes(text))) assert.equal(item.reading, ROMAJI.get(toHiragana(item.text)), item.text);
+  const taught = new Set<string>();
+  for (const stop of allStops(pack)) {
+    for (const id of stop.items) if (pack.items[id]!.kind === 'character') taught.add(id);
+    for (const id of stop.items.filter((each) => pack.items[each]!.kind !== 'character')) {
+      for (const sound of id.match(/[ァ-ヶ][ャュョァィォ]?|ー/gu) ?? []) assert.ok(taught.has(sound), `${id} uses ${sound} too early`);
+    }
+  }
+});
+
+test('japanese: katakana look-alikes explain each other in both directions', async () => {
+  const pack = await load('japanese');
+  for (const pair of 'シツ ソン クケ ウワ コユ アマ スヌ チテ ルレ'.split(' ')) {
+    const [a, b] = [...pair].map((text) => pack.items[text]!) as [Item, Item];
+    assert.ok(a.confuse![b.reading]!.includes(b.text) && b.confuse![a.reading]!.includes(a.text), pair);
+  }
+});
+
+test('japanese: a kanji is in a sentence only once a word has taught it, and such words are said from their kana', async () => {
+  const pack = await load('japanese');
+  const taught = new Set<string>();
+  const kanji = (text: string) => text.match(/\p{Script=Han}/gu) ?? [];
+  for (const stop of allStops(pack)) {
+    const here = stop.items.map((id) => pack.items[id]!);
+    for (const item of here.filter((each) => each.kind === 'word' && kanji(each.text).length > 0)) {
+      for (const each of kanji(item.text)) taught.add(each);
+      assert.ok(item.say && kanji(item.say).length === 0, item.text);
+    }
+    for (const item of here.filter((each) => each.kind === 'phrase')) for (const each of kanji(item.text)) assert.ok(taught.has(each), `${item.text} uses ${each} too early`);
+  }
+  assert.ok(taught.size >= 45);
 });
 
 async function makeStrokes(svg: string, unit = 'one') {

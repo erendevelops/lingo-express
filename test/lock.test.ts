@@ -73,8 +73,8 @@ test('in development nothing takes over the computer and no startup entry is mad
   taking.apply();
   await settle();
   taking.undo();
-  setStartup(mode, app, true, 'C:\\a b\\app');
-  setStartup(mode, app, false, 'C:\\a b\\app');
+  setStartup(mode, app, true, ['C:\\a b\\app']);
+  setStartup(mode, app, false, ['C:\\a b\\app']);
   assert.deepEqual(calls, []);
   assert.equal(handlers.size, 0);
   assert.equal(state.checks, 0);
@@ -458,8 +458,10 @@ test('a running program is found by its image name, and a broken search tells no
 
 test('the startup entry starts this app in the background', () => {
   const { calls, app } = screenAndWindow();
-  setStartup(modeFrom({}), app, true, 'C:\\a b\\app');
-  assert.deepEqual(calls, ['login {"openAtLogin":true,"args":["C:\\\\a b\\\\app","--background"]}']);
+  setStartup(modeFrom({}), app, true, ['C:\\a b\\app']);
+  // Installed, there is no folder to name.
+  setStartup(modeFrom({}), app, true, []);
+  assert.deepEqual(calls, ['login {"openAtLogin":true,"args":["C:\\\\a b\\\\app","--background"]}', 'login {"openAtLogin":true,"args":["--background"]}']);
 });
 
 test('at each start the startup entry is written again, and one turned off in Task Manager stays off', () => {
@@ -467,9 +469,9 @@ test('at each start the startup entry is written again, and one turned off in Ta
   const appWith = (launchItems: { enabled: boolean }[]) =>
     ({ getLoginItemSettings: () => ({ launchItems }), setLoginItemSettings: (entry: unknown) => void calls.push(entry) }) as never;
   const args = ['C:\\a b\\app', '--background'];
-  for (const items of [[], [{ enabled: true }], [{ enabled: false }]]) keepStartup(modeFrom({}), appWith(items), args[0]!);
+  for (const items of [[], [{ enabled: true }], [{ enabled: false }]]) keepStartup(modeFrom({}), appWith(items), [args[0]!]);
   assert.deepEqual(calls, [true, true, false].map((enabled) => ({ openAtLogin: true, enabled, args })));
-  keepStartup(modeFrom({ FORCELANGUAGE_DEV: '1' }), appWith([]), args[0]!);
+  keepStartup(modeFrom({ FORCELANGUAGE_DEV: '1' }), appWith([]), [args[0]!]);
   assert.equal(calls.length, 3);
 });
 

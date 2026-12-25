@@ -31,8 +31,26 @@ See http://creativecommons.org/licenses/by-sa/3.0/ for more details.
 
 Readings follow standard Hepburn romanisation, as in an ordinary kana chart.
 
-## Words and explanations
+## Sentences
 
-The words, meanings, stop titles and notes on look-alike characters were written for
-ForceLanguage. They have not yet been checked by a fluent speaker, so every item is marked
-`"reviewed": false`.
+Most sentences come from [Tatoeba](https://tatoeba.org), a collection of sentences written and
+translated by volunteers, released under
+[CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). The `source` of each one in
+`items.json` gives its number and who added it: sentence 1234 is at
+`https://tatoeba.org/sentences/show/1234`.
+
+Changes: the full stop at the end is left out, and a word whose kanji the course has not taught yet
+is written in kana. Meanings were written for ForceLanguage and compared with Tatoeba's
+translations.
+
+## Words
+
+Words are written for ForceLanguage. The spelling and reading of those after hiragana were checked
+against [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the property
+of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used in
+conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
+
+## Explanations
+
+The meanings, stop titles, hints and notes on look-alike characters were written for ForceLanguage.
+They have not yet been checked by a fluent speaker, so every item is marked `"reviewed": false`.

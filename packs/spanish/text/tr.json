@@ -1,224 +1,499 @@
 {
- "lineName": "İspanyolca Hattı",
- "language": "İspanyolca",
- "comingLater": [
-  {
-   "unit": "İnsanlar ve Yemek",
-   "stops": [
-    "Ser",
-    "Estar",
-    "Aile",
-    "Yemek"
-   ]
+  "lineName": "İspanyolca Hattı",
+  "language": "İspanyolca",
+  "comingLater": [{"unit": "Daha Sonra", "stops": ["Había", "Mañana iré", "Ojalá"]}],
+  "units": {"first-words": "İlk Kelimeler", "people": "İnsanlar ve Yemek", "around": "Şehirde Gezinmek", "every-day": "Her Gün"},
+  "stops": {
+    "vowels": {"name": "Ünlüler", "title": "Beş net ses", "summary": "A, e, i, o, u. Her biri hep aynı okunur."},
+    "enye-ll": {"name": "ñ · ll", "title": "Yeni harfler ve ikililer", "summary": "España ve calle kelimelerindeki gibi."},
+    "hola": {"name": "Hola", "title": "Selamlaşma", "summary": "Merhaba, hoşça kal, lütfen ve teşekkürler."},
+    "names": {"name": "İsimler", "title": "Kendini tanıtmak", "summary": "Me llamo… ve karşındakine adını sormak."},
+    "el-la": {"name": "el · la", "title": "İsimlerin önündeki iki tanımlık", "summary": "Türkçede karşılığı yoktur. Çoğu isim birini alır, renkler de isme uyar."},
+    "ser": {"name": "Ser", "title": "Kim olduğunu söylemek", "summary": "Soy, eres, es, somos: kim ve nereli olduğunu söyler."},
+    "estar": {"name": "Estar", "title": "Nerede ve nasıl", "summary": "Estoy, estás, está: nerede olduğunu ve şu an nasıl hissettiğini söyler."},
+    "numeros": {"name": "1 2 3", "title": "Bir ile on arası", "summary": "Uno, dos, tres ve yaşını söylemek."},
+    "familia": {"name": "Aile", "title": "Aile ve sahip olmak", "summary": "Tengo, tienes: sahip olduğun şeyler, bir de aç ya da susuz olmak."},
+    "comida": {"name": "Yemek", "title": "Yemek ve içmek", "summary": "-er ile biten fiiller: como, comes, come."},
+    "cafeteria": {"name": "Kafe", "title": "Sipariş vermek", "summary": "Quiero, por favor ve hesabı istemek."},
+    "hablar": {"name": "Hablar", "title": "-ar ile biten fiiller", "summary": "Hablo, hablas, habla: kim olduğunu ek söyler."},
+    "vivir": {"name": "Vivir", "title": "Nerede yaşadığın", "summary": "-ir ile biten fiiller: vivo, vives, vive."},
+    "ir": {"name": "Ir", "title": "Gitmek ve yapacak olmak", "summary": "Voy, vas, va, vamos. Sonrasında a ve bir fiil gelirse, yapacağın şeyi söyler."},
+    "calles": {"name": "Sokaklar", "title": "Yol bulmak", "summary": "Sağ, sol, yakın ve uzak."},
+    "billetes": {"name": "Biletler", "title": "İstasyonda", "summary": "Bilet almak ve yardım istemek."},
+    "hora": {"name": "Günler, saat", "title": "Saat kaç?", "summary": "Es la una, ama son las dos, las tres."},
+    "gustar": {"name": "Me gusta", "title": "Sevmek", "summary": "Me gusta “bana hoş gelir” demektir. Birden çok şey gustan alır."},
+    "tiempo": {"name": "Hava", "title": "Sıcak, soğuk ve yağmur", "summary": "Hava için çoğunlukla hace kullanılır, “yapar” demektir."},
+    "rutina": {"name": "Günüm", "title": "Sabahtan geceye", "summary": "Me levanto, me lavo: kendine yaptığın işler me alır."},
+    "salud": {"name": "Sağlık", "title": "İyi hissetmemek", "summary": "Me duele “bana acı verir” demektir."},
+    "pasado": {"name": "Dün", "title": "Ne yaptın", "summary": "Fui, compré, comí: bitmiş işler."}
   },
-  {
-   "unit": "Şehirde Gezinmek",
-   "stops": [
-    "Sokaklar",
-    "Biletler",
-    "Günler"
-   ]
+  "items": {
+    "casa": {"reading": "KA-sa", "meaning": "ev"},
+    "mesa": {"reading": "ME-sa", "meaning": "masa"},
+    "libro": {"reading": "Lİ-bro", "meaning": "kitap"},
+    "sol": {"reading": "sol", "meaning": "güneş"},
+    "luna": {"reading": "LU-na", "meaning": "ay (gökteki)"},
+    "niño": {"reading": "Nİ-nyo", "meaning": "erkek çocuk"},
+    "año": {"reading": "A-nyo", "meaning": "yıl"},
+    "calle": {"reading": "KA-ye", "meaning": "sokak"},
+    "llave": {"reading": "YA-be", "meaning": "anahtar"},
+    "España": {"reading": "es-PA-nya", "meaning": "İspanya"},
+    "hola": {"reading": "O-la", "meaning": "merhaba"},
+    "adiós": {"reading": "a-DYOS", "meaning": "hoşça kal"},
+    "por favor": {"reading": "por fa-VOR", "meaning": "lütfen"},
+    "gracias": {"reading": "GRA-syas", "meaning": "teşekkürler"},
+    "buenos días": {"reading": "BUE-nos Dİ-as", "meaning": "günaydın"},
+    "me llamo": {"reading": "me YA-mo", "meaning": "benim adım"},
+    "Me llamo Ana": {"reading": "me YA-mo A-na", "meaning": "benim adım Ana"},
+    "mucho gusto": {"reading": "MU-ço GUS-to", "meaning": "memnun oldum"},
+    "¿y tú?": {"reading": "i TU", "meaning": "ya sen?"},
+    "¿cómo te llamas?": {"reading": "KO-mo te YA-mas", "meaning": "adın ne?"},
+    "la casa": {"reading": "la KA-sa", "meaning": "(belirli) ev"},
+    "el libro": {"reading": "el Lİ-bro", "meaning": "(belirli) kitap"},
+    "el gato": {"reading": "el GA-to", "meaning": "(belirli) kedi"},
+    "la mesa": {"reading": "la ME-sa", "meaning": "(belirli) masa"},
+    "la casa roja": {"reading": "la KA-sa RO-ha", "meaning": "kırmızı ev", "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."},
+    "el gato negro": {"reading": "el GA-to NE-gro", "meaning": "siyah kedi"},
+    "el libro rojo": {"reading": "el Lİ-bro RO-ho", "meaning": "kırmızı kitap", "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."},
+    "la mesa negra": {"reading": "la ME-sa NE-gra", "meaning": "siyah masa"},
+    "estudiante": {"reading": "es-tu-DYAN-te", "meaning": "öğrenci"},
+    "amigo": {"reading": "a-Mİ-go", "meaning": "arkadaş (erkek)"},
+    "amiga": {"reading": "a-Mİ-ga", "meaning": "arkadaş (kadın)"},
+    "hermana": {"reading": "er-MA-na", "meaning": "kız kardeş"},
+    "alto": {"reading": "AL-to", "meaning": "uzun boylu"},
+    "soy estudiante": {"reading": "SOY es-tu-DYAN-te", "meaning": "öğrenciyim"},
+    "soy de Turquía": {"reading": "SOY de tur-Kİ-a", "meaning": "Türkiye’denim"},
+    "somos amigos": {"reading": "SO-mos a-Mİ-gos", "meaning": "biz arkadaşız"},
+    "ella es mi hermana": {"reading": "E-ya es mi er-MA-na", "meaning": "o benim kız kardeşim"},
+    "¿de dónde eres?": {"reading": "de DON-de E-res", "meaning": "nerelisin?"},
+    "baño": {"reading": "BA-nyo", "meaning": "tuvalet, banyo"},
+    "cansado": {"reading": "kan-SA-do", "meaning": "yorgun"},
+    "bien": {"reading": "BYEN", "meaning": "iyi"},
+    "aquí": {"reading": "a-Kİ", "meaning": "burada"},
+    "estoy bien": {"reading": "es-TOY BYEN", "meaning": "iyiyim"},
+    "estoy cansado": {"reading": "es-TOY kan-SA-do", "meaning": "yorgunum"},
+    "¿cómo estás?": {"reading": "KO-mo es-TAS", "meaning": "nasılsın?"},
+    "estamos aquí": {"reading": "es-TA-mos a-Kİ", "meaning": "buradayız"},
+    "estoy en casa": {"reading": "es-TOY en KA-sa", "meaning": "evdeyim"},
+    "¿dónde está el baño?": {"reading": "DON-de es-TA el BA-nyo", "meaning": "tuvalet nerede?"},
+    "uno": {"reading": "U-no", "meaning": "bir"},
+    "dos": {"reading": "DOS", "meaning": "iki"},
+    "tres": {"reading": "TRES", "meaning": "üç"},
+    "cuatro": {"reading": "KUA-tro", "meaning": "dört"},
+    "cinco": {"reading": "SİN-ko", "meaning": "beş"},
+    "seis": {"reading": "SEYS", "meaning": "altı"},
+    "siete": {"reading": "SYE-te", "meaning": "yedi"},
+    "ocho": {"reading": "O-ço", "meaning": "sekiz"},
+    "nueve": {"reading": "NUE-be", "meaning": "dokuz"},
+    "diez": {"reading": "DYES", "meaning": "on"},
+    "¿cuántos años tienes?": {"reading": "KUAN-tos A-nyos TYE-nes", "meaning": "kaç yaşındasın?"},
+    "tengo veinte años": {"reading": "TEN-go BEYN-te A-nyos", "meaning": "yirmi yaşındayım"},
+    "madre": {"reading": "MA-dre", "meaning": "anne"},
+    "padre": {"reading": "PA-dre", "meaning": "baba"},
+    "hermano": {"reading": "er-MA-no", "meaning": "erkek kardeş"},
+    "perro": {"reading": "PE-rro", "meaning": "köpek"},
+    "hijos": {"reading": "İ-hos", "meaning": "çocuklar (evlat)"},
+    "tengo hambre": {"reading": "TEN-go AM-bre", "meaning": "acıktım"},
+    "tengo sed": {"reading": "TEN-go SED", "meaning": "susadım"},
+    "¿tienes hijos?": {"reading": "TYE-nes İ-hos", "meaning": "çocuğun var mı?"},
+    "tengo un perro": {"reading": "TEN-go un PE-rro", "meaning": "bir köpeğim var"},
+    "tengo dos hermanos": {"reading": "TEN-go DOS er-MA-nos", "meaning": "iki erkek kardeşim var"},
+    "mi padre es alto": {"reading": "mi PA-dre es AL-to", "meaning": "babam uzun boylu"},
+    "agua": {"reading": "A-gua", "meaning": "su"},
+    "pan": {"reading": "PAN", "meaning": "ekmek"},
+    "carne": {"reading": "KAR-ne", "meaning": "et"},
+    "café": {"reading": "ka-FE", "meaning": "kahve"},
+    "sopa": {"reading": "SO-pa", "meaning": "çorba"},
+    "bebo agua": {"reading": "BE-bo A-gua", "meaning": "su içerim"},
+    "como pan": {"reading": "KO-mo PAN", "meaning": "ekmek yerim"},
+    "¿qué comes?": {"reading": "KE KO-mes", "meaning": "ne yiyorsun?"},
+    "no como carne": {"reading": "no KO-mo KAR-ne", "meaning": "et yemem"},
+    "el café está caliente": {"reading": "el ka-FE es-TA ka-LYEN-te", "meaning": "kahve sıcak"},
+    "la sopa está fría": {"reading": "la SO-pa es-TA FRİ-a", "meaning": "çorba soğuk"},
+    "cuenta": {"reading": "KUEN-ta", "meaning": "hesap"},
+    "leche": {"reading": "LE-çe", "meaning": "süt"},
+    "té": {"reading": "TE", "meaning": "çay"},
+    "cerveza": {"reading": "ser-BE-sa", "meaning": "bira"},
+    "quiero agua": {"reading": "KYE-ro A-gua", "meaning": "su istiyorum"},
+    "¿qué quieres?": {"reading": "KE KYE-res", "meaning": "ne istiyorsun?"},
+    "¿cuánto cuesta?": {"reading": "KUAN-to KUES-ta", "meaning": "ne kadar?"},
+    "un café, por favor": {"reading": "un ka-FE por fa-VOR", "meaning": "bir kahve lütfen"},
+    "quiero un café": {"reading": "KYE-ro un ka-FE", "meaning": "bir kahve istiyorum"},
+    "la cuenta, por favor": {"reading": "la KUEN-ta por fa-VOR", "meaning": "hesap lütfen"},
+    "es demasiado caro": {"reading": "es de-ma-SYA-do KA-ro", "meaning": "çok pahalı"},
+    "español": {"reading": "es-pa-NYOL", "meaning": "İspanyolca"},
+    "inglés": {"reading": "in-GLES", "meaning": "İngilizce"},
+    "trabajo": {"reading": "tra-BA-ho", "meaning": "iş"},
+    "música": {"reading": "MU-si-ka", "meaning": "müzik"},
+    "hablo español": {"reading": "A-blo es-pa-NYOL", "meaning": "İspanyolca konuşurum"},
+    "¿hablas inglés?": {"reading": "A-blas in-GLES", "meaning": "İngilizce konuşur musun?"},
+    "trabajo aquí": {"reading": "tra-BA-ho a-Kİ", "meaning": "burada çalışıyorum"},
+    "no entiendo": {"reading": "no en-TYEN-do", "meaning": "anlamıyorum"},
+    "no sé": {"reading": "no SE", "meaning": "bilmiyorum"},
+    "no hablo español": {"reading": "no A-blo es-pa-NYOL", "meaning": "İspanyolca konuşmam"},
+    "más despacio, por favor": {"reading": "MAS des-PA-syo por fa-VOR", "meaning": "daha yavaş lütfen"},
+    "ciudad": {"reading": "syu-DAD", "meaning": "şehir"},
+    "puerta": {"reading": "PUER-ta", "meaning": "kapı"},
+    "ventana": {"reading": "ben-TA-na", "meaning": "pencere"},
+    "habitación": {"reading": "a-bi-ta-SYON", "meaning": "oda"},
+    "¿dónde vives?": {"reading": "DON-de Bİ-bes", "meaning": "nerede yaşıyorsun?"},
+    "vivo en Madrid": {"reading": "Bİ-bo en ma-DRİD", "meaning": "Madrid’de yaşıyorum"},
+    "¿qué es esto?": {"reading": "KE es ES-to", "meaning": "bu ne?"},
+    "¿quién es ella?": {"reading": "KYEN es E-ya", "meaning": "o kim? (kadın)"},
+    "playa": {"reading": "PLA-ya", "meaning": "plaj"},
+    "cine": {"reading": "Sİ-ne", "meaning": "sinema"},
+    "tren": {"reading": "TREN", "meaning": "tren"},
+    "dormir": {"reading": "dor-MİR", "meaning": "uyumak"},
+    "comer": {"reading": "ko-MER", "meaning": "yemek yemek"},
+    "voy a casa": {"reading": "BOY a KA-sa", "meaning": "eve gidiyorum"},
+    "voy a la playa": {"reading": "BOY a la PLA-ya", "meaning": "plaja gidiyorum"},
+    "voy al trabajo": {"reading": "BOY al tra-BA-ho", "meaning": "işe gidiyorum"},
+    "voy a dormir": {"reading": "BOY a dor-MİR", "meaning": "uyuyacağım"},
+    "vamos a comer": {"reading": "BA-mos a ko-MER", "meaning": "hadi yiyelim"},
+    "¿a dónde vas?": {"reading": "a DON-de BAS", "meaning": "nereye gidiyorsun?"},
+    "derecha": {"reading": "de-RE-ça", "meaning": "sağ"},
+    "izquierda": {"reading": "is-KYER-da", "meaning": "sol"},
+    "cerca": {"reading": "SER-ka", "meaning": "yakın"},
+    "lejos": {"reading": "LE-hos", "meaning": "uzak"},
+    "estación": {"reading": "es-ta-SYON", "meaning": "istasyon"},
+    "está cerca": {"reading": "es-TA SER-ka", "meaning": "yakın bir yerde"},
+    "gira a la derecha": {"reading": "Hİ-ra a la de-RE-ça", "meaning": "sağa dön"},
+    "gira a la izquierda": {"reading": "Hİ-ra a la is-KYER-da", "meaning": "sola dön"},
+    "está lejos de aquí": {"reading": "es-TA LE-hos de a-Kİ", "meaning": "buradan uzak"},
+    "¿dónde está la estación?": {"reading": "DON-de es-TA la es-ta-SYON", "meaning": "istasyon nerede?"},
+    "billete": {"reading": "bi-YE-te", "meaning": "bilet"},
+    "ayuda": {"reading": "a-YU-da", "meaning": "yardım"},
+    "entrar": {"reading": "en-TRAR", "meaning": "girmek"},
+    "comprar": {"reading": "kom-PRAR", "meaning": "satın almak"},
+    "necesito ayuda": {"reading": "ne-se-Sİ-to a-YU-da", "meaning": "yardıma ihtiyacım var"},
+    "¿puedes ayudarme?": {"reading": "PUE-des a-yu-DAR-me", "meaning": "bana yardım eder misin?"},
+    "¿puedo entrar?": {"reading": "PUE-do en-TRAR", "meaning": "girebilir miyim?"},
+    "lo siento": {"reading": "lo SYEN-to", "meaning": "özür dilerim"},
+    "¿dónde puedo comprar un billete?": {"reading": "DON-de PUE-do kom-PRAR un bi-YE-te", "meaning": "nereden bilet alabilirim?"},
+    "hoy": {"reading": "OY", "meaning": "bugün"},
+    "mañana": {"reading": "ma-NYA-na", "meaning": "yarın, sabah"},
+    "ayer": {"reading": "a-YER", "meaning": "dün"},
+    "lunes": {"reading": "LU-nes", "meaning": "pazartesi"},
+    "viernes": {"reading": "BYER-nes", "meaning": "cuma"},
+    "domingo": {"reading": "do-MİN-go", "meaning": "pazar günü"},
+    "hoy es lunes": {"reading": "OY es LU-nes", "meaning": "bugün pazartesi"},
+    "hasta mañana": {"reading": "AS-ta ma-NYA-na", "meaning": "yarın görüşürüz"},
+    "¿qué hora es?": {"reading": "KE O-ra es", "meaning": "saat kaç?"},
+    "es la una": {"reading": "es la U-na", "meaning": "saat bir"},
+    "son las tres": {"reading": "son las TRES", "meaning": "saat üç"},
+    "gatos": {"reading": "GA-tos", "meaning": "kediler"},
+    "leer": {"reading": "le-ER", "meaning": "okumak"},
+    "bailar": {"reading": "bay-LAR", "meaning": "dans etmek"},
+    "me gusta leer": {"reading": "me GUS-ta le-ER", "meaning": "okumayı severim"},
+    "me gusta la música": {"reading": "me GUS-ta la MU-si-ka", "meaning": "müziği severim"},
+    "me gustan los gatos": {"reading": "me GUS-tan los GA-tos", "meaning": "kedileri severim"},
+    "no me gusta el café": {"reading": "no me GUS-ta el ka-FE", "meaning": "kahve sevmem"},
+    "¿te gusta el café?": {"reading": "te GUS-ta el ka-FE", "meaning": "kahve sever misin?"},
+    "frío": {"reading": "FRİ-o", "meaning": "soğuk"},
+    "calor": {"reading": "ka-LOR", "meaning": "sıcaklık"},
+    "lluvia": {"reading": "YU-bya", "meaning": "yağmur"},
+    "nieve": {"reading": "NYE-be", "meaning": "kar"},
+    "invierno": {"reading": "in-BYER-no", "meaning": "kış"},
+    "verano": {"reading": "be-RA-no", "meaning": "yaz"},
+    "hace frío": {"reading": "A-se FRİ-o", "meaning": "hava soğuk"},
+    "hace calor": {"reading": "A-se ka-LOR", "meaning": "hava sıcak"},
+    "está lloviendo": {"reading": "es-TA yo-BYEN-do", "meaning": "yağmur yağıyor"},
+    "hace buen tiempo": {"reading": "A-se BUEN TYEM-po", "meaning": "hava güzel"},
+    "hace mucho frío": {"reading": "A-se MU-ço FRİ-o", "meaning": "hava çok soğuk"},
+    "temprano": {"reading": "tem-PRA-no", "meaning": "erken"},
+    "tarde": {"reading": "TAR-de", "meaning": "geç, öğleden sonra"},
+    "noche": {"reading": "NO-çe", "meaning": "gece"},
+    "manos": {"reading": "MA-nos", "meaning": "eller"},
+    "me levanto temprano": {"reading": "me le-BAN-to tem-PRA-no", "meaning": "erken kalkarım"},
+    "me levanto a las siete": {"reading": "me le-BAN-to a las SYE-te", "meaning": "yedide kalkarım"},
+    "me lavo las manos": {"reading": "me LA-bo las MA-nos", "meaning": "ellerimi yıkarım"},
+    "me acuesto temprano": {"reading": "me a-KUES-to tem-PRA-no", "meaning": "erken yatarım"},
+    "¿a qué hora te levantas?": {"reading": "a KE O-ra te le-BAN-tas", "meaning": "kaçta kalkarsın?"},
+    "cabeza": {"reading": "ka-BE-sa", "meaning": "baş"},
+    "médico": {"reading": "ME-di-ko", "meaning": "doktor"},
+    "enfermo": {"reading": "en-FER-mo", "meaning": "hasta"},
+    "estoy enfermo": {"reading": "es-TOY en-FER-mo", "meaning": "hastayım"},
+    "¿qué te pasa?": {"reading": "KE te PA-sa", "meaning": "neyin var?"},
+    "necesito un médico": {"reading": "ne-se-Sİ-to un ME-di-ko", "meaning": "doktora ihtiyacım var"},
+    "me duele la cabeza": {"reading": "me DUE-le la ka-BE-sa", "meaning": "başım ağrıyor"},
+    "necesito dormir": {"reading": "ne-se-Sİ-to dor-MİR", "meaning": "uyumam lazım"},
+    "no puedo dormir": {"reading": "no PUE-do dor-MİR", "meaning": "uyuyamıyorum"},
+    "fui": {"reading": "FUİ", "meaning": "gittim"},
+    "compré": {"reading": "kom-PRE", "meaning": "satın aldım"},
+    "comí": {"reading": "ko-Mİ", "meaning": "yedim"},
+    "demasiado": {"reading": "de-ma-SYA-do", "meaning": "çok fazla"},
+    "comí demasiado": {"reading": "ko-Mİ de-ma-SYA-do", "meaning": "çok fazla yedim"},
+    "compré un libro": {"reading": "kom-PRE un Lİ-bro", "meaning": "bir kitap aldım"},
+    "fui al cine": {"reading": "FUİ al Sİ-ne", "meaning": "sinemaya gittim"},
+    "¿qué hiciste ayer?": {"reading": "KE i-SİS-te a-YER", "meaning": "dün ne yaptın?"},
+    "no importa": {"reading": "no im-POR-ta", "meaning": "önemli değil"},
+    "nos vemos mañana": {"reading": "nos BE-mos ma-NYA-na", "meaning": "yarın buluşuruz"}
+  },
+  "steps": {
+    "hola:14": {
+      "hint": "Día, a ile bitse de eril bir kelimedir.",
+      "why": ["Día eril bir kelimedir. Bu yüzden “buenas” değil, “buenos” alır."],
+      "otherwise": "Önce “buenos” (iyi), sonra “días” (günler) gelir."
+    },
+    "names:13": {
+      "hint": "“Me” “kendimi” demektir: “me llamo” kelimesi kelimesine “kendimi çağırıyorum” anlamına gelir.",
+      "why": ["“Te” “kendini” demektir. Kendi adını söylerken “me” kullanılır."],
+      "otherwise": "Önce “me”, sonra “llamo”, sonra isim gelir."
+    },
+    "names:14": {
+      "hint": "“Te” “kendini” demektir: “te llamas” kelimesi kelimesine “kendini çağırıyorsun” anlamına gelir.",
+      "why": ["“Me” “kendimi” demektir. Karşındakine sorarken “te” kullanılır."],
+      "otherwise": "Önce “cómo”, sonra “te”, sonra “llamas” gelir."
+    },
+    "el-la:20": {
+      "hint": "Casa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+      "why": ["Casa bir “la” kelimesidir, “el” onu çekemez.", "Casa bir “la” kelimesidir. Bağlanabilmesi için “rojo” yerine “roja” gerekir."],
+      "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+    },
+    "el-la:21": {
+      "hint": "Gato bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+      "why": ["Gato bir “el” kelimesidir, “la” onu çekemez.", "Gato bir “el” kelimesidir. Bağlanabilmesi için “negra” yerine “negro” gerekir."],
+      "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+    },
+    "el-la:22": {
+      "hint": "Libro bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+      "why": ["Libro bir “el” kelimesidir, “la” onu çekemez.", "Libro bir “el” kelimesidir. Bağlanabilmesi için “roja” yerine “rojo” gerekir."],
+      "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+    },
+    "el-la:23": {
+      "hint": "Mesa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
+      "why": ["Mesa bir “la” kelimesidir, “el” onu çekemez.", "Mesa bir “la” kelimesidir. Bağlanabilmesi için “negro” yerine “negra” gerekir."],
+      "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
+    },
+    "ser:21": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Es” o içindir. Kendin için “soy” kullanılır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "ser:22": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Soy” kendin içindir. Onun için “es” kullanılır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "ser:23": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Es” o içindir. Sen için “eres” kullanılır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "estar:23": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Soy” kim olduğunu söyler. Nerede olduğun için “estoy” kullanılır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "estar:24": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Es” bir şeyin ne olduğunu söyler. Nerede olduğu için “está” kullanılır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "numeros:28": {
+      "hint": "İspanyolcada yaşına “sahip olursun”: tengo.",
+      "why": ["“Eres” sensin demektir. İspanyolcada yaşa sahip olunur: “tienes”."],
+      "otherwise": "Önce fiil, sonra sayı, sonra años gelir."
+    },
+    "numeros:29": {
+      "hint": "İspanyolcada yaşına “sahip olursun”: tengo.",
+      "why": ["“Soy” benim demektir. İspanyolcada yaşa sahip olunur: “tengo”."],
+      "otherwise": "Önce fiil, sonra sayı, sonra años gelir."
+    },
+    "familia:24": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["Perro “el” alan bir kelimedir. Bu yüzden “un” alır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "familia:25": {"hint": "Fiilin eki kim olduğunu zaten söyler.", "why": ["İki ya da daha çoğu s alır: “hermanos”."], "otherwise": "Önce fiil, sonra gerisi gelir."},
+    "familia:26": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["“Está” geçici durumlar içindir. Boy değişmez, bu yüzden “es” gelir."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "comida:24": {
+      "hint": "No fiilden hemen önce gelir.",
+      "why": ["“Come” o yer demektir. Kendin için “como” kullanılır."],
+      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+    },
+    "comida:25": {
+      "hint": "No fiilden hemen önce gelir.",
+      "why": ["Sıcaklık geçicidir. Bu yüzden “está” gelir."],
+      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+    },
+    "comida:26": {
+      "hint": "No fiilden hemen önce gelir.",
+      "why": ["Sopa “la” alan bir kelimedir. Bu yüzden “fría” olur."],
+      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+    },
+    "cafeteria:24": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["Café “el” alan bir kelimedir. Bu yüzden “un” alır."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "cafeteria:25": {
+      "hint": "Fiilin eki kim olduğunu zaten söyler.",
+      "why": ["Caro gibi bir sıfatın önünde “demasiado” hiç değişmez."],
+      "otherwise": "Önce fiil, sonra gerisi gelir."
+    },
+    "hablar:26": {
+      "hint": "No fiilden hemen önce gelir.",
+      "why": ["“Habla” o konuşur demektir. Kendin için “hablo” kullanılır."],
+      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+    },
+    "hablar:27": {"hint": "No fiilden hemen önce gelir.", "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."},
+    "vivir:17": {
+      "hint": "Soru kelimesi başa gelir.",
+      "why": ["“A” yön gösterir. Bir yerin içinde olmak için “en” kullanılır."],
+      "otherwise": "Önce soru kelimesi, sonra fiil, sonra gerisi gelir."
+    },
+    "vivir:18": {
+      "hint": "Soru kelimesi başa gelir.",
+      "why": ["“Está” nerede ya da nasıl olduğunu söyler. Ne olduğu için “es” gelir."],
+      "otherwise": "Önce soru kelimesi, sonra fiil, sonra gerisi gelir."
+    },
+    "vivir:19": {
+      "hint": "Soru kelimesi başa gelir.",
+      "why": ["“Qué” ne demektir. İnsanlar için “quién” kullanılır."],
+      "otherwise": "Önce soru kelimesi, sonra fiil, sonra gerisi gelir."
+    },
+    "ir:21": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["“En” içinde demektir. Bir yere giderken “a” kullanılır."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "ir:22": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["Playa “la” alan bir kelimedir."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "ir:23": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["Trabajo “el” alan bir kelimedir. a ile el birleşip “al” olur."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "ir:24": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["“A” sonrasında fiil çekilmez: “dormir”."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "ir:25": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["Gitmek “a” ile kullanılır."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "ir:26": {
+      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "why": ["“En” içinde demektir. Nereye için “a” kullanılır."],
+      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+    },
+    "calles:21": {
+      "hint": "Yerler için está kullanılır.",
+      "why": ["Derecha “la” alan bir kelimedir. Bu yüzden “a la” olur."],
+      "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."
+    },
+    "calles:22": {
+      "hint": "Yerler için está kullanılır.",
+      "why": ["Izquierda “la” alan bir kelimedir. Bu yüzden “a la” olur."],
+      "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."
+    },
+    "calles:23": {
+      "hint": "Yerler için está kullanılır.",
+      "why": ["Bir şeyin nerede olduğu “está” ile söylenir."],
+      "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."
+    },
+    "calles:24": {"hint": "Yerler için está kullanılır.", "why": ["Estación “la” alan bir kelimedir."], "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."},
+    "billetes:21": {
+      "hint": "Puedo ve puedes sonrasında fiil çekilmez.",
+      "why": ["“Puedo” sonrasında fiil çekilmez: “comprar”."],
+      "otherwise": "Önce soru kelimesi, sonra puedo, sonra fiil, sonra gerisi gelir."
+    },
+    "hora:24": {
+      "hint": "Saat bir es la, diğerleri son las alır.",
+      "why": ["Saat için “es” kullanılır."],
+      "otherwise": "Önce fiil, sonra tanımlık, sonra saat gelir."
+    },
+    "hora:25": {
+      "hint": "Saat bir es la, diğerleri son las alır.",
+      "why": ["Bir tek saattir. Bu yüzden “es” alır."],
+      "otherwise": "Önce fiil, sonra tanımlık, sonra saat gelir."
+    },
+    "hora:26": {
+      "hint": "Saat bir es la, diğerleri son las alır.",
+      "why": ["Üç, birden çok saattir. Bu yüzden “son” alır."],
+      "otherwise": "Önce fiil, sonra tanımlık, sonra saat gelir."
+    },
+    "gustar:14": {
+      "hint": "Kelimesi kelimesine: bana hoş gelir.",
+      "why": ["“Gustan” birden çok şey içindir."],
+      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+    },
+    "gustar:15": {
+      "hint": "Kelimesi kelimesine: bana hoş gelir.",
+      "why": ["“Gustan” birden çok şey içindir."],
+      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+    },
+    "gustar:16": {
+      "hint": "Kelimesi kelimesine: bana hoş gelir.",
+      "why": ["Kediler birden çoktur. Bu yüzden “gustan” alır."],
+      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+    },
+    "gustar:17": {
+      "hint": "Kelimesi kelimesine: bana hoş gelir.",
+      "why": ["“Te” sen içindir. Kendin için “me” kullanılır."],
+      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+    },
+    "gustar:18": {
+      "hint": "Kelimesi kelimesine: bana hoş gelir.",
+      "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
+      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+    },
+    "tiempo:26": {"hint": "Hava durumunda hace kullanılır.", "why": ["Hava için “hace” kullanılır."], "otherwise": "Önce hace, sonra ne kadar, sonra ne olduğu gelir."},
+    "tiempo:27": {
+      "hint": "Hava durumunda hace kullanılır.",
+      "why": ["“Muy” sıfatlarla kullanılır. Frío burada isimdir, bu yüzden “mucho” alır."],
+      "otherwise": "Önce hace, sonra ne kadar, sonra ne olduğu gelir."
+    },
+    "rutina:18": {"hint": "Me fiilden hemen önce durur.", "why": ["Yalnızca saat bir “a la” alır."], "otherwise": "Önce me, sonra fiil, sonra gerisi gelir."},
+    "rutina:19": {
+      "hint": "Me fiilden hemen önce durur.",
+      "why": ["İspanyolcada ellerimi değil, elleri denir. Kimin olduğunu me söyler."],
+      "otherwise": "Önce me, sonra fiil, sonra gerisi gelir."
+    },
+    "rutina:20": {
+      "hint": "Me fiilden hemen önce durur.",
+      "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
+      "otherwise": "Önce me, sonra fiil, sonra gerisi gelir."
+    },
+    "salud:18": {
+      "hint": "Ağrıyan yer sona gelir.",
+      "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
+      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+    },
+    "salud:19": {
+      "hint": "Ağrıyan yer sona gelir.",
+      "why": ["Médico “el” alan bir kelimedir. Bu yüzden “un” alır."],
+      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+    },
+    "salud:20": {
+      "hint": "Ağrıyan yer sona gelir.",
+      "why": ["İspanyolcada başım değil, baş denir. Kimin olduğunu me söyler."],
+      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+    },
+    "salud:21": {
+      "hint": "Ağrıyan yer sona gelir.",
+      "why": ["“Puedo” sonrasında fiil çekilmez: “dormir”."],
+      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+    },
+    "pasado:23": {
+      "hint": "Sondaki aksan, benim yaptığım işi gösterir.",
+      "why": ["“Compro” şimdiki zamandır. Biten iş “compré” olur."],
+      "otherwise": "Fiil, ne ya da nereden önce gelir."
+    },
+    "pasado:24": {
+      "hint": "Sondaki aksan, benim yaptığım işi gösterir.",
+      "why": ["“Voy” şimdiki zamandır. Biten iş “fui” olur."],
+      "otherwise": "Fiil, ne ya da nereden önce gelir."
+    }
   }
- ],
- "units": {
-  "first-words": "İlk Kelimeler"
- },
- "stops": {
-  "vowels": {
-   "name": "Ünlüler",
-   "title": "Beş net ses",
-   "summary": "A, e, i, o, u. Her biri hep aynı okunur."
-  },
-  "enye-ll": {
-   "name": "ñ · ll",
-   "title": "Yeni harfler ve ikililer",
-   "summary": "España ve calle kelimelerindeki gibi."
-  },
-  "hola": {
-   "name": "Hola",
-   "title": "Selamlaşma",
-   "summary": "Merhaba, hoşça kal, lütfen ve teşekkürler."
-  },
-  "names": {
-   "name": "İsimler",
-   "title": "Kendini tanıtmak",
-   "summary": "Me llamo… ve karşındakine adını sormak."
-  },
-  "el-la": {
-   "name": "el · la",
-   "title": "İsimlerin önündeki iki tanımlık",
-   "summary": "Türkçede karşılığı yoktur. Çoğu isim birini alır, renkler de isme uyar."
-  }
- },
- "items": {
-  "casa": {
-   "reading": "KA-sa",
-   "meaning": "ev"
-  },
-  "mesa": {
-   "reading": "ME-sa",
-   "meaning": "masa"
-  },
-  "libro": {
-   "reading": "Lİ-bro",
-   "meaning": "kitap"
-  },
-  "sol": {
-   "reading": "sol",
-   "meaning": "güneş"
-  },
-  "luna": {
-   "reading": "LU-na",
-   "meaning": "ay (gökteki)"
-  },
-  "niño": {
-   "reading": "Nİ-nyo",
-   "meaning": "erkek çocuk"
-  },
-  "año": {
-   "reading": "A-nyo",
-   "meaning": "yıl"
-  },
-  "calle": {
-   "reading": "KA-ye",
-   "meaning": "sokak"
-  },
-  "llave": {
-   "reading": "YA-be",
-   "meaning": "anahtar"
-  },
-  "España": {
-   "reading": "es-PA-nya",
-   "meaning": "İspanya"
-  },
-  "hola": {
-   "reading": "O-la",
-   "meaning": "merhaba"
-  },
-  "adiós": {
-   "reading": "a-DYOS",
-   "meaning": "hoşça kal"
-  },
-  "por favor": {
-   "reading": "por fa-VOR",
-   "meaning": "lütfen"
-  },
-  "gracias": {
-   "reading": "GRA-syas",
-   "meaning": "teşekkürler"
-  },
-  "buenos días": {
-   "reading": "BUE-nos Dİ-as",
-   "meaning": "günaydın"
-  },
-  "me llamo": {
-   "reading": "me YA-mo",
-   "meaning": "benim adım"
-  },
-  "Me llamo Ana": {
-   "reading": "me YA-mo A-na",
-   "meaning": "benim adım Ana"
-  },
-  "mucho gusto": {
-   "reading": "MU-ço GUS-to",
-   "meaning": "memnun oldum"
-  },
-  "¿y tú?": {
-   "reading": "i TU",
-   "meaning": "ya sen?"
-  },
-  "¿cómo te llamas?": {
-   "reading": "KO-mo te YA-mas",
-   "meaning": "adın ne?"
-  },
-  "la casa": {
-   "reading": "la KA-sa",
-   "meaning": "(belirli) ev"
-  },
-  "el libro": {
-   "reading": "el Lİ-bro",
-   "meaning": "(belirli) kitap"
-  },
-  "el gato": {
-   "reading": "el GA-to",
-   "meaning": "(belirli) kedi"
-  },
-  "la mesa": {
-   "reading": "la ME-sa",
-   "meaning": "(belirli) masa"
-  },
-  "la casa roja": {
-   "reading": "la KA-sa RO-ha",
-   "meaning": "kırmızı ev",
-   "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."
-  },
-  "el gato negro": {
-   "reading": "el GA-to NE-gro",
-   "meaning": "siyah kedi"
-  },
-  "el libro rojo": {
-   "reading": "el Lİ-bro RO-ho",
-   "meaning": "kırmızı kitap",
-   "note": "Bu rengin başındaki r titretilerek söylenir, j ise güçlü bir h gibi okunur."
-  },
-  "la mesa negra": {
-   "reading": "la ME-sa NE-gra",
-   "meaning": "siyah masa"
-  }
- },
- "steps": {
-  "hola:14": {
-   "hint": "Día, a ile bitse de eril bir kelimedir.",
-   "why": [
-    "Día eril bir kelimedir. Bu yüzden “buenas” değil, “buenos” alır."
-   ],
-   "otherwise": "Önce “buenos” (iyi), sonra “días” (günler) gelir."
-  },
-  "names:13": {
-   "hint": "“Me” “kendimi” demektir: “me llamo” kelimesi kelimesine “kendimi çağırıyorum” anlamına gelir.",
-   "why": [
-    "“Te” “kendini” demektir. Kendi adını söylerken “me” kullanılır."
-   ],
-   "otherwise": "Önce “me”, sonra “llamo”, sonra isim gelir."
-  },
-  "names:14": {
-   "hint": "“Te” “kendini” demektir: “te llamas” kelimesi kelimesine “kendini çağırıyorsun” anlamına gelir.",
-   "why": [
-    "“Me” “kendimi” demektir. Karşındakine sorarken “te” kullanılır."
-   ],
-   "otherwise": "Önce “cómo”, sonra “te”, sonra “llamas” gelir."
-  },
-  "el-la:20": {
-   "hint": "Casa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
-   "why": [
-    "Casa bir “la” kelimesidir, “el” onu çekemez.",
-    "Casa bir “la” kelimesidir. Bağlanabilmesi için “rojo” yerine “roja” gerekir."
-   ],
-   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
-  },
-  "el-la:21": {
-   "hint": "Gato bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
-   "why": [
-    "Gato bir “el” kelimesidir, “la” onu çekemez.",
-    "Gato bir “el” kelimesidir. Bağlanabilmesi için “negra” yerine “negro” gerekir."
-   ],
-   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
-  },
-  "el-la:22": {
-   "hint": "Libro bir “el” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
-   "why": [
-    "Libro bir “el” kelimesidir, “la” onu çekemez.",
-    "Libro bir “el” kelimesidir. Bağlanabilmesi için “roja” yerine “rojo” gerekir."
-   ],
-   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
-  },
-  "el-la:23": {
-   "hint": "Mesa bir “la” kelimesidir. Renk isimden sonra gelir ve ona uyar.",
-   "why": [
-    "Mesa bir “la” kelimesidir, “el” onu çekemez.",
-    "Mesa bir “la” kelimesidir. Bağlanabilmesi için “negro” yerine “negra” gerekir."
-   ],
-   "otherwise": "Sıra şöyledir: önce tanımlık, sonra isim, sonra rengi."
-  }
- }
 }

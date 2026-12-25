@@ -114,7 +114,7 @@ test('Today shows every stop of the unit, with the current one’s share of step
 });
 
 test('where the stops do not all fit, the current one stays in sight and the track runs off the cut side', async (t) => {
-  const last = japanese.at(-1)!;
+  const last = packs.japanese.units[0]!.stops.at(-1)!;
   const { app } = await start(t, { state: at('japanese', last.id, 0), size: [760, 760], reducedMotion: true });
   await app.wait(phase('due'));
   const shown = await inSight(app);
@@ -276,9 +276,9 @@ test('after the last stop of the line there is nowhere left to be', async (t) =>
   const { app } = await ride(t, { state: fresh(last.id, 0), reducedMotion: true }, last.steps.length);
   await toToday(app);
   assert.equal(await text(app, '.page h1'), 'You’ve reached the end of the line.');
-  assert.equal(await text(app, '.sect span'), '18 of 18 stops done');
+  assert.equal(await text(app, '.sect span'), '10 of 10 stops done');
   assert.deepEqual(await all(app, '.line em'), ['done today']);
-  assert.equal((await read(app)).filter((each) => each.includes(', done')).length, 18);
+  assert.equal((await read(app)).filter((each) => each.includes(', done')).length, 10);
   await atEverySize(app);
   // There is still practice to ride for.
   await choose(app, /^Ride Again$/);

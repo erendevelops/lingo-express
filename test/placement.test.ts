@@ -79,8 +79,8 @@ test('an item without any step never gets a card', () => {
   while (!s.done) s = answerPlacement(s, japanese, true);
   const progress = applyPlacement(s, japanese, at);
   assert.equal(progress.stop, allStops(japanese).length);
-  assert.equal(Object.keys(progress.cards).length, Object.keys(japanese.items).length - 1);
-  assert.equal(Object.hasOwn(progress.cards, 'っ'), false);
+  assert.equal(Object.keys(progress.cards).length, Object.keys(japanese.items).length - 3);
+  for (const id of ['っ', 'ー', 'ッ']) assert.equal(Object.hasOwn(progress.cards, id), false);
 });
 
 test('a stop that only drills earlier items is asked through its steps', () => {

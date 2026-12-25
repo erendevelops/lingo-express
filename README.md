@@ -4,24 +4,38 @@ A free Windows app that makes time for language practice. The first time you use
 
 ## Read this first
 
-**This is an early version.** The lock has not yet been tried on a real desktop.
-
-**Run `npm run lock-test` before your first `npm start`.** It tries the real lock for 30 seconds and then lets go. You find out how it behaves on your PC before it matters.
+**This is an early version.** The lock has been used on only one real PC so far.
 
 **Your way out is Ctrl+Alt+Del.** It always works, and from there you can open Task Manager. ForceLanguage is a tool for keeping a promise to yourself. It is not a security lock, and you can always get past it.
 
 Before you start, check that Ctrl+Alt+Del lets you open Task Manager on your PC. If it does not (some work PCs block it), do not use this app.
 
-## What you need
+## Install it
 
-- Windows.
-- [Node.js](https://nodejs.org) 22.18 or newer.
-- An internet connection for installing. The app itself works offline and makes no network requests.
-- A copy of this project folder.
+You need 64-bit Windows 10 or 11. The app works offline and makes no network requests.
 
-There is no installer yet. You run the app from the project folder with a few typed commands. No administrator rights are needed.
+1. Open the installer, `ForceLanguage-Setup-0.2.0.exe`. It needs no administrator rights.
+2. The installer is not signed, so Windows may say “Windows protected your PC”. If you trust where you got the file, choose **More info**, then **Run anyway**.
+3. The app opens by itself, and asks the questions under [The first start](#the-first-start).
 
-## Install and try the lock
+To update, open a newer installer. Your progress stays.
+
+### Make the installer
+
+With [Node.js](https://nodejs.org) 22.18 or newer, in the project folder:
+
+```
+npm install
+npm run installer
+```
+
+It is written to the `release` folder. The first time, this downloads the tools that it is made with.
+
+## Run it from the project folder
+
+This is for working on the app. You need Node.js 22.18 or newer, and an internet connection for `npm install`. An installed copy and one from the project folder share the same progress, and only one of them runs at a time.
+
+### Try the lock
 
 Open a terminal (for example PowerShell) in the project folder.
 
@@ -37,7 +51,7 @@ Open a terminal (for example PowerShell) in the project folder.
    npm run lock-test
    ```
 
-### What the lock test does
+#### What the lock test does
 
 It prints what is about to happen and gets ready. The first time, that may include downloading Electron (the program the app runs on). Then it counts down 8 seconds. Press Ctrl+C during that time to stop it.
 
@@ -55,13 +69,19 @@ Afterwards the terminal shows `The lock test is over. What the app noted:` and a
 
 **Do not go on to `npm start` if** you do not see those lines, if Task Manager could not be seen or used, or if the screen did not let go.
 
-## Start the app
+### Start the app
 
 ```
 npm start
 ```
 
-The first time, the app asks you to:
+`npm start` ends the copy that is running and starts the newest one in its place, so that is also how you see an update. While your PC is locked it leaves the running copy alone, and the lock stays.
+
+Keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, start the app once by hand, which points it at the new place.
+
+## The first start
+
+The app asks you to:
 
 1. Choose the language to learn (each one is called a line). The same screen lets you choose the language of the app.
 2. Choose the ride length: 5 to 10 minutes. It is 7 unless you change it.
@@ -75,11 +95,7 @@ Once a day’s ride is done or skipped, and once you have learnt something, extr
 
 **Turn on Start with Windows if you want the lock to come by itself.** With it off, the lock only comes while the app is already running.
 
-The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar. If it is not there, run `npm start` again.
-
-`npm start` ends the copy that is running and starts the newest one in its place, so that is also how you see an update. While your PC is locked it leaves the running copy alone, and the lock stays.
-
-Until there is an installer, keep the terminal that you ran `npm start` in open. Keep the project folder where it is, too: Start with Windows points at it. If you move the folder, start the app once by hand, which points it at the new place.
+The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar. If it is not there, open ForceLanguage from the Start menu, or run `npm start` again.
 
 ### The language of the app
 
@@ -133,7 +149,7 @@ A skipped or missed day is not made up later. Lessons do not pile up: a ride tak
 
 1. Press **Ctrl+Alt+Del**.
 2. Choose **Task Manager**. The lock steps out of the way.
-3. Select **Electron** (that is ForceLanguage, until there is an installer) and choose **End task**.
+3. Select **ForceLanguage** (or **Electron**, if you run it from the project folder) and choose **End task**.
 
 Your PC is then yours. The app will not lock it again that day, with one exception: if you restart the PC before the app has been started again, it will lock again with the time you had left.
 
@@ -143,39 +159,42 @@ Signing out or restarting from the Ctrl+Alt+Del screen also gets you out, but on
 
 - **You are stuck on the lock screen.** Use the emergency exit above.
 - **You cannot see Task Manager.** Press Ctrl+Alt+Del and choose Sign out, or restart the PC. If the app starts again and locks, press Ctrl+Alt+Del and try Task Manager again.
-- **You want it to stop coming.** End the app, then open Task Manager, go to **Startup apps**, and disable the entry for it. It may be listed as Electron.
+- **You want it to stop coming.** End the app, then open Task Manager, go to **Startup apps**, and disable the entry for it. If you run it from the project folder, it is listed as Electron.
 - **To find out what happened,** read `main.log` in the data folder (see below).
 
 ## Turn it off or remove it
 
-1. In the app, open **Settings** and turn **Start with Windows** off. Settings are closed while the PC is locked. You can also disable the entry in Task Manager under **Startup apps**.
-2. End the app: open Task Manager, select **Electron**, and choose **End task**.
-3. To remove your progress, delete the data folder. Paste this into the address bar of File Explorer:
+To stop the lock from coming, open **Settings** in the app and turn **Start with Windows** off. Settings are closed while the PC is locked. You can also disable the entry in Task Manager under **Startup apps**.
 
-   ```
-   %APPDATA%\forcelanguage
-   ```
+To remove an installed app, open Windows Settings, **Apps**, **Installed apps**, and uninstall ForceLanguage. It no longer starts with Windows then. To remove a copy in a project folder, turn **Start with Windows** off, end **Electron** in Task Manager, and delete the folder.
 
-   If you used `npm run dev`, also delete `%APPDATA%\forcelanguage-dev`.
-4. Delete the project folder.
+Your progress stays until you delete the data folder. Paste this into the address bar of File Explorer:
+
+```
+%APPDATA%\forcelanguage
+```
+
+If you used `npm run dev`, also delete `%APPDATA%\forcelanguage-dev`.
 
 The data folder holds your progress and settings (`state.json`, with a backup) and the log (`main.log`).
 
 ## What the course contains today
 
-The course is small and unfinished. The Japanese and Spanish lines can be studied with the meanings and explanations in English or in Turkish.
+The courses teach the first steps of a language. The Japanese and Spanish lines can be studied with the meanings and explanations in English or in Turkish.
 
-**Japanese Line: hiragana only.** 18 stops, with 105 characters and combinations and 85 words. It covers the basic characters, the voiced ones, the joined sounds and the small tsu. You trace most characters, recognise them, and build, pick out and read words. Tracing can be skipped. There is no katakana, no kanji and no sentences yet.
+**Japanese Line.** 48 stops, about 85 rides: hiragana, katakana, then first sentences and daily life. 188 characters and combinations, 220 words and 90 sentences, with the first 48 kanji taught inside words. A sentence shows a kanji only once a word has taught it. You trace most characters, and can skip that.
 
-**Spanish Line: the first stops only.** 5 stops, with 13 words and 15 phrases: the vowels, ñ and ll, greetings, introducing yourself, and *el* and *la*.
+**Spanish Line.** 22 stops, about 35 rides, with 94 words and 106 phrases: the sounds, greetings, *ser*, *estar* and *tener*, food, asking the way, the time, likes, weather, health, and a first look at the past.
 
-**English Line: for speakers of Turkish.** 8 stops, with 16 words and 30 phrases: greetings, *w* and *th*, silent letters, *am*, *is* and *are*, introducing yourself, *a*, *an* and *the*, word order, and *do* and *does*. It is offered when the app is in Turkish.
+**English Line: for speakers of Turkish.** 24 stops, about 35 rides, with 79 words and 115 phrases: the sounds Turkish does not have, *am*, *is* and *are*, *a*, *an* and *the*, word order, questions, the past, the future, and *have you ever*. It is offered when the app is in Turkish.
+
+In every course you also listen: the app says a word or sentence and you pick what you heard.
 
 Please know:
 
 - **A fluent speaker has not checked any of the courses yet.** There may be mistakes.
-- **Words are said aloud by Windows, not by a person.** The app uses the voices installed on your PC, so nothing goes over the network. If Windows has no voice for a course, that course stays silent. You can add one in Windows Settings, under **Speech**. The **Sounds** setting turns the voice off too.
-- There is no listening or speaking practice.
+- **Words are said aloud by Windows, not by a person.** The app uses the voices installed on your PC, so nothing goes over the network. If Windows has no voice for a course, or **Sounds** is off, that course stays silent, and the listening questions show the meaning instead. You can add one in Windows Settings, under **Speech**.
+- There is no speaking practice.
 
 ## Sources and licences
 
@@ -184,10 +203,10 @@ The app shows these too, under **Settings**, in **Sources and Licences**.
 | Part | Licence | Source |
 | --- | --- | --- |
 | The program | [MIT](LICENSE) | ForceLanguage contributors |
-| Japanese course | [CC BY-SA 4.0](packs/japanese/LICENSE) | Words and explanations written for ForceLanguage. Readings follow standard Hepburn romanisation. |
+| Japanese course | [CC BY-SA 4.0](packs/japanese/LICENSE) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Words checked against [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) by the EDRDG. The rest written for ForceLanguage. |
 | Japanese stroke shapes | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [KanjiVG](http://kanjivg.tagaini.net) by Ulrich Apel |
-| Spanish course | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (no commercial use) | Written for ForceLanguage. No outside course or word list was used. |
-| English course | [CC BY-NC-SA 4.0](packs/english/LICENSE) (no commercial use) | Written for ForceLanguage. No outside course or word list was used. |
+| Spanish course | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for ForceLanguage. |
+| English course | [CC BY-NC-SA 4.0](packs/english/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for ForceLanguage. |
 
 Details are in the `SOURCES.md` of each pack: [Japanese](packs/japanese/SOURCES.md), [Spanish](packs/spanish/SOURCES.md) and [English](packs/english/SOURCES.md).
 
@@ -214,8 +233,8 @@ The main rules:
 - `speakers` in `pack.json` is optional. With `["tr"]`, the course is offered only while the app is in Turkish. `packs/english` is an example.
 - A stop with more than one `character` item is shown on the Line Map as that whole row of characters.
 - `kind` is `character`, `word` or `phrase`.
-- A step has a `type` (`recognise`, `meaning`, `recall`, `trace`, `build`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
-- An item can have `say`, for what the voice says when `text` alone would be said wrongly. An empty `say` keeps it silent.
+- A step has a `type` (`recognise`, `meaning`, `recall`, `trace`, `build`, `listen`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
+- An item can have `say`, for what the voice says when `text` alone would be said wrongly. An empty `say` keeps it silent, and such an item cannot have a `listen` step.
 - `build` and `order` steps need `tiles` and an `answer`. In a `build` step, the answer must spell the item's `text`.
 - `trace` steps need `features.tracing` to be `true` and strokes for the item.
 
@@ -225,7 +244,7 @@ Check every pack with:
 npm run validate
 ```
 
-A good pack prints a line such as `spanish: ok (28 items, 5 stops)`. A bad one prints a list of what to fix. Then run `npm start` to build the pack into the app. Only add content that you are allowed to share.
+A good pack prints a line such as `spanish: ok (200 items, 22 stops)`. A bad one prints a list of what to fix. Then run `npm start` to build the pack into the app. Only add content that you are allowed to share.
 
 ### A pack in another language
 

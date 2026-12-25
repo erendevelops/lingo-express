@@ -9,7 +9,7 @@ export interface RawPack { manifest: unknown; units: unknown[]; items: unknown; 
 const LICENSES = ['CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'CC BY 4.0', 'CC0-1.0'];
 const SCENERIES = ['paddies', 'olives', 'meadows'];
 const ITEM_KINDS = ['character', 'word', 'phrase'];
-const STEP_TYPES = ['recognise', 'meaning', 'recall', 'trace', 'build', 'read', 'order'];
+const STEP_TYPES = ['recognise', 'meaning', 'recall', 'listen', 'trace', 'build', 'read', 'order'];
 const UIS: Ui[] = ['en', 'tr'];
 const UNIT_NAME = /^[a-z0-9-]+$/;
 const STROKE_PATH = /^[MmCcSsLlHhVvZz0-9 ,.\-]+$/;
@@ -152,6 +152,7 @@ function checkStep(check: Check, step: Fields, where: string, course: Course) {
     check(course.introduced.has(step.item as string), `${where}: uses item "${step.item}" before a stop introduces it`);
   }
 
+  if (type === 'listen') check(item?.say !== '', `${where}: nothing is said for "${step.item}", so it cannot be listened to`);
   if (type === 'trace') {
     check(course.tracing, `${where}: traced, but features.tracing is off`);
     if (item && isText(item.text)) {

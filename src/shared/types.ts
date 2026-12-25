@@ -10,7 +10,7 @@ export interface AppState { version: 1; firstRunDone: boolean; line: string; set
 
 export type ItemKind = 'character' | 'word' | 'phrase';
 export interface Item { id: string; kind: ItemKind; text: string; /** What the voice says when `text` alone would be said wrongly, or `''` for nothing. */ say?: string; reading: string; accept?: string[]; meaning: string; note?: string; confuse?: Record<string, string>; source: string; reviewed: boolean }
-export type StepType = 'recognise' | 'meaning' | 'recall' | 'trace' | 'build' | 'read' | 'order';
+export type StepType = 'recognise' | 'meaning' | 'recall' | 'listen' | 'trace' | 'build' | 'read' | 'order';
 export interface Step { type: StepType; item: string; ask?: 'reading' | 'text'; tiles?: string[]; answer?: string[]; hint?: string; why?: { tile: string; slot: number; text: string }[]; otherwise?: string }
 export interface Stop { id: string; name: string; title: string; summary: string; items: string[]; steps: Step[] }
 export interface Unit { id: string; name: string; stops: Stop[] }

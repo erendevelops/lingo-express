@@ -267,6 +267,8 @@ export const en = {
     // In a ride, on the strip of the sign.
     howSounds: 'How does it sound?',
     whatMeans: 'What does it mean?',
+    whatHeard: 'What do you hear?',
+    youHeard: (word: Node): (string | Node)[] => ['You heard ', word],
     whichOne: { character: 'Which sign is it?', word: 'Which word is it?', phrase: 'Which phrase is it?' },
     wrongSound: (reading: string): string => `It sounds like “${reading}”`,
     wrongMeaning: (meaning: string): string => `It means “${meaning}”`,

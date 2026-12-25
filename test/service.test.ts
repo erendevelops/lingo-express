@@ -80,7 +80,7 @@ const rightAnswer = (pack: Pack, step: RideStep): string | string[] => {
   const item = pack.items[step.item]!;
   if (step.type === 'recognise') return item.reading;
   if (step.type === 'meaning') return item.meaning;
-  if (step.type === 'recall') return item.text;
+  if (step.type === 'recall' || step.type === 'listen') return item.text;
   if (step.type === 'build' || step.type === 'order') return step.answer!;
   return step.ask === 'reading' ? item.reading : item.text;
 };
@@ -810,7 +810,7 @@ test('a snapshot shows the week, the lines, the stops, the place and the words m
   pass(420);
   const snapshot = await app.snapshot();
   assert.deepEqual(snapshot.week.map((day) => day.state), ['done', 'missed', 'done', 'later', 'later', 'later', 'later']);
-  assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 30, stops: 5, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
+  assert.deepEqual(snapshot.lines[1], { id: 'spanish', name: 'Spanish Line', glyph: 'ñ', lang: 'es', colour: '#ff8a5c', rides: 0, plannedRides: 40, stops: 22, paper: '#e4eef5', hatch: 'rgba(30,90,140,.11)' });
   assert.equal(snapshot.line.stops.length, allStops(japanese).length);
   assert.deepEqual(snapshot.line.stops[0], { id: 'hiragana-a', unit: japanese.units[0]!.name, name: 'あ', title: 'The five vowels', summary: allStops(japanese)[0]!.summary, state: 'did', reading: 'a', signs: [...'あいうえお'].map((text, i) => ({ text, reading: 'aiueo'[i] })), words: 5 });
   assert.deepEqual(snapshot.line.place, { stop: 'hiragana-ka', done: 0, of: allStops(japanese)[1]!.steps.length });

@@ -10,6 +10,7 @@ import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 import { hearButton, hush, speak } from '../voice.ts';
 import { build } from './build.ts';
+import { listen } from './listen.ts';
 import { order } from './order.ts';
 import { bringIn, LEAVE_MS, message, moveOn, newSign, part, shake, spoken } from './parts.ts';
 import { read } from './read.ts';
@@ -27,7 +28,7 @@ export interface LessonUi {
 }
 export type Lesson = (step: RideStep, pack: Pack, ui: LessonUi, answer: (a: string | string[]) => Promise<Verdict>) => { destroy(): void };
 
-const LESSONS: Record<StepType, Lesson> = { recognise, meaning, recall, trace, build, read, order };
+const LESSONS: Record<StepType, Lesson> = { recognise, meaning, recall, listen, trace, build, read, order };
 
 /** How long a new question or verdict takes no input, so that a double press counts once. */
 const GUARD_MS = 250;

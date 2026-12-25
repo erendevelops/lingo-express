@@ -68,7 +68,7 @@ export function judge(step: RideStep, pack: Pack, answer: string | string[]): Ve
   const item = pack.items[step.item]!;
   const given = [answer].flat().join('');
   if (step.type === 'meaning') return { correct: given === item.meaning };
-  if (step.type === 'recall') return { correct: given === item.text };
+  if (step.type === 'recall' || step.type === 'listen') return { correct: given === item.text };
   if (step.type === 'recognise') {
     if (given === item.reading) return { correct: true };
     const reason = item.confuse && Object.hasOwn(item.confuse, given) ? item.confuse[given] : undefined;

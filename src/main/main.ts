@@ -25,7 +25,12 @@ const REPLACE_MS = 6000;
 const mode = modeFrom(process.env);
 const lockTest = process.env.FORCELANGUAGE_LOCK_TEST === '1';
 const background = process.argv.includes('--background');
+/** What Electron has to be told to run. An installed app is its own program. */
+const program = app.isPackaged ? [] : [app.getAppPath()];
 const page = join(import.meta.dirname, '..', 'renderer', 'index.html');
+
+// The name of the startup entry too: the uninstaller looks for it (tools/installer.nsh).
+if (app.isPackaged) app.setAppUserModelId('org.forcelanguage.app');
 
 // The data folder comes first: the single-instance lock belongs to it.
 const data = dataDir(process.env, app.getPath('userData'), mode.dev);
@@ -220,10 +225,10 @@ const host: Host = {
     if (win) setAside(mode, win);
   },
   setStartup: (on) => {
-    if (!lockTest) setStartup(mode, app, on, app.getAppPath());
+    if (!lockTest) setStartup(mode, app, on, program);
   },
   keepStartup: () => {
-    if (!lockTest) keepStartup(mode, app, app.getAppPath());
+    if (!lockTest) keepStartup(mode, app, program);
   },
   send: (event, data) => {
     if (win && !win.isDestroyed()) win.webContents.send(`event:${event}`, data);

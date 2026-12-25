@@ -81,24 +81,42 @@ export function shuffle<T>(list: readonly T[], seed: string): T[] {
   return out;
 }
 
+/** How easily one is heard for the other: they begin or end alike and are about as long, said and written. */
+function alike(a: Item, b: Item): number {
+  const [x, y] = [a.reading.toLowerCase(), b.reading.toLowerCase()];
+  return [x[0] === y[0], x.at(-1) === y.at(-1), Math.abs(x.length - y.length) <= 2, Math.abs(a.text.length - b.text.length) <= 1].filter(Boolean).length;
+}
+
 /** The right answer and up to three others of the same kind, preferring those it is confused with. */
 export function optionsFor(pack: Pack, course: Course, step: Step, stop: number, known: ReadonlySet<string>, key: string): string[] {
-  const field = step.type === 'recognise' ? 'reading' : step.type === 'recall' ? 'text' : 'meaning';
+  const field = step.type === 'recognise' ? 'reading' : step.type === 'recall' || step.type === 'listen' ? 'text' : 'meaning';
   const item = pack.items[step.item]!;
   const picked = new Set([item[field]]);
+  const sounds = new Set([item.reading]);
   const add = (candidates: Item[], upTo: number) => {
     for (const each of candidates) {
       if (picked.size >= upTo) return;
       // Another word for the same thing would also be right.
       if (field === 'text' && each.meaning === item.meaning) continue;
-      if (course.askable(each.id)) picked.add(each[field]);
+      // And so would one that sounds the same. Two others that do cannot both be right, so neither is a real choice.
+      if (step.type === 'listen' && sounds.has(each.reading)) continue;
+      if (!course.askable(each.id)) continue;
+      picked.add(each[field]);
+      sounds.add(each.reading);
     }
   };
   const items = (ids: Iterable<string>) => [...ids].map((id) => pack.items[id]!);
   const sameKind = (each: Item) => each.kind === item.kind;
 
   const taught = shuffle(items(known).filter(sameKind), key);
-  const confused = (each: Item) => item.confuse !== undefined && Object.hasOwn(item.confuse, each.reading);
+  // Signs that look alike are no trap for the ear.
+  const confused = (each: Item) => step.type !== 'listen' && item.confuse !== undefined && Object.hasOwn(item.confuse, each.reading);
+  if (step.type === 'listen') {
+    // What was learnt in another unit may be written in other signs, and would stand out.
+    const unit = new Set(pack.units.map((each) => each.stops.flatMap((one) => one.items)).find((ids) => ids.includes(item.id)));
+    const near = new Map(taught.map((each) => [each, alike(each, item) + (unit.has(each.id) ? 4 : 0)]));
+    taught.sort((a, b) => near.get(b)! - near.get(a)!);
+  }
   add([...taught.filter(confused), ...taught], OPTION_COUNT);
   add(shuffle(items(course.stops[stop]?.items ?? []).filter(sameKind), key), OPTION_COUNT);
   // A choice needs two options; only then are items from further on used.
@@ -143,23 +161,25 @@ function complete(c: RideContext, course: Course, drafts: Draft[]): RideStep[] {
       known.add(id);
     }
     const ride: RideStep = { ...step, key, group, review, introduce };
-    if (step.type === 'recognise' || step.type === 'meaning' || step.type === 'recall') ride.options = optionsFor(c.pack, course, step, stop, known, key);
+    if (step.type === 'recognise' || step.type === 'meaning' || step.type === 'recall' || step.type === 'listen') ride.options = optionsFor(c.pack, course, step, stop, known, key);
     return ride;
   });
 }
 
-/** The question asked when an item is reviewed. `index` makes words take turns between the kinds. */
+/** The question asked when an item is reviewed. `index` makes the items take turns between the kinds. */
 function reviewStep(c: RideContext, course: Course, id: string, index: number): Step {
-  const { kind } = c.pack.items[id]!;
-  if (kind === 'character') return { type: 'recognise', item: id };
-  if (kind === 'phrase') return { type: index % 2 === 1 ? 'recall' : 'meaning', item: id };
-  if (index % 3 === 1) {
+  const { kind, say } = c.pack.items[id]!;
+  const heard = say !== '';
+  if (kind === 'character') return { type: index % 2 === 1 && heard ? 'listen' : 'recognise', item: id };
+  if (kind === 'phrase') return { type: index % 3 === 2 && heard ? 'listen' : index % 3 === 1 ? 'recall' : 'meaning', item: id };
+  if (index % 4 === 3 && heard) return { type: 'listen', item: id };
+  if (index % 4 === 1) {
     const taught = course.stops.slice(0, position(course, c.progress).stop + 1);
     const reads = taught.flatMap((stop) => stop.steps).filter((step) => step.type === 'read' && step.item === id);
     const read = reads.find((step) => step.ask === 'reading') ?? reads[0];
     if (read) return { type: 'read', item: id, ask: read.ask };
   }
-  return { type: index % 3 === 0 ? 'meaning' : 'recall', item: id };
+  return { type: index % 4 === 0 ? 'meaning' : 'recall', item: id };
 }
 
 function reviewDrafts(c: RideContext, course: Course, ids: string[], key: (id: string) => string): Draft[] {
