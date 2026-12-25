@@ -142,9 +142,16 @@ test('started in the background with nothing due it stays hidden, and a second l
   assertOutOfSight(await logged(data, /window shown/));
 });
 
+test('started in the background with Start with Windows off, it ends without locking', async (t) => {
+  const data = await folder(t, true);
+  const [code] = await within(run(t, { data, args: ['--background'] }).exited, 'the app to end', 15_000);
+  assert.equal(code, 0);
+  assert.doesNotMatch(await log(data), /lock/);
+});
+
 test('a copy started to replace the one that runs takes its place, and keeps the progress', async (t) => {
   const data = await folder(t);
-  await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true, settings: { ...newState('japanese').settings, minutes: 9 }, days: {} }));
+  await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true, settings: { ...newState('japanese').settings, minutes: 9, startWithWindows: true }, days: {} }));
   const old = await start(t, { data, args: ['--background'], env: { FORCELANGUAGE_NOW: '2027-01-06T09:00:00' } });
   await old.wait(`document.documentElement.dataset.phase === 'due'`);
   await old.js(`app.skip().then(() => true)`);

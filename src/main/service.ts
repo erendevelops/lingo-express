@@ -140,6 +140,11 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     await this.#save();
   }
 
+  /** Whether a start with Windows is wanted. Before the setup is done there is nothing to go by. */
+  get startsInBackground(): boolean {
+    return !this.#state.firstRunDone || this.#state.settings.startWithWindows;
+  }
+
   /** At each start of the app: an entry that does not work would keep it from ever starting with Windows. */
   keepStartup(): void {
     if (this.#state.firstRunDone && this.#state.settings.startWithWindows) attempt(() => this.#host.keepStartup());

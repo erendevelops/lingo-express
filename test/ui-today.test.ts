@@ -535,7 +535,7 @@ describe('the page and main', () => {
   });
 
   test('does not draw while the window is hidden, goes on beating, and draws again when shown', async (t) => {
-    const { app, data } = await start(t, { state: learner({ days: withToday({ status: 'done' }) }), args: ['--background'] });
+    const { app, data } = await start(t, { state: learner({ days: withToday({ status: 'done' }), settings: { ...learner().settings, startWithWindows: true } }), args: ['--background'] });
     await app.wait(phase('free'));
     await app.wait(`document.documentElement.dataset.drawing === 'false'`);
     const beats = () => app.js<number>(`Number(document.documentElement.dataset.beats ?? 0)`);

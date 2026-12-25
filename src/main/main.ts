@@ -271,6 +271,8 @@ async function start() {
   } catch (error) {
     return showFailure(error as Error);
   }
+  // Another copy of the app, installed or run from its folder, may have left an entry of its own.
+  if (background && !service.startsInBackground) return app.quit();
   service.keepStartup();
 
   await startSafely(() => openWindow(service!, clock), {

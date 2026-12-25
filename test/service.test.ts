@@ -172,6 +172,15 @@ test('placement asks for a known line, and nothing is answered before it starts'
   await assert.rejects(app.placementAnswer('a'));
 });
 
+test('a start with Windows is wanted before the setup, and then as the setting says', async (t) => {
+  const { app } = await setup(t);
+  assert.equal(app.startsInBackground, true);
+  await app.finishWelcome({ minutes: 7, startWithWindows: false, place: false });
+  assert.equal(app.startsInBackground, false);
+  await app.setSettings({ startWithWindows: true });
+  assert.equal(app.startsInBackground, true);
+});
+
 test('waking on a day with a ride due locks the PC, once', async (t) => {
   const { app, calls, saved } = await locked(t);
   app.wake();
