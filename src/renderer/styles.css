@@ -207,20 +207,14 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page .map h2 { position: absolute; margin: 0; font-size: clamp(1rem, 1.6vw, 1.375rem); line-height: 1.3; overflow-wrap: anywhere; }
 .mstop { position: absolute; width: 46px; height: 46px; margin: -23px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; scroll-margin-top: 80px; }
 .mstop::before { content: ""; position: absolute; box-sizing: border-box; inset: 11px; border: 4px solid #7b8a83; border-radius: 50%; background: #fff; transition: scale .22s cubic-bezier(.3, 1.7, .5, 1); }
-.mstop.coming::before { border-color: #a7b5ae; }
 .mstop.did::before { background: var(--ink); border-color: var(--ink); }
 .mstop.next::before { inset: 4px; border-color: var(--ink); background: var(--line); }
 .mstop:hover::before { scale: 1.3; }
 .mstop[aria-pressed="true"]::before { scale: 1.3; border-color: var(--ink); box-shadow: 0 0 0 5px var(--line); }
 .mstop .label { position: absolute; left: 50%; bottom: 43px; translate: -50% 0; width: max-content; line-height: 1.25; overflow-wrap: anywhere; font-size: clamp(.8125rem, 1.35vw, 1.125rem); font-weight: 600; }
-.mstop .label.glyphs { font-size: clamp(1rem, 1.7vw, 1.375rem); }
-/* A row of signs, on the map and on the sign at its foot. */
-.mstop .label.row { display: grid; grid-template-columns: repeat(var(--across), auto); justify-content: center; gap: 0 .3em; font: 600 clamp(1rem, 1.6vw, 1.3125rem)/1.35 var(--sign); white-space: nowrap; }
-.mstop.did .label.row { color: #56635d; }
-.mstop.next .label.row { font-weight: 700; }
+.mstop.did .label { color: #56635d; }
+.mstop.next .label { font-weight: 700; }
 .mstop.next .label, .mstop[aria-pressed="true"] .label { bottom: 57px; }
-.mstop.coming .label { color: #56635d; font-weight: 500; }
-.mstop.coming .label.glyphs { font-weight: 400; }
 /* The sign stays at the foot of the page, however far down the line runs. */
 .page:has(> .info) { padding-bottom: 0; }
 .page > .info { position: sticky; z-index: 1; bottom: 0; display: flex; align-items: center; gap: 26px; min-height: 104px; margin-top: 4px; padding: 14px 0 20px; background: var(--page); }
@@ -228,7 +222,7 @@ button.tk:hover:not([aria-disabled="true"]) { translate: 0 -5px; }
 .page > .info::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(rgba(237, 242, 238, 0), var(--page)); pointer-events: none; }
 .info .nm { flex: 0 1 auto; min-width: 170px; max-width: 40%; overflow-wrap: anywhere; padding: 13px 22px 21px; background: linear-gradient(transparent calc(100% - 13px), var(--line) 0), #fff; text-align: center; font-size: 1.875rem; line-height: 1.3; font-weight: 600; }
 .info .nm.glyphs { font-weight: 700; }
-
+/* A row of signs. */
 .info .nm.row { display: grid; grid-template-columns: repeat(var(--across), auto); flex: none; max-width: 62%; gap: 2px 18px; padding: 10px 24px 21px; font-size: 1.625rem; }
 .info .nm.row > span { display: grid; }
 .info .nm.row b { font-weight: 700; line-height: 1.2; white-space: nowrap; }

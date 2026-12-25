@@ -3,7 +3,6 @@
 import type { Texts } from './index.ts';
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-const STRENGTHS = ['Hepsi', 'Zayıflıyor', 'Oturuyor', 'Sağlam'];
 const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' ve ' : ', ', name] : [name]));
 const counted = (signs: number, words: number, kind = '') =>
   [signs && `${signs} ${kind}harf`, words && `${words} ${kind}kelime`].filter(Boolean).join(' ve ');
@@ -101,9 +100,6 @@ export const tr: Texts = {
   map: {
     passed: ', geçildi',
     here: ', buradasın',
-    coming: ', henüz yapılmadı',
-    notBuilt: 'Henüz yapılmadı',
-    comingLater: (unit: string): string => `${unit}. Bu durak sonraki bir sürümde gelecek.`,
     didAbout: (summary: (string | Node)[]): (string | Node)[] => ['Geçildi. ', ...summary],
     nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['Buradasın. ', ...summary],
     holds: (signs: number, words: number): string => `${signs} harf${words ? ` ve ${words} kelime` : ''}.`,
@@ -117,15 +113,17 @@ export const tr: Texts = {
     intro: 'Bu hatta karşılaştığın her şey ve ne zaman tekrar geleceği.',
     none: 'Kelimelerin ilk yolculuğundan sonra burada görünecek.',
     goToday: 'Bugün Sayfasına Git',
-    columns: ['Kelime', 'Okunuşu', 'Anlamı', 'Hafıza', 'Tekrar'],
-    strengths: STRENGTHS,
-    memory: 'Hafızadaki gücü',
+    columns: (letters: boolean): string[] => [letters ? 'Harf' : 'Kelime', 'Okunuşu', 'Anlamı', 'Hafıza', 'Tekrar'],
+    tabs: ['Kelimeler', 'Harfler'],
+    show: 'Ne gösterilsin',
+    strengths: ['Öğreniliyor', 'Oturuyor', 'Sağlam'],
     find: 'Kelime bul',
-    found: (n: number): string => `${n} kelime`,
-    noMatch: (asked: string, strength: number): string => `“${asked}” için sonuç yok${strength ? ` (${STRENGTHS[strength]})` : ''}.`,
-    noneNow: (strength: number): string => `Şu an bu durumda kelime yok: ${STRENGTHS[strength]}.`,
+    findLetter: 'Harf bul',
+    found: (n: number, letters: boolean): string => `${n} ${letters ? 'harf' : 'kelime'}`,
+    noMatch: (asked: string, letters: boolean): string => `“${asked}” ile eşleşen ${letters ? 'harf' : 'kelime'} yok.`,
+    noneYet: (letters: boolean): string => `Henüz ${letters ? 'harf' : 'kelime'} öğrenmedin.`,
     clearSearch: 'Aramayı Temizle',
-    showAll: 'Bütün Kelimeleri Göster',
+    showOther: (letters: boolean): string => (letters ? 'Harfleri Göster' : 'Kelimeleri Göster'),
   },
 
   settings: {

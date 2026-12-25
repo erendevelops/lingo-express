@@ -17,7 +17,7 @@ The main rules:
 - `units` lists at least one unit file by name, using only `a-z`, `0-9` and `-`.
 - `scenery` is `paddies`, `olives` or `meadows`.
 - `speakers` in `pack.json` is optional. With `["tr"]`, the course is offered only while the app is in Turkish. `packs/english` is an example.
-- A stop with more than one `character` item is shown on the Line Map as that whole row of characters.
+- The Line Map shows each stop by its `title`, so write that in the language of the learner. The sign at the foot of the map shows the `name`, or the whole row when a stop has more than one `character` item.
 - `kind` is `character`, `word` or `phrase`.
 - A step has a `type` (`recognise`, `meaning`, `recall`, `trace`, `build`, `listen`, `read` or `order`) and an `item`. The item must be listed in that stop or an earlier one.
 - An item can have `say`, for what the voice says when `text` alone would be said wrongly. An empty `say` keeps it silent, and such an item cannot have a `listen` step.

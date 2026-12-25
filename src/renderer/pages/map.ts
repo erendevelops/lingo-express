@@ -9,12 +9,14 @@ import { snd } from '../sound.ts';
 import { t } from '../text/index.ts';
 
 interface Sign { text: string; reading: string }
-interface MapStop { name: string; signs?: Sign[]; words?: number; title: string; summary: string; unit: string; state: 'did' | 'next' | 'later' | 'coming' }
+interface MapStop { name: string; signs?: Sign[]; words?: number; title: string; summary: string; unit: string; state: 'did' | 'next' | 'later' }
 interface MapUnit { name: string; stops: MapStop[] }
 
 const PER_ROW = 8;
 /** The room between two names. */
 const BETWEEN = 26;
+/** A longer name takes a second line, so that one of them does not thin out every row. */
+const WIDEST = 150;
 /** From a row's track up to its names, and down to whatever comes next. */
 const ABOVE = 58;
 const BELOW = 46;
@@ -22,32 +24,20 @@ const BELOW = 46;
 const UNIT_GAP = 26;
 const NAME_GAP = 14;
 /** What is read after a stop's name. */
-const said = (state: MapStop['state']) => (state === 'later' ? '' : t().map[({ did: 'passed', next: 'here', coming: 'coming' } as const)[state]]);
+const said = (state: MapStop['state']) => (state === 'later' ? '' : t().map[({ did: 'passed', next: 'here' } as const)[state]]);
 
-/** The units in the order of the course: those that are built, then what is to come. */
+/** The units in the order of the course. */
 function units(line: LineInfo): MapUnit[] {
   const all: MapUnit[] = [];
-  const unit = (name: string) => {
-    if (all.at(-1)?.name !== name) all.push({ name, stops: [] });
-    return all.at(-1)!;
-  };
-  for (const stop of line.stops) unit(stop.unit).stops.push(stop);
-  for (const later of line.manifest.comingLater) {
-    for (const name of later.stops) unit(later.unit).stops.push({ name, title: t().map.notBuilt, summary: '', unit: later.unit, state: 'coming' });
+  for (const stop of line.stops) {
+    if (all.at(-1)?.name !== stop.unit) all.push({ name: stop.unit, stops: [] });
+    all.at(-1)!.stops.push(stop);
   }
   return all;
 }
 
 /** Signs stand in fives, as their table does, and pairs of signs in threes. */
 const across = (signs: Sign[]) => (signs.some(({ text }) => [...text].length > 1) ? 3 : 5);
-
-/** What a stop is called on the map: its name, or the whole row of signs that it teaches. */
-function nameOf(stop: MapStop, lang: string): HTMLElement {
-  if (!stop.signs) return courseText('span', stop.name, lang, { class: 'label' });
-  const label = h('span', { class: 'label row' }, ...stop.signs.map(({ text }) => courseText('span', text, lang)));
-  label.style.setProperty('--across', String(across(stop.signs)));
-  return label;
-}
 
 /** The sign of the picked stop. A row of signs has under each how it sounds. */
 function signOf(stop: MapStop, lang: string): HTMLElement {
@@ -76,7 +66,8 @@ export function mapPage(s: Snapshot): Page {
 
   const info = h('div', { class: 'info', role: 'status' });
   const buttons = stops.map((stop, i) => {
-    const name = nameOf(stop, lang);
+    // On the map a stop says what it teaches. The signs themselves are at the foot, for the picked one.
+    const name = h('span', { class: 'label' }, stop.title);
     const props = { type: 'button', class: `mstop ${stop.state}`, 'data-stop': i, 'aria-pressed': false, tabindex: -1 };
     const button = h('button', props, name, h('span', { class: 'sr' }, said(stop.state)));
     button.onclick = () => {
@@ -93,9 +84,8 @@ export function mapPage(s: Snapshot): Page {
   const describe = () => {
     const stop = stops[picked]!;
     const about = () => (stop.signs ? [t().map.holds(stop.signs.length, stop.words ?? 0)] : sentence(stop.summary, lang));
-    const text = stop.state === 'coming' ? [t().map.comingLater(stop.unit)]
-      : stop.state === 'did' ? t().map.didAbout(about())
-        : stop.state === 'next' ? t().map.nextAbout(about()) : about();
+    const text = stop.state === 'did' ? t().map.didAbout(about())
+      : stop.state === 'next' ? t().map.nextAbout(about()) : about();
     const sign = signOf(stop, lang);
     info.replaceChildren(sign, h('div', {}, h('strong', {}, stop.title), h('p', {}, ...text)));
     return sign;
@@ -150,7 +140,7 @@ export function mapPage(s: Snapshot): Page {
     const labels = buttons.map((button) => button.querySelector<HTMLElement>('.label')!);
     for (const label of labels) label.style.maxWidth = '';
     // Names longer than this are broken into lines.
-    const widest = Math.min(width / 3, Math.max(24, ...labels.map((label) => label.offsetWidth))) + BETWEEN;
+    const widest = Math.min(width / 3, WIDEST, Math.max(24, ...labels.map((label) => label.offsetWidth))) + BETWEEN;
     const most = Math.min(PER_ROW, Math.max(...course.map((unit) => unit.stops.length)));
     const columns = Math.max(2, Math.min(most, Math.floor(width / widest)));
     const cell = width / columns;

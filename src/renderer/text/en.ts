@@ -5,7 +5,6 @@
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const NUMBERS: Record<number, string> = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
-const STRENGTHS = ['All', 'Fading', 'Holding', 'Strong'];
 const skipsLeft = (left: number) => `${left} ${left === 1 ? 'skip' : 'skips'} left`;
 const list = (names: Node[]): (string | Node)[] => names.flatMap((name, i) => (i ? [i === names.length - 1 ? ' and ' : ', ', name] : [name]));
 /** How many signs and words, in one phrase. Phrases of the course count as words. */
@@ -137,10 +136,7 @@ export const en = {
     // Read after a stop's name.
     passed: ', passed',
     here: ', you are here',
-    coming: ', not built yet',
     // The sign under the map, which says what the picked stop teaches.
-    notBuilt: 'Not built yet',
-    comingLater: (unit: string): string => `${unit}. This stop comes in a later version.`,
     didAbout: (summary: (string | Node)[]): (string | Node)[] => ['Passed. ', ...summary],
     nextAbout: (summary: (string | Node)[]): (string | Node)[] => ['You are here. ', ...summary],
     /** What a stop holds that teaches a row of signs, which stand beside this. */
@@ -157,19 +153,19 @@ export const en = {
     intro: 'Everything you’ve met on this line, and when it comes back.',
     none: 'Your words will appear here after your first ride.',
     goToday: 'Go to Today',
-    columns: ['Word', 'Sounds like', 'Means', 'Memory', 'Comes back'],
-    /** The tabs, and the word beside the lamps: all, then weakest to strongest. */
-    strengths: STRENGTHS,
-    memory: 'Memory strength',
+    columns: (letters: boolean): string[] => [letters ? 'Letter' : 'Word', 'Sounds like', 'Means', 'Memory', 'Comes back'],
+    /** The two tabs, in a course that teaches letters too. */
+    tabs: ['Words', 'Letters'],
+    show: 'What to show',
+    /** Beside the lamps, one to three of them lit. Everything new starts with the first. */
+    strengths: ['Learning', 'Settling', 'Strong'],
     find: 'Find a word',
-    found: (n: number): string => (n === 1 ? '1 word' : `${n} words`),
-    /** `strength` is a place in `strengths`; 0 is All. */
-    noMatch: (asked: string, strength: number): string =>
-      `No words match “${asked}”${strength ? ` under ${STRENGTHS[strength]}` : ''}.`,
-    /** `strength` is 1 to 3. */
-    noneNow: (strength: number): string => `No words are ${STRENGTHS[strength]?.toLowerCase()} right now.`,
+    findLetter: 'Find a letter',
+    found: (n: number, letters: boolean): string => `${n} ${letters ? 'letter' : 'word'}${n === 1 ? '' : 's'}`,
+    noMatch: (asked: string, letters: boolean): string => `No ${letters ? 'letters' : 'words'} match “${asked}”.`,
+    noneYet: (letters: boolean): string => `You haven’t met any ${letters ? 'letters' : 'words'} yet.`,
     clearSearch: 'Clear Search',
-    showAll: 'Show All Words',
+    showOther: (letters: boolean): string => (letters ? 'Show Letters' : 'Show Words'),
   },
 
   settings: {

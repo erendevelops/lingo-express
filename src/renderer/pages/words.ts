@@ -22,12 +22,12 @@ const bare = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,
 
 /** Three signal lamps, always with a word beside them. */
 function lamps(strength: number): HTMLElement {
-  return h('span', { class: `sig s${strength}` }, h('i', { 'aria-hidden': true }, h('u')), t().words.strengths[strength]!);
+  return h('span', { class: `sig s${strength}` }, h('i', { 'aria-hidden': true }, h('u')), t().words.strengths[strength - 1]!);
 }
 
-function table(words: WordRow[], lang: string): HTMLElement[] {
+function table(words: WordRow[], lang: string, letters: boolean): HTMLElement[] {
   const cell = (...content: (string | HTMLElement)[]) => h('span', { role: 'cell' }, ...content);
-  const head = h('div', { role: 'row', class: 'columns' }, ...t().words.columns.map((name) => h('span', { role: 'columnheader' }, name)));
+  const head = h('div', { role: 'row', class: 'columns' }, ...t().words.columns(letters).map((name) => h('span', { role: 'columnheader' }, name)));
   const rows = words.map((word) => h('div', { role: 'row', class: 'word' },
     cell(courseText('b', word.text, lang)), cell(word.reading), cell(word.meaning), cell(lamps(word.strength)), cell(backOn(word.comesBack))));
   return [head, ...rows];
@@ -42,41 +42,47 @@ export function wordsPage(s: Snapshot, context: ShellContext): Page {
     return { content: [head, h('div', { class: 'none' }, blankSign(), h('p', {}, t().words.none), on)] };
   }
 
-  let strength = 0;
+  // Letters have a tab of their own, and none is needed where a course teaches only words.
+  const isLetter = (word: WordRow) => word.kind === 'character';
+  const both = words.some(isLetter);
+  let letters = false;
   let due: ReturnType<typeof setTimeout> | undefined;
   const list = h('div', { class: 'words', role: 'table', 'aria-label': t().words.title });
   const none = h('div', { class: 'none' });
-  const input = h('input', { id: 'q', type: 'text', 'aria-label': t().words.find, placeholder: t().words.find, autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  const input = h('input', { id: 'q', type: 'text', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
 
-  /** Draws the words that pass the tab and the search, and says in a sentence how that came out. */
+  /** Draws what is under the tab and passes the search, and says in a sentence how that came out. */
   const show = (): string => {
     const asked = input.value.trim();
     const query = bare(asked);
-    const found = words.filter((word) => (!strength || word.strength === strength)
+    const find = letters ? t().words.findLetter : t().words.find;
+    input.placeholder = find;
+    input.setAttribute('aria-label', find);
+    const found = words.filter((word) => isLetter(word) === letters
       && [word.text, word.reading, word.meaning].some((field) => bare(field).includes(query)));
     list.hidden = found.length === 0;
     none.hidden = found.length > 0;
-    list.replaceChildren(...table(found, manifest.lang));
-    if (found.length > 0) return t().words.found(found.length);
-    const text = asked ? t().words.noMatch(asked, strength) : t().words.noneNow(strength);
-    const back = h('button', { type: 'button', class: 'textbtn' }, asked ? t().words.clearSearch : t().words.showAll);
+    list.replaceChildren(...table(found, manifest.lang, letters));
+    if (found.length > 0) return t().words.found(found.length, letters);
+    const text = asked ? t().words.noMatch(asked, letters) : t().words.noneYet(letters);
+    const back = h('button', { type: 'button', class: 'textbtn' }, asked ? t().words.clearSearch : t().words.showOther(!letters));
     back.onclick = () => {
       if (asked) {
         input.value = '';
         announce(show());
         input.focus();
-      } else tabs[0]!.click();
+      } else tabs[letters ? 0 : 1]!.click();
     };
     none.replaceChildren(blankSign(), h('p', {}, text), back);
     return text;
   };
 
   const slider = h('span', { class: 'slider', 'aria-hidden': true });
-  const tabs = t().words.strengths.map((name, i) => {
+  const tabs = t().words.tabs.map((name, i) => {
     const tab = h('button', { type: 'button', 'aria-pressed': i === 0 }, name);
     tab.onclick = () => {
       const lost = none.contains(document.activeElement);
-      strength = i;
+      letters = i === 1;
       tabs.forEach((each) => each.setAttribute('aria-pressed', String(each === tab)));
       slide(tab);
       snd.tap();
@@ -123,12 +129,12 @@ export function wordsPage(s: Snapshot, context: ShellContext): Page {
 
   const glass = svg(['M16.5 10a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0', 'M15 15l6 6']);
   const tools = h('div', { class: 'tools' },
-    h('div', { class: 'tabs', role: 'group', 'aria-label': t().words.memory }, slider, ...tabs),
+    !both ? null : h('div', { class: 'tabs', role: 'group', 'aria-label': t().words.show }, slider, ...tabs),
     h('label', { class: 'find' }, glass as unknown as HTMLElement, input));
   return {
     content: [head, tools, h('div', {}, list, none)],
     mounted() {
-      slide(tabs[0]!, true);
+      if (both) slide(tabs[0]!, true);
       show();
     },
   };

@@ -101,7 +101,7 @@
     {
       "id": "katakana-na",
       "name": "ナ ハ",
-      "title": "The N and H rows, and ン",
+      "title": "The N and H rows, final N",
       "summary": "ナ ニ ヌ ネ ノ, ハ ヒ フ ヘ ホ and ン.",
       "items": ["ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "ン", "コーヒー", "テニス", "ノート", "ネクタイ", "ハンカチ"],
       "steps": [
@@ -198,7 +198,7 @@
     {
       "id": "katakana-ra",
       "name": "ラ ワ",
-      "title": "The R row and ワ",
+      "title": "The R row and wa",
       "summary": "ラ リ ル レ ロ and ワ. There is also ヲ, but almost nothing is written with it.",
       "items": ["ラ", "リ", "ル", "レ", "ロ", "ワ", "ホテル", "トイレ", "カメラ", "レストラン", "ワイン", "トルコ"],
       "steps": [
@@ -326,7 +326,7 @@
     {
       "id": "katakana-sha",
       "name": "シャ フォ",
-      "title": "Joined sounds and the small ッ",
+      "title": "Joined sounds and the small tsu",
       "summary": "シャ シュ ショ and the rest as in hiragana, and new ones for foreign words: ティ ファ フォ.",
       "items": ["シャ", "シュ", "ショ", "チャ", "チュ", "チョ", "ジャ", "ジュ", "ジョ", "ニュ", "ティ", "ファ", "フォ", "ッ", "シャツ", "ニュース", "ジュース", "コップ", "ベッド", "パーティー", "フォーク", "メニュー", "チョコレート"],
       "steps": [

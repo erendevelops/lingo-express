@@ -97,8 +97,10 @@ describe('the Line Map', () => {
       test(`lays out every stop of the ${line} line at ${size.join('x')} with nothing on anything else`, async (t) => {
         const { app } = await start(t, { state: free(line), size, reducedMotion: true });
         await open(app, 'map');
-        assert.equal(await count(app, '.mstop'), { japanese: 53, spanish: 25, english: 27 }[line]);
-        if (line === 'japanese') assert.equal(await count(app, '.mstop:not(.coming)'), 48);
+        assert.equal(await count(app, '.mstop'), { japanese: 48, spanish: 22, english: 24 }[line]);
+        // The map says in the language of the interface what each stop teaches.
+        assert.equal(await count(app, '.map [lang]'), 0);
+        assert.doesNotMatch(await read(app, '.map'), /[\u3040-\u30ff\u4e00-\u9fff]/);
         assert.deepEqual(await app.js(CLASHES), []);
         const rows = await app.js<number[][]>(ROWS);
         const longest = rows.reduce((a, b) => (b.length > a.length ? b : a));
@@ -126,8 +128,8 @@ describe('the Line Map', () => {
     const picked = () => app.js<string>(`document.querySelector('.mstop[aria-pressed=true]').dataset.stop`);
     assert.equal(await picked(), '1');
     assert.match(await read(app, '.info'), /かka.*こko.*The K row.*You are here\. 5 letters and 6 words\./);
-    // The whole row stands on the map, not only its first sign.
-    assert.equal(await read(app, '.mstop[data-stop="1"] .label'), 'かきくけこ');
+    // On the map the stop says what it teaches, and the signs are at its foot.
+    assert.equal(await read(app, '.mstop[data-stop="1"] .label'), 'The K row');
     assert.equal(await count(app, '.info [lang=ja]'), 5);
     assert.equal(await count(app, '.mstop[tabindex="0"]'), 1);
 
@@ -152,11 +154,11 @@ describe('the Line Map', () => {
       return stop.top >= page.top - 1 && stop.bottom <= info.top + 1 && info.bottom <= innerHeight + 1;
     })()`;
     await app.key('End');
-    assert.equal(await picked(), '52');
-    assert.match(await read(app, '.info'), /とき.*Not built yet/);
+    assert.equal(await picked(), '47');
+    assert.match(await read(app, '.info'), /ましょう.*Doing things together/);
     await app.wait(visible);
     await app.key('ArrowRight');
-    assert.equal(await picked(), '52', 'the end of the line');
+    assert.equal(await picked(), '47', 'the end of the line');
     await app.key('Home');
     assert.equal(await picked(), '0');
     assert.match(await read(app, '.info'), /The five vowels.*Passed\. /);
@@ -273,7 +275,7 @@ describe('the Line Map, further', () => {
 
 const rows = (app: Driver) => app.js<string[]>(`[...document.querySelectorAll('.words .word b')].map((each) => each.textContent)`);
 /** Chooses a tab, and waits for its slider: until then the label is light over a tab not yet dark. */
-const strengthTab = async (app: Driver, name: string) => {
+const pickTab = async (app: Driver, name: string) => {
   await app.js(`[...document.querySelectorAll('.tabs button')].find((each) => each.textContent === ${JSON.stringify(name)}).click()`);
   await app.wait(`[...document.querySelectorAll('.tabs button.there')].some((each) => each.textContent === ${JSON.stringify(name)})`);
 };
@@ -304,7 +306,7 @@ describe('Words', () => {
     const { app } = await start(t, { state: free() });
     await open(app, 'words');
     const fill = `getComputedStyle(document.querySelector('.tabs button[aria-pressed=true]')).backgroundColor`;
-    assert.equal(await app.js(`(() => { document.querySelectorAll('.tabs button')[3].click(); return ${fill}; })()`), 'rgba(0, 0, 0, 0)');
+    assert.equal(await app.js(`(() => { document.querySelectorAll('.tabs button')[1].click(); return ${fill}; })()`), 'rgba(0, 0, 0, 0)');
     await app.wait(`${fill} !== 'rgba(0, 0, 0, 0)'`);
     assert.equal(await count(app, '.tabs button.there'), 1);
     await assertSound(app);
@@ -312,8 +314,8 @@ describe('Words', () => {
 
   test('rows come in one after another only for the first twelve', async (t) => {
     const state = free();
-    const items = Object.keys((await readPack(join(root, 'packs', 'japanese'))).items).slice(0, 30);
-    state.lines.japanese!.cards = Object.fromEntries(items.map((id) => [id, card(2)]));
+    const items = Object.values((await readPack(join(root, 'packs', 'japanese'))).items).filter((item) => item.kind !== 'character').slice(0, 30).map((item) => item.id);
+    state.lines.japanese!.cards = Object.fromEntries(['あ', ...items].map((id) => [id, card(2)]));
     const { app } = await start(t, { state });
     await open(app, 'words');
     const delays = await app.js<number[]>(`(() => {
@@ -327,16 +329,29 @@ describe('Words', () => {
     assert.equal(Math.max(...delays), 12 * 28);
   });
 
-  test('tabs and search filter the words, and markup is only text', async (t) => {
+  test('a course without letters has no tabs', async (t) => {
+    const { app } = await start(t, { state: free('spanish') });
+    await open(app, 'words');
+    assert.equal((await rows(app)).length, 4);
+    assert.equal(await count(app, '.tabs'), 0);
+    await assertSound(app);
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('letters and words have a tab each, search looks in the one shown, and markup is only text', async (t) => {
     const { app } = await start(t, { state: free() });
     await open(app, 'words');
-    assert.deepEqual(await rows(app), ['あ', 'い', 'う', 'あお', 'いえ', 'いい']);
+    assert.deepEqual(await rows(app), ['あお', 'いえ', 'いい']);
+    assert.equal(await read(app, '.words .columns [role=columnheader]'), 'Word');
+    assert.match(await read(app, '.words .word:last-child'), /いい.*Learning/);
+    await pickTab(app, 'Letters');
+    assert.deepEqual(await rows(app), ['あ', 'い', 'う']);
+    assert.equal(await read(app, '.words .columns [role=columnheader]'), 'Letter');
     assert.match(await read(app, '.words .word'), /あ.*a.*the sound a.*Strong/);
-    await strengthTab(app, 'Fading');
-    assert.deepEqual(await rows(app), ['い', 'いい']);
     await search(app, 'good');
-    assert.deepEqual(await rows(app), ['いい'], 'by meaning, within the tab');
-    await strengthTab(app, 'All');
+    assert.match(await read(app, '.none'), /No letters match “good”\./);
+    await pickTab(app, 'Words');
+    assert.deepEqual(await rows(app), ['いい'], 'by meaning');
     await search(app, 'AO');
     assert.deepEqual(await rows(app), ['あお'], 'by reading');
     await search(app, 'いえ');
@@ -351,7 +366,7 @@ describe('Words', () => {
     assert.ok((await count(app, '.page *')) <= before, 'nothing was added');
     await assertSound(app);
     await app.click('.none button');
-    assert.equal((await rows(app)).length, 6);
+    assert.equal((await rows(app)).length, 3);
     assert.equal(await app.js(`document.activeElement.id`), 'q');
     assert.equal(await app.js(`document.getElementById('q').value`), '');
     assert.deepEqual(app.errors, []);
@@ -362,11 +377,10 @@ describe('Words', () => {
     state.lines.japanese!.cards = { 'あ': card(1) };
     const { app } = await start(t, { state });
     await open(app, 'words');
-    await strengthTab(app, 'Strong');
-    assert.match(await read(app, '.none'), /No words are strong right now\.Show All Words/);
+    assert.match(await read(app, '.none'), /You haven’t met any words yet\.Show Letters/);
     await app.click('.none button');
     assert.deepEqual(await rows(app), ['あ']);
-    assert.equal(await attribute(app, '.tabs button', 'aria-pressed'), 'true');
+    assert.equal(await attribute(app, '.tabs button:last-child', 'aria-pressed'), 'true');
     assert.deepEqual(app.errors, []);
   });
 
@@ -613,19 +627,19 @@ describe('changing the line', () => {
     };
     const here = () => app.js<string>(`document.querySelector('.mstop.next .label').textContent`);
     const colour = () => app.js<string>(`getComputedStyle(document.querySelector('.map .gone')).stroke`);
-    assert.deepEqual([await here(), await colour()], ['かきくけこ', 'rgb(246, 185, 10)']);
+    assert.deepEqual([await here(), await colour()], ['The K row', 'rgb(246, 185, 10)']);
     await change(2, 'olives');
     await heading(app, 'Spanish Line');
-    assert.deepEqual([await here(), await colour()], ['Hola', 'rgb(255, 138, 92)']);
+    assert.deepEqual([await here(), await colour()], ['Greetings', 'rgb(255, 138, 92)']);
     await visit(app, 'words');
     assert.deepEqual((await rows(app)).sort(), ['adiós', 'año', 'buenos días', 'casa']);
     await visit(app, 'settings');
     await change(1, 'paddies');
     await heading(app, 'Settings');
     await visit(app, 'words');
-    assert.equal((await rows(app)).length, 6);
+    assert.equal((await rows(app)).length, 3);
     await visit(app, 'map');
-    assert.equal(await here(), 'かきくけこ');
+    assert.equal(await here(), 'The K row');
     const state = await saved(data);
     assert.deepEqual([state.lines.japanese!.stop, state.lines.spanish!.stop, Object.keys(state.lines.spanish!.cards).length], [1, 2, 4]);
     assert.deepEqual(state.days[TODAY], { status: 'done' });
