@@ -1,8 +1,8 @@
 // What the tests of the dashboard share: a learner, a started app and what every screen must hold to.
-import { before, type TestContext } from 'node:test';
+import { after, before, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -19,6 +19,11 @@ export const SIZES: [number, number][] = [[760, 760], [1440, 860], [1920, 1080]]
 
 // `npm test` has built already, and a second build would pull the app from under the other files.
 if (!process.env.LINGO_EXPRESS_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+
+// These tests are about the program, so a new course in packs/ does not change what they see.
+const courses = await mkdtemp(join(tmpdir(), 'fl-courses-'));
+await Promise.all(['japanese', 'spanish', 'english'].map((name) => cp(join(root, 'packs', name), join(courses, name), { recursive: true })));
+after(() => rm(courses, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 // State
 
@@ -47,7 +52,7 @@ export async function start(t: TestContext, o: Start = {}) {
     await app?.close();
     if (!o.data) await rm(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
-  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { LINGO_EXPRESS_NOW: NOW, ...o.env } });
+  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { LINGO_EXPRESS_NOW: NOW, LINGO_EXPRESS_PACKS: courses, ...o.env } });
   return { app, data };
 }
 

@@ -590,17 +590,20 @@ describe('Settings', () => {
   test('shows each pack’s sources and licence as text, with no link to open', async (t) => {
     const { app } = await start(t, { state: free() });
     await open(app, 'settings');
-    assert.deepEqual(await app.js(`[...document.querySelectorAll('.credit h3')].map((each) => each.textContent)`), ['English Line', 'Japanese Line', 'Spanish Line']);
+    // Every course that the app is built with, however many there are.
+    const names = await app.js<string[]>(`[...document.querySelectorAll('.credit h3')].map((each) => each.textContent)`);
+    assert.deepEqual(names, (await packCredits(join(root, 'packs'))).map((each) => each.name));
+    const [japanese, spanish] = [names.indexOf('Japanese Line'), names.indexOf('Spanish Line')];
     assert.match(await read(app, '.credits'), /CC BY-SA 4\.0.*CC BY-NC-SA 4\.0/s);
     const show = async (n: number, what: string) => {
       await app.js(`[...document.querySelectorAll('.credit')[${n}].querySelectorAll('button')].find((b) => b.textContent === '${what}').click()`);
       return read(app, `.credit:nth-of-type(${n + 1}) .paper:not([hidden])`);
     };
-    const sources = await show(1, 'Sources');
+    const sources = await show(japanese, 'Sources');
     assert.match(sources, /KanjiVG.*http:\/\/kanjivg\.tagaini\.net/s);
     assert.match(sources, /Ulrich Apel/);
-    assert.match(await show(1, 'Licence'), /Creative Commons Attribution-ShareAlike 4\.0.*https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//s);
-    assert.match(await show(2, 'Licence'), /NonCommercial/);
+    assert.match(await show(japanese, 'Licence'), /Creative Commons Attribution-ShareAlike 4\.0.*https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//s);
+    assert.match(await show(spanish, 'Licence'), /NonCommercial/);
     assert.equal(await count(app, 'a'), 0);
     await sleep(300);
     await assertSound(app);
