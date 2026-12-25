@@ -9,11 +9,11 @@ translated by volunteers, released under
 `https://tatoeba.org/sentences/show/1234`.
 
 Changes: capital letters at the start and the punctuation around a sentence are left out where the
-exercise would give the answer away. Meanings were written for ForceLanguage and compared with
+exercise would give the answer away. Meanings were written for Lingo Express and compared with
 Tatoeba's translations.
 
 ## Everything else
 
 The words, the sentences not marked as Tatoeba's, pronunciation guides, meanings, hints and
-explanations were written for ForceLanguage. They have not yet been checked by a fluent speaker, so
+explanations were written for Lingo Express. They have not yet been checked by a fluent speaker, so
 every item is marked `"reviewed": false`.

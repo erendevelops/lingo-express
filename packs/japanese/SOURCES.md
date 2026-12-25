@@ -40,17 +40,17 @@ translated by volunteers, released under
 `https://tatoeba.org/sentences/show/1234`.
 
 Changes: the full stop at the end is left out, and a word whose kanji the course has not taught yet
-is written in kana. Meanings were written for ForceLanguage and compared with Tatoeba's
+is written in kana. Meanings were written for Lingo Express and compared with Tatoeba's
 translations.
 
 ## Words
 
-Words are written for ForceLanguage. The spelling and reading of those after hiragana were checked
+Words are written for Lingo Express. The spelling and reading of those after hiragana were checked
 against [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the property
 of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used in
 conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
 
 ## Explanations
 
-The meanings, stop titles, hints and notes on look-alike characters were written for ForceLanguage.
+The meanings, stop titles, hints and notes on look-alike characters were written for Lingo Express.
 They have not yet been checked by a fluent speaker, so every item is marked `"reviewed": false`.

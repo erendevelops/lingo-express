@@ -1,4 +1,4 @@
-# Contributing to ForceLanguage
+# Contributing to Lingo Express
 
 **English** | [Türkçe](CONTRIBUTING.tr.md)
 
@@ -6,7 +6,7 @@ Thank you for helping. You can write issues and pull requests in English or Turk
 
 ## Report a problem
 
-Open an issue and say what you did, what you expected and what happened. If the lock is involved, add your Windows version and the last lines of `%APPDATA%\forcelanguage\main.log`. Read them first, and take out anything you do not want to be public.
+Open an issue and say what you did, what you expected and what happened. If the lock is involved, add your Windows version and the last lines of `%APPDATA%\lingo-express\main.log`. Read them first, and take out anything you do not want to be public.
 
 ## Correct a course
 
@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` opens the app in a normal window that never locks your PC and never changes what starts with Windows. It keeps its own progress in `%APPDATA%\forcelanguage-dev`. Press Ctrl+C in the terminal to end it.
+`npm run dev` opens the app in a normal window that never locks your PC and never changes what starts with Windows. It keeps its own progress in `%APPDATA%\lingo-express-dev`. Press Ctrl+C in the terminal to end it.
 
 | Command | What it does |
 | --- | --- |

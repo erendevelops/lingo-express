@@ -1,4 +1,4 @@
-# ForceLanguage
+# Lingo Express
 
 [English](README.md) | **Türkçe**
 
@@ -14,7 +14,7 @@ Dil çalışmaya zaman ayırmanı sağlayan ücretsiz bir Windows uygulaması. B
 
 **Bu erken bir sürüm.** Kilit şimdiye kadar yalnızca bir gerçek bilgisayarda kullanıldı.
 
-**Çıkış yolun Ctrl+Alt+Del.** Her zaman çalışır ve oradan Görev Yöneticisi’ni açabilirsin. ForceLanguage kendine verdiğin sözü tutman içindir. Güvenlik kilidi değildir, istersen her zaman geçebilirsin.
+**Çıkış yolun Ctrl+Alt+Del.** Her zaman çalışır ve oradan Görev Yöneticisi’ni açabilirsin. Lingo Express kendine verdiğin sözü tutman içindir. Güvenlik kilidi değildir, istersen her zaman geçebilirsin.
 
 Başlamadan önce Ctrl+Alt+Del ile Görev Yöneticisi’ni açabildiğini kontrol et. Açılmıyorsa (bazı iş bilgisayarları engeller) bu uygulamayı kullanma.
 
@@ -22,7 +22,7 @@ Başlamadan önce Ctrl+Alt+Del ile Görev Yöneticisi’ni açabildiğini kontro
 
 64 bit Windows 10 ya da 11 gerekir.
 
-1. [Sürümler](../../releases/latest) sayfasından `ForceLanguage-Setup-<sürüm>.exe` dosyasını indirip aç. Yönetici izni istemez.
+1. [Sürümler](../../releases/latest) sayfasından `Lingo-Express-Setup-<sürüm>.exe` dosyasını indirip aç. Yönetici izni istemez.
 2. Kurulum dosyası imzalı değil, bu yüzden Windows bilgisayarını koruduğunu söyleyen bir uyarı gösterebilir. Dosyayı aldığın yere güveniyorsan **Ek bilgi**, sonra **Yine de çalıştır** de.
 3. Uygulama kendiliğinden açılır, ne öğrenmek istediğini ve günde kaç dakika çalışacağını sorar.
 
@@ -30,7 +30,7 @@ Kurduğun gün hiçbir şey kilitlenmez. **Kilidin kendiliğinden gelmesini isti
 
 Güncellemek için yeni kurulum dosyasını açman yeterli, ilerlemen kalır. Kurulum dosyasını kendin üretmek istersen [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md#kurulum-dosyasını-üret) sayfasına bak.
 
-Kapat düğmesi uygulamayı ortadan kaldırır ama uygulama çalışmaya devam eder. Bildirim alanında simgesi yoktur. Yeniden görmek için görev çubuğundan tıkla ya da Başlat menüsünden ForceLanguage’ı aç.
+Kapat düğmesi uygulamayı ortadan kaldırır ama uygulama çalışmaya devam eder. Bildirim alanında simgesi yoktur. Yeniden görmek için görev çubuğundan tıkla ya da Başlat menüsünden Lingo Express’i aç.
 
 ## Kilit nasıl çalışır
 
@@ -72,7 +72,7 @@ Atladığın ya da kaçırdığın günün telafisi yoktur. Dersler birikmez: bi
 
 1. **Ctrl+Alt+Del**’e bas.
 2. **Görev Yöneticisi**’ni seç. Kilit kenara çekilir.
-3. **ForceLanguage**’ı seç ve **Görevi sonlandır** de.
+3. **Lingo Express**’i seç ve **Görevi sonlandır** de.
 
 Bilgisayarın artık senin. Uygulama o gün yeniden kilitlemez. Tek istisna: uygulama yeniden başlamadan önce bilgisayarı yeniden başlatırsan, kalan sürenle yeniden kilitler.
 
@@ -89,12 +89,12 @@ Ctrl+Alt+Del ekranından oturumu kapatmak ya da bilgisayarı yeniden başlatmak 
 
 Kilidin gelmesini durdurmak için uygulamada **Ayarlar**’ı aç ve **Windows ile başlat**’ı kapat. Bilgisayar kilitliyken Ayarlar açılmaz. Aynı şeyi Görev Yöneticisi’ndeki **Başlangıç uygulamaları** bölümünden de yapabilirsin.
 
-Uygulamayı kaldırmak için Windows Ayarları’nda **Uygulamalar**, **Yüklü uygulamalar** bölümüne git ve ForceLanguage’ı kaldır. Artık Windows ile başlamaz.
+Uygulamayı kaldırmak için Windows Ayarları’nda **Uygulamalar**, **Yüklü uygulamalar** bölümüne git ve Lingo Express’i kaldır. Artık Windows ile başlamaz.
 
 İlerlemen, veri klasörünü silene kadar kalır. Bunu Dosya Gezgini’nin adres çubuğuna yapıştır:
 
 ```
-%APPDATA%\forcelanguage
+%APPDATA%\lingo-express
 ```
 
 Bu klasörde ilerlemen ve ayarların (`state.json` ve yedeği) ile kayıt dosyası (`main.log`) durur.
@@ -123,11 +123,11 @@ Bunları uygulamada **Ayarlar** sayfasındaki **Kaynaklar ve Lisanslar** bölüm
 
 | Bölüm | Lisans | Kaynak |
 | --- | --- | --- |
-| Program | [MIT](LICENSE) | ForceLanguage’a katkıda bulunanlar |
-| Japonca dersi | [CC BY-SA 4.0](packs/japanese/LICENSE) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Kelimeler EDRDG’nin [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) sözlüğüyle karşılaştırıldı. Gerisi ForceLanguage için yazıldı. |
+| Program | [MIT](LICENSE) | Lingo Express’e katkıda bulunanlar |
+| Japonca dersi | [CC BY-SA 4.0](packs/japanese/LICENSE) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Kelimeler EDRDG’nin [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) sözlüğüyle karşılaştırıldı. Gerisi Lingo Express için yazıldı. |
 | Japonca çizgi şekilleri | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Ulrich Apel, [KanjiVG](http://kanjivg.tagaini.net) |
-| İspanyolca dersi | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (ticari kullanım yok) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Gerisi ForceLanguage için yazıldı. |
-| İngilizce dersi | [CC BY-NC-SA 4.0](packs/english/LICENSE) (ticari kullanım yok) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Gerisi ForceLanguage için yazıldı. |
+| İspanyolca dersi | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (ticari kullanım yok) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Gerisi Lingo Express için yazıldı. |
+| İngilizce dersi | [CC BY-NC-SA 4.0](packs/english/LICENSE) (ticari kullanım yok) | Cümlelerin çoğu [Tatoeba](https://tatoeba.org)’dan ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Gerisi Lingo Express için yazıldı. |
 
 Ayrıntılar her paketin `SOURCES.md` dosyasında: [Japonca](packs/japanese/SOURCES.md), [İspanyolca](packs/spanish/SOURCES.md) ve [İngilizce](packs/english/SOURCES.md).
 

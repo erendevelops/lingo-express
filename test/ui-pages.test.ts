@@ -252,7 +252,7 @@ describe('the Line Map, further', () => {
   for (const size of SIZES) {
     test(`holds long names at ${size.join('x')}`, async (t) => {
       const packs = await longNames(t);
-      const { app } = await start(t, { state: free('spanish'), size, reducedMotion: true, env: { FORCELANGUAGE_PACKS: packs } });
+      const { app } = await start(t, { state: free('spanish'), size, reducedMotion: true, env: { LINGO_EXPRESS_PACKS: packs } });
       await open(app, 'map');
       assert.match(await read(app, '.map h2'), /unfamiliar town/);
       assert.equal(await read(app, '.head p'), '5 stops ready. Pick a stop to see what it teaches.');
@@ -455,7 +455,7 @@ describe('Settings', () => {
     const { app, data } = await boot(free());
     await open(app, 'settings');
     assert.match(await read(app, '.page'), /These are closed while your PC is locked\./);
-    assert.match(await read(app, '.page'), /Starts ForceLanguage when you sign in to Windows/);
+    assert.match(await read(app, '.page'), /Starts Lingo Express when you sign in to Windows/);
     assert.match(await read(app, '.page'), /2 left this week/);
     assert.deepEqual([await attribute(app, SOUNDS, 'aria-checked'), await attribute(app, STARTUP, 'aria-checked')], ['true', 'false']);
     await app.click(SOUNDS);

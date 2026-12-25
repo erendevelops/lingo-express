@@ -1,4 +1,4 @@
-# ForceLanguage’a katkıda bulunmak
+# Lingo Express’e katkıda bulunmak
 
 [English](CONTRIBUTING.md) | **Türkçe**
 
@@ -6,7 +6,7 @@ Yardımın için teşekkürler. Issue ve pull request’leri Türkçe ya da İng
 
 ## Sorun bildir
 
-Bir issue aç; ne yaptığını, ne beklediğini ve ne olduğunu yaz. Sorun kilitle ilgiliyse Windows sürümünü ve `%APPDATA%\forcelanguage\main.log` dosyasının son satırlarını ekle. Göndermeden önce bu satırları oku, herkesin görmesini istemediğin bir şey varsa çıkar.
+Bir issue aç; ne yaptığını, ne beklediğini ve ne olduğunu yaz. Sorun kilitle ilgiliyse Windows sürümünü ve `%APPDATA%\lingo-express\main.log` dosyasının son satırlarını ekle. Göndermeden önce bu satırları oku, herkesin görmesini istemediğin bir şey varsa çıkar.
 
 ## Bir dersi düzelt
 
@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` uygulamayı sıradan bir pencerede açar. Bilgisayarını hiçbir zaman kilitlemez ve Windows ile başlayanları değiştirmez. İlerlemesini ayrı bir yerde, `%APPDATA%\forcelanguage-dev` klasöründe tutar. Bitirmek için terminalde Ctrl+C’ye bas.
+`npm run dev` uygulamayı sıradan bir pencerede açar. Bilgisayarını hiçbir zaman kilitlemez ve Windows ile başlayanları değiştirmez. İlerlemesini ayrı bir yerde, `%APPDATA%\lingo-express-dev` klasöründe tutar. Bitirmek için terminalde Ctrl+C’ye bas.
 
 | Komut | Ne yapar |
 | --- | --- |

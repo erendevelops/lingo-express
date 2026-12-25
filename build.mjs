@@ -44,6 +44,6 @@ for (const [from, to] of copies) {
 
 if (process.argv.includes('--dev')) {
   const { default: electron } = await import('electron');
-  const app = spawn(electron, ['.'], { cwd: root, stdio: 'inherit', env: { ...process.env, FORCELANGUAGE_DEV: '1' } });
+  const app = spawn(electron, ['.'], { cwd: root, stdio: 'inherit', env: { ...process.env, LINGO_EXPRESS_DEV: '1' } });
   app.on('exit', (code) => process.exit(code ?? 1));
 }

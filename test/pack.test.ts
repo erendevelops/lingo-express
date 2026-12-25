@@ -232,7 +232,7 @@ const temporary: string[] = [];
 after(() => Promise.all(temporary.map((dir) => rm(dir, { recursive: true, force: true }))));
 
 async function freshFolder(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'forcelanguage-pack-'));
+  const dir = await mkdtemp(join(tmpdir(), 'lingo-express-pack-'));
   temporary.push(dir);
   return dir;
 }

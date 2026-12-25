@@ -3,7 +3,7 @@ import { before, test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -14,7 +14,7 @@ import { launch, startApp, within } from '../tools/drive.ts';
 const root = join(import.meta.dirname, '..');
 
 // `npm test` has built already, and a second build would pull the app from under the other files.
-if (!process.env.FORCELANGUAGE_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+if (!process.env.LINGO_EXPRESS_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
 
 /** What each test has to close, and then remove. */
 const made = new WeakMap<TestContext, { closers: (() => unknown)[]; folders: string[] }>();
@@ -152,19 +152,49 @@ test('started in the background with Start with Windows off, it ends without loc
 test('a copy started to replace the one that runs takes its place, and keeps the progress', async (t) => {
   const data = await folder(t);
   await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true, settings: { ...newState('japanese').settings, minutes: 9, startWithWindows: true }, days: {} }));
-  const old = await start(t, { data, args: ['--background'], env: { FORCELANGUAGE_NOW: '2027-01-06T09:00:00' } });
+  const old = await start(t, { data, args: ['--background'], env: { LINGO_EXPRESS_NOW: '2027-01-06T09:00:00' } });
   await old.wait(`document.documentElement.dataset.phase === 'due'`);
   await old.js(`app.skip().then(() => true)`);
   await old.wait(`document.documentElement.dataset.phase === 'due' || document.documentElement.dataset.phase === 'free'`);
   await logged(data, /PC opened/);
 
-  const fresh = await start(t, { data, args: ['--replace'], env: { FORCELANGUAGE_NOW: '2027-01-06T09:05:00' } });
+  const fresh = await start(t, { data, args: ['--replace'], env: { LINGO_EXPRESS_NOW: '2027-01-06T09:05:00' } });
   const [code] = (await within(old.exited, 'the old copy to end')) as [number];
   assert.equal(code, 0);
   await fresh.wait(`document.documentElement.dataset.phase === 'free'`);
   assert.equal(await fresh.js(`app.snapshot().then((s) => s.settings.minutes)`), 9);
   // Two programs write these, in either order.
   for (const line of [/replacing the copy that is running/, /ending for a new copy/]) assert.match(await log(data), line);
+  assert.deepEqual(fresh.errors, []);
+});
+
+test('the first start under the new name ends the copy that runs under the old one, and takes its progress along', async (t) => {
+  const root = await folder(t);
+  const [before, data] = [join(root, 'forcelanguage'), join(root, 'lingo-express')];
+  await mkdir(before);
+  await writeFile(join(before, 'state.json'), JSON.stringify({ ...newState('japanese'), firstRunDone: true, settings: { ...newState('japanese').settings, minutes: 9, startWithWindows: true } }));
+  const old = await start(t, { data: before, args: ['--background'], env: { LINGO_EXPRESS_NOW: '2027-01-06T09:00:00' } });
+  await old.wait(`document.documentElement.dataset.phase === 'due'`);
+  await old.js(`app.skip().then(() => true)`);
+  await logged(before, /PC opened/);
+
+  // Without being asked to replace it, a new copy leaves it alone and moves nothing.
+  const [code] = await within(run(t, { data }).exited, 'the new copy to give up', 15_000);
+  assert.equal(code, 0);
+  assert.deepEqual((await readdir(data)).filter((name) => name.startsWith('state')), []);
+
+  const fresh = await start(t, { data, args: ['--replace'], env: { LINGO_EXPRESS_NOW: '2027-01-06T09:05:00' } });
+  await within(old.exited, 'the old copy to end');
+  await fresh.wait(`document.documentElement.dataset.phase === 'free'`);
+  assert.equal(await fresh.js(`app.snapshot().then((s) => s.settings.minutes)`), 9);
+  assert.match(await log(data), /progress brought over/);
+  assert.ok((await readdir(before)).includes('state.json'));
+  // From here on the new folder is the one in use, and its lock is the one that counts.
+  await fresh.js(`app.setSettings({ minutes: 6 }).then(() => true)`);
+  const [second] = await within(run(t, { data }).exited, 'a second copy to give up', 15_000);
+  assert.equal(second, 0);
+  const minutes = async (dir: string) => JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')).settings.minutes;
+  assert.deepEqual([await minutes(data), await minutes(before)], [6, 9]);
   assert.deepEqual(fresh.errors, []);
 });
 
@@ -223,7 +253,7 @@ test('closing the app leaves no watchdog behind', async (t) => {
 test('the lock test releases and quits after 30 seconds, whatever else happens', async (t) => {
   const data = await folder(t, true);
   const started = Date.now();
-  const { exited } = run(t, { data, env: { FORCELANGUAGE_LOCK_TEST: '1' } });
+  const { exited } = run(t, { data, env: { LINGO_EXPRESS_LOCK_TEST: '1' } });
   await within(exited, 'the lock test to end', 45_000);
   assert.ok(Date.now() - started >= 29_000);
   const text = await log(data);
@@ -273,7 +303,7 @@ test('a broken translation is logged and the course loads in English', async (t)
   cleanup(t).folders.push(packs);
   await cp(join(root, 'packs', 'japanese'), join(packs, 'japanese'), { recursive: true });
   await writeFile(join(packs, 'japanese', 'text', 'tr.json'), '{ nonsense');
-  const app = await start(t, { data, env: { FORCELANGUAGE_PACKS: packs, FORCELANGUAGE_LOCALE: 'tr-TR' } });
+  const app = await start(t, { data, env: { LINGO_EXPRESS_PACKS: packs, LINGO_EXPRESS_LOCALE: 'tr-TR' } });
   await app.wait(`document.documentElement.dataset.phase === 'welcome'`);
   assert.deepEqual(await app.js(`window.app.snapshot().then((s) => [s.settings.ui, s.line.manifest.lineName])`), ['tr', 'Japanese Line']);
   await logged(data, /Pack japanese: text\/tr\.json/);
@@ -282,8 +312,8 @@ test('a broken translation is logged and the course loads in English', async (t)
 test('on a Turkish system the page that says why the app cannot start is in Turkish', async (t) => {
   const data = await folder(t);
   await mkdir(join(data, 'state.json'));
-  const app = await start(t, { data, env: { FORCELANGUAGE_LOCALE: 'tr' } });
-  await app.wait(`/ForceLanguage açılamadı/.test(document.body.textContent)`);
+  const app = await start(t, { data, env: { LINGO_EXPRESS_LOCALE: 'tr' } });
+  await app.wait(`/Lingo Express açılamadı/.test(document.body.textContent)`);
   assert.deepEqual(
     await app.js(`[document.documentElement.lang, document.querySelector('p').lang, document.querySelector('p').textContent, document.querySelector('button').textContent]`),
     ['tr', 'tr', 'Kayıt dosyası okunamadı: state.json', 'Kapat'],

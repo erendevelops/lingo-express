@@ -1,31 +1,31 @@
 [
-  {"id": "casa", "kind": "word", "text": "casa", "reading": "KA-sa", "meaning": "house", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "mesa", "kind": "word", "text": "mesa", "reading": "ME-sa", "meaning": "table", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "libro", "kind": "word", "text": "libro", "reading": "LEE-bro", "meaning": "book", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "sol", "kind": "word", "text": "sol", "reading": "sol", "meaning": "sun", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "luna", "kind": "word", "text": "luna", "reading": "LOO-na", "meaning": "moon", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "niño", "kind": "word", "text": "niño", "reading": "NEE-nyo", "meaning": "boy", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "año", "kind": "word", "text": "año", "reading": "AH-nyo", "meaning": "year", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "calle", "kind": "word", "text": "calle", "reading": "KA-yeh", "meaning": "street", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "llave", "kind": "word", "text": "llave", "reading": "YA-beh", "meaning": "key", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "casa", "kind": "word", "text": "casa", "reading": "KA-sa", "meaning": "house", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "mesa", "kind": "word", "text": "mesa", "reading": "ME-sa", "meaning": "table", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "libro", "kind": "word", "text": "libro", "reading": "LEE-bro", "meaning": "book", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "sol", "kind": "word", "text": "sol", "reading": "sol", "meaning": "sun", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "luna", "kind": "word", "text": "luna", "reading": "LOO-na", "meaning": "moon", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "niño", "kind": "word", "text": "niño", "reading": "NEE-nyo", "meaning": "boy", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "año", "kind": "word", "text": "año", "reading": "AH-nyo", "meaning": "year", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "calle", "kind": "word", "text": "calle", "reading": "KA-yeh", "meaning": "street", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "llave", "kind": "word", "text": "llave", "reading": "YA-beh", "meaning": "key", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "España",
     "kind": "word",
     "text": "España",
     "reading": "es-PAH-nya",
     "meaning": "Spain",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "hola", "kind": "word", "text": "hola", "reading": "O-la", "meaning": "hello", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "adiós", "kind": "word", "text": "adiós", "reading": "a-DYOS", "meaning": "goodbye", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "hola", "kind": "word", "text": "hola", "reading": "O-la", "meaning": "hello", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "adiós", "kind": "word", "text": "adiós", "reading": "a-DYOS", "meaning": "goodbye", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "por favor",
     "kind": "phrase",
     "text": "por favor",
     "reading": "por fa-VOR",
     "meaning": "please",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -34,7 +34,7 @@
     "text": "gracias",
     "reading": "GRA-syas",
     "meaning": "thank you",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -43,7 +43,7 @@
     "text": "buenos días",
     "reading": "BWE-nos DEE-as",
     "meaning": "good morning",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -52,7 +52,7 @@
     "text": "me llamo",
     "reading": "meh YA-mo",
     "meaning": "my name is",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -61,7 +61,7 @@
     "text": "Me llamo Ana",
     "reading": "meh YA-mo A-na",
     "meaning": "my name is Ana",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -70,7 +70,7 @@
     "text": "mucho gusto",
     "reading": "MOO-cho GOOS-to",
     "meaning": "nice to meet you",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -79,7 +79,7 @@
     "text": "¿y tú?",
     "reading": "ee TOO",
     "meaning": "and you?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -88,7 +88,7 @@
     "text": "¿cómo te llamas?",
     "reading": "KO-mo teh YA-mas",
     "meaning": "what’s your name?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -97,7 +97,7 @@
     "text": "la casa",
     "reading": "la KA-sa",
     "meaning": "the house",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -106,7 +106,7 @@
     "text": "el libro",
     "reading": "el LEE-bro",
     "meaning": "the book",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -115,7 +115,7 @@
     "text": "el gato",
     "reading": "el GA-to",
     "meaning": "the cat",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -124,7 +124,7 @@
     "text": "la mesa",
     "reading": "la ME-sa",
     "meaning": "the table",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -134,7 +134,7 @@
     "reading": "la KA-sa RO-ha",
     "meaning": "the red house",
     "note": "The r at the start of this colour is rolled, and the j sounds like a strong h.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -143,7 +143,7 @@
     "text": "el gato negro",
     "reading": "el GA-to NE-gro",
     "meaning": "the black cat",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -153,7 +153,7 @@
     "reading": "el LEE-bro RO-ho",
     "meaning": "the red book",
     "note": "The r at the start of this colour is rolled, and the j sounds like a strong h.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -162,7 +162,7 @@
     "text": "la mesa negra",
     "reading": "la ME-sa NE-gra",
     "meaning": "the black table",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -171,7 +171,7 @@
     "text": "estudiante",
     "reading": "es-too-DYAN-te",
     "meaning": "student",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -180,7 +180,7 @@
     "text": "amigo",
     "reading": "a-MEE-go",
     "meaning": "friend (a man)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -189,7 +189,7 @@
     "text": "amiga",
     "reading": "a-MEE-ga",
     "meaning": "friend (a woman)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -198,10 +198,10 @@
     "text": "hermana",
     "reading": "er-MA-na",
     "meaning": "sister",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "alto", "kind": "word", "text": "alto", "reading": "AL-to", "meaning": "tall", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "alto", "kind": "word", "text": "alto", "reading": "AL-to", "meaning": "tall", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "soy estudiante",
     "kind": "phrase",
@@ -247,18 +247,18 @@
     "source": "Tatoeba 3071 by Shishir",
     "reviewed": false
   },
-  {"id": "baño", "kind": "word", "text": "baño", "reading": "BA-nyo", "meaning": "bathroom", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "baño", "kind": "word", "text": "baño", "reading": "BA-nyo", "meaning": "bathroom", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "cansado",
     "kind": "word",
     "text": "cansado",
     "reading": "kan-SA-do",
     "meaning": "tired",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "bien", "kind": "word", "text": "bien", "reading": "BYEN", "meaning": "well, fine", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "aquí", "kind": "word", "text": "aquí", "reading": "a-KEE", "meaning": "here", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "bien", "kind": "word", "text": "bien", "reading": "BYEN", "meaning": "well, fine", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "aquí", "kind": "word", "text": "aquí", "reading": "a-KEE", "meaning": "here", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "estoy bien",
     "kind": "phrase",
@@ -313,16 +313,16 @@
     "source": "Tatoeba 338917 by tatoerique",
     "reviewed": false
   },
-  {"id": "uno", "kind": "word", "text": "uno", "reading": "OO-no", "meaning": "one", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "dos", "kind": "word", "text": "dos", "reading": "DOS", "meaning": "two", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "tres", "kind": "word", "text": "tres", "reading": "TRES", "meaning": "three", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "cuatro", "kind": "word", "text": "cuatro", "reading": "KWA-tro", "meaning": "four", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "cinco", "kind": "word", "text": "cinco", "reading": "SEEN-ko", "meaning": "five", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "seis", "kind": "word", "text": "seis", "reading": "SEYS", "meaning": "six", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "siete", "kind": "word", "text": "siete", "reading": "SYE-te", "meaning": "seven", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ocho", "kind": "word", "text": "ocho", "reading": "O-cho", "meaning": "eight", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "nueve", "kind": "word", "text": "nueve", "reading": "NWE-be", "meaning": "nine", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "diez", "kind": "word", "text": "diez", "reading": "DYES", "meaning": "ten", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "uno", "kind": "word", "text": "uno", "reading": "OO-no", "meaning": "one", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "dos", "kind": "word", "text": "dos", "reading": "DOS", "meaning": "two", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "tres", "kind": "word", "text": "tres", "reading": "TRES", "meaning": "three", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "cuatro", "kind": "word", "text": "cuatro", "reading": "KWA-tro", "meaning": "four", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "cinco", "kind": "word", "text": "cinco", "reading": "SEEN-ko", "meaning": "five", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "seis", "kind": "word", "text": "seis", "reading": "SEYS", "meaning": "six", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "siete", "kind": "word", "text": "siete", "reading": "SYE-te", "meaning": "seven", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ocho", "kind": "word", "text": "ocho", "reading": "O-cho", "meaning": "eight", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "nueve", "kind": "word", "text": "nueve", "reading": "NWE-be", "meaning": "nine", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "diez", "kind": "word", "text": "diez", "reading": "DYES", "meaning": "ten", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "¿cuántos años tienes?",
     "kind": "phrase",
@@ -341,25 +341,25 @@
     "source": "Tatoeba 10163212 by Ahha",
     "reviewed": false
   },
-  {"id": "madre", "kind": "word", "text": "madre", "reading": "MA-dre", "meaning": "mother", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "padre", "kind": "word", "text": "padre", "reading": "PA-dre", "meaning": "father", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "madre", "kind": "word", "text": "madre", "reading": "MA-dre", "meaning": "mother", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "padre", "kind": "word", "text": "padre", "reading": "PA-dre", "meaning": "father", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "hermano",
     "kind": "word",
     "text": "hermano",
     "reading": "er-MA-no",
     "meaning": "brother",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "perro", "kind": "word", "text": "perro", "reading": "PE-rro", "meaning": "dog", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "perro", "kind": "word", "text": "perro", "reading": "PE-rro", "meaning": "dog", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "hijos",
     "kind": "word",
     "text": "hijos",
     "reading": "EE-hos",
     "meaning": "children, sons",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -416,11 +416,11 @@
     "source": "Tatoeba 1334297 by Shishir",
     "reviewed": false
   },
-  {"id": "agua", "kind": "word", "text": "agua", "reading": "A-gwa", "meaning": "water", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "pan", "kind": "word", "text": "pan", "reading": "PAN", "meaning": "bread", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "carne", "kind": "word", "text": "carne", "reading": "KAR-ne", "meaning": "meat", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "café", "kind": "word", "text": "café", "reading": "ka-FE", "meaning": "coffee", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "sopa", "kind": "word", "text": "sopa", "reading": "SO-pa", "meaning": "soup", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "agua", "kind": "word", "text": "agua", "reading": "A-gwa", "meaning": "water", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "pan", "kind": "word", "text": "pan", "reading": "PAN", "meaning": "bread", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "carne", "kind": "word", "text": "carne", "reading": "KAR-ne", "meaning": "meat", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "café", "kind": "word", "text": "café", "reading": "ka-FE", "meaning": "coffee", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "sopa", "kind": "word", "text": "sopa", "reading": "SO-pa", "meaning": "soup", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "bebo agua",
     "kind": "phrase",
@@ -475,16 +475,16 @@
     "source": "Tatoeba 2268540 by hayastan",
     "reviewed": false
   },
-  {"id": "cuenta", "kind": "word", "text": "cuenta", "reading": "KWEN-ta", "meaning": "bill", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "leche", "kind": "word", "text": "leche", "reading": "LE-che", "meaning": "milk", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "té", "kind": "word", "text": "té", "reading": "TE", "meaning": "tea", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "cuenta", "kind": "word", "text": "cuenta", "reading": "KWEN-ta", "meaning": "bill", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "leche", "kind": "word", "text": "leche", "reading": "LE-che", "meaning": "milk", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "té", "kind": "word", "text": "té", "reading": "TE", "meaning": "tea", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "cerveza",
     "kind": "word",
     "text": "cerveza",
     "reading": "ser-BE-sa",
     "meaning": "beer",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -556,7 +556,7 @@
     "text": "español",
     "reading": "es-pa-NYOL",
     "meaning": "Spanish",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -565,7 +565,7 @@
     "text": "inglés",
     "reading": "een-GLES",
     "meaning": "English",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -574,7 +574,7 @@
     "text": "trabajo",
     "reading": "tra-BA-ho",
     "meaning": "work, a job",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -583,7 +583,7 @@
     "text": "música",
     "reading": "MOO-see-ka",
     "meaning": "music",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -649,15 +649,15 @@
     "source": "Tatoeba 1547201 by lost",
     "reviewed": false
   },
-  {"id": "ciudad", "kind": "word", "text": "ciudad", "reading": "syoo-DAD", "meaning": "city", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "puerta", "kind": "word", "text": "puerta", "reading": "PWER-ta", "meaning": "door", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ciudad", "kind": "word", "text": "ciudad", "reading": "syoo-DAD", "meaning": "city", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "puerta", "kind": "word", "text": "puerta", "reading": "PWER-ta", "meaning": "door", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ventana",
     "kind": "word",
     "text": "ventana",
     "reading": "ben-TA-na",
     "meaning": "window",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -666,7 +666,7 @@
     "text": "habitación",
     "reading": "a-bee-ta-SYON",
     "meaning": "room",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -705,19 +705,19 @@
     "source": "Tatoeba 687733 by lukaszpp",
     "reviewed": false
   },
-  {"id": "playa", "kind": "word", "text": "playa", "reading": "PLA-ya", "meaning": "beach", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "cine", "kind": "word", "text": "cine", "reading": "SEE-ne", "meaning": "cinema", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "tren", "kind": "word", "text": "tren", "reading": "TREN", "meaning": "train", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "playa", "kind": "word", "text": "playa", "reading": "PLA-ya", "meaning": "beach", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "cine", "kind": "word", "text": "cine", "reading": "SEE-ne", "meaning": "cinema", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "tren", "kind": "word", "text": "tren", "reading": "TREN", "meaning": "train", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "dormir",
     "kind": "word",
     "text": "dormir",
     "reading": "dor-MEER",
     "meaning": "to sleep",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "comer", "kind": "word", "text": "comer", "reading": "ko-MER", "meaning": "to eat", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "comer", "kind": "word", "text": "comer", "reading": "ko-MER", "meaning": "to eat", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "voy a casa",
     "kind": "phrase",
@@ -778,7 +778,7 @@
     "text": "derecha",
     "reading": "de-RE-cha",
     "meaning": "right (side)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -787,18 +787,18 @@
     "text": "izquierda",
     "reading": "ees-KYER-da",
     "meaning": "left (side)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "cerca", "kind": "word", "text": "cerca", "reading": "SER-ka", "meaning": "near", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "lejos", "kind": "word", "text": "lejos", "reading": "LE-hos", "meaning": "far", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "cerca", "kind": "word", "text": "cerca", "reading": "SER-ka", "meaning": "near", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "lejos", "kind": "word", "text": "lejos", "reading": "LE-hos", "meaning": "far", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "estación",
     "kind": "word",
     "text": "estación",
     "reading": "es-ta-SYON",
     "meaning": "station",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -852,17 +852,17 @@
     "text": "billete",
     "reading": "bee-YE-te",
     "meaning": "ticket",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "ayuda", "kind": "word", "text": "ayuda", "reading": "a-YOO-da", "meaning": "help", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ayuda", "kind": "word", "text": "ayuda", "reading": "a-YOO-da", "meaning": "help", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "entrar",
     "kind": "word",
     "text": "entrar",
     "reading": "en-TRAR",
     "meaning": "to come in, to enter",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -871,7 +871,7 @@
     "text": "comprar",
     "reading": "kom-PRAR",
     "meaning": "to buy",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -919,25 +919,25 @@
     "source": "Tatoeba 687573 by lukaszpp",
     "reviewed": false
   },
-  {"id": "hoy", "kind": "word", "text": "hoy", "reading": "OY", "meaning": "today", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "hoy", "kind": "word", "text": "hoy", "reading": "OY", "meaning": "today", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "mañana",
     "kind": "word",
     "text": "mañana",
     "reading": "ma-NYA-na",
     "meaning": "tomorrow, morning",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "ayer", "kind": "word", "text": "ayer", "reading": "a-YER", "meaning": "yesterday", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "lunes", "kind": "word", "text": "lunes", "reading": "LOO-nes", "meaning": "Monday", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ayer", "kind": "word", "text": "ayer", "reading": "a-YER", "meaning": "yesterday", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "lunes", "kind": "word", "text": "lunes", "reading": "LOO-nes", "meaning": "Monday", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "viernes",
     "kind": "word",
     "text": "viernes",
     "reading": "BYER-nes",
     "meaning": "Friday",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -946,7 +946,7 @@
     "text": "domingo",
     "reading": "do-MEEN-go",
     "meaning": "Sunday",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -994,15 +994,15 @@
     "source": "Tatoeba 2717724 by cueyayotl",
     "reviewed": false
   },
-  {"id": "gatos", "kind": "word", "text": "gatos", "reading": "GA-tos", "meaning": "cats", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "leer", "kind": "word", "text": "leer", "reading": "le-ER", "meaning": "to read", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "gatos", "kind": "word", "text": "gatos", "reading": "GA-tos", "meaning": "cats", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "leer", "kind": "word", "text": "leer", "reading": "le-ER", "meaning": "to read", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "bailar",
     "kind": "word",
     "text": "bailar",
     "reading": "bay-LAR",
     "meaning": "to dance",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1050,17 +1050,17 @@
     "source": "Tatoeba 3435393 by konrad509",
     "reviewed": false
   },
-  {"id": "frío", "kind": "word", "text": "frío", "reading": "FREE-o", "meaning": "cold", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "calor", "kind": "word", "text": "calor", "reading": "ka-LOR", "meaning": "heat", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "lluvia", "kind": "word", "text": "lluvia", "reading": "YOO-bya", "meaning": "rain", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "nieve", "kind": "word", "text": "nieve", "reading": "NYE-be", "meaning": "snow", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "frío", "kind": "word", "text": "frío", "reading": "FREE-o", "meaning": "cold", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "calor", "kind": "word", "text": "calor", "reading": "ka-LOR", "meaning": "heat", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "lluvia", "kind": "word", "text": "lluvia", "reading": "YOO-bya", "meaning": "rain", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "nieve", "kind": "word", "text": "nieve", "reading": "NYE-be", "meaning": "snow", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "invierno",
     "kind": "word",
     "text": "invierno",
     "reading": "een-BYER-no",
     "meaning": "winter",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1069,7 +1069,7 @@
     "text": "verano",
     "reading": "be-RA-no",
     "meaning": "summer",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1123,7 +1123,7 @@
     "text": "temprano",
     "reading": "tem-PRA-no",
     "meaning": "early",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1132,11 +1132,11 @@
     "text": "tarde",
     "reading": "TAR-de",
     "meaning": "late, afternoon",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "noche", "kind": "word", "text": "noche", "reading": "NO-che", "meaning": "night", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "manos", "kind": "word", "text": "manos", "reading": "MA-nos", "meaning": "hands", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "noche", "kind": "word", "text": "noche", "reading": "NO-che", "meaning": "night", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "manos", "kind": "word", "text": "manos", "reading": "MA-nos", "meaning": "hands", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "me levanto temprano",
     "kind": "phrase",
@@ -1182,14 +1182,14 @@
     "source": "Tatoeba 616193 by Dejo",
     "reviewed": false
   },
-  {"id": "cabeza", "kind": "word", "text": "cabeza", "reading": "ka-BE-sa", "meaning": "head", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "cabeza", "kind": "word", "text": "cabeza", "reading": "ka-BE-sa", "meaning": "head", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "médico",
     "kind": "word",
     "text": "médico",
     "reading": "ME-dee-ko",
     "meaning": "doctor",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1198,7 +1198,7 @@
     "text": "enfermo",
     "reading": "en-FER-mo",
     "meaning": "ill",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1255,24 +1255,24 @@
     "source": "Tatoeba 1421646 by marcelostockle",
     "reviewed": false
   },
-  {"id": "fui", "kind": "word", "text": "fui", "reading": "FWEE", "meaning": "I went", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "fui", "kind": "word", "text": "fui", "reading": "FWEE", "meaning": "I went", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "compré",
     "kind": "word",
     "text": "compré",
     "reading": "kom-PRE",
     "meaning": "I bought",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "comí", "kind": "word", "text": "comí", "reading": "ko-MEE", "meaning": "I ate", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "comí", "kind": "word", "text": "comí", "reading": "ko-MEE", "meaning": "I ate", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "demasiado",
     "kind": "word",
     "text": "demasiado",
     "reading": "de-ma-SYA-do",
     "meaning": "too much",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {

@@ -2,16 +2,39 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { dataDir, failureText, letGo, startSafely, watchPage, watchPower, watchSession } from '../src/main/events.ts';
+import { bringProgress, dataDir, failureText, letGo, oldDataDir, startSafely, watchPage, watchPower, watchSession } from '../src/main/events.ts';
 import { SILENT } from '../src/main/lock.ts';
 
 test('the data folder is the given one, else the app\'s own, and development has its own', () => {
-  const own = join('C:\\Users\\a', 'forcelanguage');
+  const own = join('C:\\Users\\a', 'lingo-express');
   assert.equal(dataDir({}, own, false), resolve(own));
   assert.equal(dataDir({}, own, true), resolve(`${own}-dev`));
-  assert.equal(dataDir({ FORCELANGUAGE_DATA: 'C:\\data' }, own, true), resolve('C:\\data'));
-  assert.equal(dataDir({ FORCELANGUAGE_DATA: 'C:\\data' }, own, false), resolve('C:\\data'));
+  assert.equal(dataDir({ LINGO_EXPRESS_DATA: 'C:\\data' }, own, true), resolve('C:\\data'));
+  assert.equal(dataDir({ LINGO_EXPRESS_DATA: 'C:\\data' }, own, false), resolve('C:\\data'));
+});
+
+test('progress from under the old name is brought over once, and the old folder stays', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'lingo-express-move-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const [old, data] = [join(root, 'forcelanguage'), join(root, 'lingo-express')];
+  const env = { LINGO_EXPRESS_DATA: data };
+  assert.equal(oldDataDir({}, data, false), undefined);
+  mkdirSync(old);
+  assert.equal(oldDataDir({}, data, false), undefined);
+  writeFileSync(join(old, 'state.json'), 'new');
+  writeFileSync(join(old, 'state.bak.json'), 'older');
+  assert.equal(oldDataDir({}, data, false), old);
+  assert.equal(oldDataDir(env, data, true), old);
+  assert.equal(oldDataDir({}, data, true), undefined);
+
+  bringProgress(old, data);
+  assert.equal(readFileSync(join(data, 'state.json'), 'utf8'), 'new');
+  assert.equal(readFileSync(join(data, 'state.bak.json'), 'utf8'), 'older');
+  assert.ok(existsSync(join(old, 'state.json')));
+  assert.equal(oldDataDir({}, data, false), undefined);
 });
 
 for (const broken of [[], ['log'], ['setAside'], ['restartPage'], ['log', 'setAside', 'restartPage']]) {
@@ -107,9 +130,9 @@ test('a start that fails after the service is made shows why, or quits when it i
 
 test('the page that says why the app cannot start words the reason in its language', () => {
   const english = failureText('en', 'Cannot read state.json');
-  assert.deepEqual(english, { heading: 'ForceLanguage could not start', close: 'Close', reason: { lang: 'en', text: 'Cannot read state.json' } });
+  assert.deepEqual(english, { heading: 'Lingo Express could not start', close: 'Close', reason: { lang: 'en', text: 'Cannot read state.json' } });
   const turkish = (message: string) => failureText('tr', message);
-  assert.deepEqual([turkish('x').heading, turkish('x').close], ['ForceLanguage açılamadı', 'Kapat']);
+  assert.deepEqual([turkish('x').heading, turkish('x').close], ['Lingo Express açılamadı', 'Kapat']);
   assert.deepEqual(turkish('No course pack could be loaded').reason, { lang: 'tr', text: 'Hiçbir ders paketi yüklenemedi.' });
   for (const name of ['state.json', 'state.bak.json']) {
     assert.deepEqual(turkish(`Cannot read ${name}`).reason, { lang: 'tr', text: `Kayıt dosyası okunamadı: ${name}` });

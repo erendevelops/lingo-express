@@ -40,10 +40,10 @@
     "reviewed": false,
     "confuse": {"a": "“A” is あ, which has no separate dash at the top right, while お has one."}
   },
-  {"id": "あお", "kind": "word", "text": "あお", "reading": "ao", "meaning": "blue", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "いえ", "kind": "word", "text": "いえ", "reading": "ie", "meaning": "house", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "うえ", "kind": "word", "text": "うえ", "reading": "ue", "meaning": "up, above", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "あう", "kind": "word", "text": "あう", "reading": "au", "meaning": "to meet", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "あお", "kind": "word", "text": "あお", "reading": "ao", "meaning": "blue", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "いえ", "kind": "word", "text": "いえ", "reading": "ie", "meaning": "house", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "うえ", "kind": "word", "text": "うえ", "reading": "ue", "meaning": "up, above", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "あう", "kind": "word", "text": "あう", "reading": "au", "meaning": "to meet", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "いい",
     "kind": "word",
@@ -51,7 +51,7 @@
     "reading": "ii",
     "accept": ["ī"],
     "meaning": "good",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {"id": "か", "kind": "character", "text": "か", "reading": "ka", "meaning": "the sound ka", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -86,12 +86,12 @@
     "reviewed": false,
     "confuse": {"i": "“I” is い, two strokes standing side by side, while こ has two lying flat."}
   },
-  {"id": "あか", "kind": "word", "text": "あか", "reading": "aka", "meaning": "red", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "かお", "kind": "word", "text": "かお", "reading": "kao", "meaning": "face", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "えき", "kind": "word", "text": "えき", "reading": "eki", "meaning": "station", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "いけ", "kind": "word", "text": "いけ", "reading": "ike", "meaning": "pond", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ここ", "kind": "word", "text": "ここ", "reading": "koko", "meaning": "here", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "かく", "kind": "word", "text": "かく", "reading": "kaku", "meaning": "to write", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "あか", "kind": "word", "text": "あか", "reading": "aka", "meaning": "red", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "かお", "kind": "word", "text": "かお", "reading": "kao", "meaning": "face", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "えき", "kind": "word", "text": "えき", "reading": "eki", "meaning": "station", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "いけ", "kind": "word", "text": "いけ", "reading": "ike", "meaning": "pond", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ここ", "kind": "word", "text": "ここ", "reading": "koko", "meaning": "here", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "かく", "kind": "word", "text": "かく", "reading": "kaku", "meaning": "to write", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "さ",
     "kind": "character",
@@ -126,13 +126,13 @@
     "reading": "sushi",
     "accept": ["susi"],
     "meaning": "sushi",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "あさ", "kind": "word", "text": "あさ", "reading": "asa", "meaning": "morning", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "かさ", "kind": "word", "text": "かさ", "reading": "kasa", "meaning": "umbrella", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "いす", "kind": "word", "text": "いす", "reading": "isu", "meaning": "chair", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "せき", "kind": "word", "text": "せき", "reading": "seki", "meaning": "seat", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "あさ", "kind": "word", "text": "あさ", "reading": "asa", "meaning": "morning", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "かさ", "kind": "word", "text": "かさ", "reading": "kasa", "meaning": "umbrella", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "いす", "kind": "word", "text": "いす", "reading": "isu", "meaning": "chair", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "せき", "kind": "word", "text": "せき", "reading": "seki", "meaning": "seat", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "しお",
     "kind": "word",
@@ -140,7 +140,7 @@
     "reading": "shio",
     "accept": ["sio"],
     "meaning": "salt",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {"id": "た", "kind": "character", "text": "た", "reading": "ta", "meaning": "the sound ta", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -175,7 +175,7 @@
     "reading": "shita",
     "accept": ["sita"],
     "meaning": "below, under",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -185,7 +185,7 @@
     "reading": "kuchi",
     "accept": ["kuti"],
     "meaning": "mouth",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -195,20 +195,20 @@
     "reading": "tsukue",
     "accept": ["tukue"],
     "meaning": "desk",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "そと", "kind": "word", "text": "そと", "reading": "soto", "meaning": "outside", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "そと", "kind": "word", "text": "そと", "reading": "soto", "meaning": "outside", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "たかい",
     "kind": "word",
     "text": "たかい",
     "reading": "takai",
     "meaning": "tall, expensive",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "とけい", "kind": "word", "text": "とけい", "reading": "tokei", "meaning": "clock, watch", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "とけい", "kind": "word", "text": "とけい", "reading": "tokei", "meaning": "clock, watch", "source": "Written for Lingo Express", "reviewed": false},
   {"id": "な", "kind": "character", "text": "な", "reading": "na", "meaning": "the sound na", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "に", "kind": "character", "text": "に", "reading": "ni", "meaning": "the sound ni", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {
@@ -232,8 +232,8 @@
     "confuse": {"re": "“Re” is れ, whose last stroke ends by flicking outwards, while ね ends in a small loop."}
   },
   {"id": "の", "kind": "character", "text": "の", "reading": "no", "meaning": "the sound no", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "ねこ", "kind": "word", "text": "ねこ", "reading": "neko", "meaning": "cat", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "いぬ", "kind": "word", "text": "いぬ", "reading": "inu", "meaning": "dog", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ねこ", "kind": "word", "text": "ねこ", "reading": "neko", "meaning": "cat", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "いぬ", "kind": "word", "text": "いぬ", "reading": "inu", "meaning": "dog", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "なつ",
     "kind": "word",
@@ -241,12 +241,12 @@
     "reading": "natsu",
     "accept": ["natu"],
     "meaning": "summer",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "にく", "kind": "word", "text": "にく", "reading": "niku", "meaning": "meat", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "おかね", "kind": "word", "text": "おかね", "reading": "okane", "meaning": "money", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "なに", "kind": "word", "text": "なに", "reading": "nani", "meaning": "what", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "にく", "kind": "word", "text": "にく", "reading": "niku", "meaning": "meat", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "おかね", "kind": "word", "text": "おかね", "reading": "okane", "meaning": "money", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "なに", "kind": "word", "text": "なに", "reading": "nani", "meaning": "what", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "は",
     "kind": "character",
@@ -292,8 +292,8 @@
     "reviewed": false,
     "confuse": {"ha": "“Ha” is は, with one bar on the right and the upright poking above it, while ほ has two bars."}
   },
-  {"id": "はな", "kind": "word", "text": "はな", "reading": "hana", "meaning": "flower", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ひと", "kind": "word", "text": "ひと", "reading": "hito", "meaning": "person", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "はな", "kind": "word", "text": "はな", "reading": "hana", "meaning": "flower", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ひと", "kind": "word", "text": "ひと", "reading": "hito", "meaning": "person", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ふね",
     "kind": "word",
@@ -301,10 +301,10 @@
     "reading": "fune",
     "accept": ["hune"],
     "meaning": "boat, ship",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "はこ", "kind": "word", "text": "はこ", "reading": "hako", "meaning": "box", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "はこ", "kind": "word", "text": "はこ", "reading": "hako", "meaning": "box", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ほし",
     "kind": "word",
@@ -312,7 +312,7 @@
     "reading": "hoshi",
     "accept": ["hosi"],
     "meaning": "star",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -354,10 +354,10 @@
     "reading": "machi",
     "accept": ["mati"],
     "meaning": "town",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "みみ", "kind": "word", "text": "みみ", "reading": "mimi", "meaning": "ear", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "みみ", "kind": "word", "text": "みみ", "reading": "mimi", "meaning": "ear", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "むし",
     "kind": "word",
@@ -365,17 +365,17 @@
     "reading": "mushi",
     "accept": ["musi"],
     "meaning": "insect",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "うみ", "kind": "word", "text": "うみ", "reading": "umi", "meaning": "sea", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "もの", "kind": "word", "text": "もの", "reading": "mono", "meaning": "thing", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "うみ", "kind": "word", "text": "うみ", "reading": "umi", "meaning": "sea", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "もの", "kind": "word", "text": "もの", "reading": "mono", "meaning": "thing", "source": "Written for Lingo Express", "reviewed": false},
   {"id": "や", "kind": "character", "text": "や", "reading": "ya", "meaning": "the sound ya", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ゆ", "kind": "character", "text": "ゆ", "reading": "yu", "meaning": "the sound yu", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "よ", "kind": "character", "text": "よ", "reading": "yo", "meaning": "the sound yo", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "やま", "kind": "word", "text": "やま", "reading": "yama", "meaning": "mountain", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ゆき", "kind": "word", "text": "ゆき", "reading": "yuki", "meaning": "snow", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "よむ", "kind": "word", "text": "よむ", "reading": "yomu", "meaning": "to read", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "やま", "kind": "word", "text": "やま", "reading": "yama", "meaning": "mountain", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ゆき", "kind": "word", "text": "ゆき", "reading": "yuki", "meaning": "snow", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "よむ", "kind": "word", "text": "よむ", "reading": "yomu", "meaning": "to read", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ふゆ",
     "kind": "word",
@@ -383,7 +383,7 @@
     "reading": "fuyu",
     "accept": ["huyu"],
     "meaning": "winter",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -392,7 +392,7 @@
     "text": "やすみ",
     "reading": "yasumi",
     "meaning": "rest, holiday",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -448,13 +448,13 @@
     "reviewed": false,
     "confuse": {"ru": "“Ru” is る, which ends in a small loop, while ろ is left open."}
   },
-  {"id": "そら", "kind": "word", "text": "そら", "reading": "sora", "meaning": "sky", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "とり", "kind": "word", "text": "とり", "reading": "tori", "meaning": "bird", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "はる", "kind": "word", "text": "はる", "reading": "haru", "meaning": "spring", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "これ", "kind": "word", "text": "これ", "reading": "kore", "meaning": "this", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "いろ", "kind": "word", "text": "いろ", "reading": "iro", "meaning": "colour", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "くるま", "kind": "word", "text": "くるま", "reading": "kuruma", "meaning": "car", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "あめ", "kind": "word", "text": "あめ", "reading": "ame", "meaning": "rain", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "そら", "kind": "word", "text": "そら", "reading": "sora", "meaning": "sky", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "とり", "kind": "word", "text": "とり", "reading": "tori", "meaning": "bird", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "はる", "kind": "word", "text": "はる", "reading": "haru", "meaning": "spring", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "これ", "kind": "word", "text": "これ", "reading": "kore", "meaning": "this", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "いろ", "kind": "word", "text": "いろ", "reading": "iro", "meaning": "colour", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "くるま", "kind": "word", "text": "くるま", "reading": "kuruma", "meaning": "car", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "あめ", "kind": "word", "text": "あめ", "reading": "ame", "meaning": "rain", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "わ",
     "kind": "character",
@@ -494,11 +494,11 @@
     "reading": "watashi",
     "accept": ["watasi"],
     "meaning": "I, me",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "かわ", "kind": "word", "text": "かわ", "reading": "kawa", "meaning": "river", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "にわ", "kind": "word", "text": "にわ", "reading": "niwa", "meaning": "garden", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "かわ", "kind": "word", "text": "かわ", "reading": "kawa", "meaning": "river", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "にわ", "kind": "word", "text": "にわ", "reading": "niwa", "meaning": "garden", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ほん",
     "kind": "word",
@@ -506,7 +506,7 @@
     "reading": "hon",
     "accept": ["honn"],
     "meaning": "book",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -516,7 +516,7 @@
     "reading": "tenki",
     "accept": ["tennki"],
     "meaning": "weather",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -526,7 +526,7 @@
     "reading": "mikan",
     "accept": ["mikann"],
     "meaning": "mandarin orange",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {"id": "が", "kind": "character", "text": "が", "reading": "ga", "meaning": "the sound ga", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -534,8 +534,8 @@
   {"id": "ぐ", "kind": "character", "text": "ぐ", "reading": "gu", "meaning": "the sound gu", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "げ", "kind": "character", "text": "げ", "reading": "ge", "meaning": "the sound ge", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ご", "kind": "character", "text": "ご", "reading": "go", "meaning": "the sound go", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "かぎ", "kind": "word", "text": "かぎ", "reading": "kagi", "meaning": "key", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ごご", "kind": "word", "text": "ごご", "reading": "gogo", "meaning": "afternoon", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "かぎ", "kind": "word", "text": "かぎ", "reading": "kagi", "meaning": "key", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ごご", "kind": "word", "text": "ごご", "reading": "gogo", "meaning": "afternoon", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "げんき",
     "kind": "word",
@@ -543,10 +543,10 @@
     "reading": "genki",
     "accept": ["gennki"],
     "meaning": "healthy, well",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "みぎ", "kind": "word", "text": "みぎ", "reading": "migi", "meaning": "right (side)", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "みぎ", "kind": "word", "text": "みぎ", "reading": "migi", "meaning": "right (side)", "source": "Written for Lingo Express", "reviewed": false},
   {"id": "ざ", "kind": "character", "text": "ざ", "reading": "za", "meaning": "the sound za", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {
     "id": "じ",
@@ -561,10 +561,10 @@
   {"id": "ず", "kind": "character", "text": "ず", "reading": "zu", "meaning": "the sound zu", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ぜ", "kind": "character", "text": "ぜ", "reading": "ze", "meaning": "the sound ze", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ぞ", "kind": "character", "text": "ぞ", "reading": "zo", "meaning": "the sound zo", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "かぜ", "kind": "word", "text": "かぜ", "reading": "kaze", "meaning": "wind", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "みず", "kind": "word", "text": "みず", "reading": "mizu", "meaning": "water", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "かぞく", "kind": "word", "text": "かぞく", "reading": "kazoku", "meaning": "family", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ひざ", "kind": "word", "text": "ひざ", "reading": "hiza", "meaning": "knee", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "かぜ", "kind": "word", "text": "かぜ", "reading": "kaze", "meaning": "wind", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "みず", "kind": "word", "text": "みず", "reading": "mizu", "meaning": "water", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "かぞく", "kind": "word", "text": "かぞく", "reading": "kazoku", "meaning": "family", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ひざ", "kind": "word", "text": "ひざ", "reading": "hiza", "meaning": "knee", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "じかん",
     "kind": "word",
@@ -572,7 +572,7 @@
     "reading": "jikan",
     "accept": ["jikann", "zikan", "zikann"],
     "meaning": "time",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {"id": "だ", "kind": "character", "text": "だ", "reading": "da", "meaning": "the sound da", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -600,7 +600,7 @@
   },
   {"id": "で", "kind": "character", "text": "で", "reading": "de", "meaning": "the sound de", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ど", "kind": "character", "text": "ど", "reading": "do", "meaning": "the sound do", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "だれ", "kind": "word", "text": "だれ", "reading": "dare", "meaning": "who", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "だれ", "kind": "word", "text": "だれ", "reading": "dare", "meaning": "who", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "でんわ",
     "kind": "word",
@@ -608,10 +608,10 @@
     "reading": "denwa",
     "accept": ["dennwa"],
     "meaning": "telephone",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "まど", "kind": "word", "text": "まど", "reading": "mado", "meaning": "window", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "まど", "kind": "word", "text": "まど", "reading": "mado", "meaning": "window", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ともだち",
     "kind": "word",
@@ -619,7 +619,7 @@
     "reading": "tomodachi",
     "accept": ["tomodati"],
     "meaning": "friend",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {"id": "ば", "kind": "character", "text": "ば", "reading": "ba", "meaning": "the sound ba", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -632,7 +632,7 @@
   {"id": "ぷ", "kind": "character", "text": "ぷ", "reading": "pu", "meaning": "the sound pu", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ぺ", "kind": "character", "text": "ぺ", "reading": "pe", "meaning": "the sound pe", "source": "Kana chart, standard Hepburn", "reviewed": false},
   {"id": "ぽ", "kind": "character", "text": "ぽ", "reading": "po", "meaning": "the sound po", "source": "Kana chart, standard Hepburn", "reviewed": false},
-  {"id": "たべる", "kind": "word", "text": "たべる", "reading": "taberu", "meaning": "to eat", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "たべる", "kind": "word", "text": "たべる", "reading": "taberu", "meaning": "to eat", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "かばん",
     "kind": "word",
@@ -640,7 +640,7 @@
     "reading": "kaban",
     "accept": ["kabann"],
     "meaning": "bag",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -650,7 +650,7 @@
     "reading": "enpitsu",
     "accept": ["enpitu", "ennpitsu", "ennpitu", "empitsu", "empitu"],
     "meaning": "pencil",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -660,7 +660,7 @@
     "reading": "sanpo",
     "accept": ["sannpo", "sampo"],
     "meaning": "a walk",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -757,7 +757,7 @@
     "reading": "ocha",
     "accept": ["otya"],
     "meaning": "tea",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -767,7 +767,7 @@
     "reading": "kyou",
     "accept": ["kyō"],
     "meaning": "today",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -777,7 +777,7 @@
     "reading": "shashin",
     "accept": ["shashinn", "shasin", "shasinn", "syashin", "syashinn", "syasin", "syasinn"],
     "meaning": "photo",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -895,10 +895,10 @@
     "reading": "ryokou",
     "accept": ["ryokō"],
     "meaning": "travel",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "ひゃく", "kind": "word", "text": "ひゃく", "reading": "hyaku", "meaning": "hundred", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "ひゃく", "kind": "word", "text": "ひゃく", "reading": "hyaku", "meaning": "hundred", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "ぎゃ",
     "kind": "character",
@@ -1017,7 +1017,7 @@
     "reading": "gyuunyuu",
     "accept": ["gyūnyū"],
     "meaning": "milk",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1027,7 +1027,7 @@
     "reading": "byouin",
     "accept": ["byouinn", "byōin", "byōinn"],
     "meaning": "hospital",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1037,7 +1037,7 @@
     "reading": "juu",
     "accept": ["jyuu", "zyuu", "jū", "jyū", "zyū"],
     "meaning": "ten",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1051,7 +1051,7 @@
     "source": "Kana chart, standard Hepburn",
     "reviewed": false
   },
-  {"id": "きって", "kind": "word", "text": "きって", "reading": "kitte", "meaning": "stamp", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "きって", "kind": "word", "text": "きって", "reading": "kitte", "meaning": "stamp", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "がっこう",
     "kind": "word",
@@ -1059,7 +1059,7 @@
     "reading": "gakkou",
     "accept": ["gakkō"],
     "meaning": "school",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1069,7 +1069,7 @@
     "reading": "zasshi",
     "accept": ["zassi"],
     "meaning": "magazine",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1145,7 +1145,7 @@
     "reading": "kēki",
     "accept": ["keeki", "keki"],
     "meaning": "cake",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1154,7 +1154,7 @@
     "text": "キウイ",
     "reading": "kiui",
     "meaning": "kiwi",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1163,7 +1163,7 @@
     "text": "ココア",
     "reading": "kokoa",
     "meaning": "cocoa",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1173,7 +1173,7 @@
     "reading": "ōkē",
     "accept": ["oke", "okee", "ooke", "ookee", "ōke", "ōkee"],
     "meaning": "OK",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {"id": "サ", "kind": "character", "text": "サ", "reading": "sa", "meaning": "the sound sa", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -1249,7 +1249,7 @@
     "text": "アイス",
     "reading": "aisu",
     "meaning": "ice cream",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1258,7 +1258,7 @@
     "text": "テスト",
     "reading": "tesuto",
     "meaning": "test",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1268,7 +1268,7 @@
     "reading": "takushī",
     "accept": ["takushi", "takushii", "takusi", "takusii"],
     "meaning": "taxi",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1278,7 +1278,7 @@
     "reading": "sūtsu",
     "accept": ["sutsu", "sutu", "suutsu", "suutu", "sūtu"],
     "meaning": "suit",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1288,7 +1288,7 @@
     "reading": "sētā",
     "accept": ["seeta", "seetaa", "seta", "setaa"],
     "meaning": "sweater",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1298,7 +1298,7 @@
     "reading": "sōsu",
     "accept": ["soosu", "sosu"],
     "meaning": "sauce",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {"id": "ナ", "kind": "character", "text": "ナ", "reading": "na", "meaning": "the sound na", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -1347,7 +1347,7 @@
     "reading": "kōhī",
     "accept": ["kohi", "kohii", "koohi", "koohii", "kōhi", "kōhii"],
     "meaning": "coffee",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1356,7 +1356,7 @@
     "text": "テニス",
     "reading": "tenisu",
     "meaning": "tennis",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1366,7 +1366,7 @@
     "reading": "nōto",
     "accept": ["nooto", "noto"],
     "meaning": "notebook",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1375,7 +1375,7 @@
     "text": "ネクタイ",
     "reading": "nekutai",
     "meaning": "tie",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1385,7 +1385,7 @@
     "reading": "hankachi",
     "accept": ["hankati", "hannkachi", "hannkati"],
     "meaning": "handkerchief",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1420,7 +1420,7 @@
     "text": "トマト",
     "reading": "tomato",
     "meaning": "tomato",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1429,7 +1429,7 @@
     "text": "アニメ",
     "reading": "anime",
     "meaning": "anime",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1438,7 +1438,7 @@
     "text": "メモ",
     "reading": "memo",
     "meaning": "note, memo",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1447,7 +1447,7 @@
     "text": "タイヤ",
     "reading": "taiya",
     "meaning": "tyre",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1456,7 +1456,7 @@
     "text": "ハム",
     "reading": "hamu",
     "meaning": "ham",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1465,7 +1465,7 @@
     "text": "マイク",
     "reading": "maiku",
     "meaning": "microphone",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {"id": "ラ", "kind": "character", "text": "ラ", "reading": "ra", "meaning": "the sound ra", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -1507,7 +1507,7 @@
     "text": "ホテル",
     "reading": "hoteru",
     "meaning": "hotel",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1516,7 +1516,7 @@
     "text": "トイレ",
     "reading": "toire",
     "meaning": "toilet",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1525,7 +1525,7 @@
     "text": "カメラ",
     "reading": "kamera",
     "meaning": "camera",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1535,7 +1535,7 @@
     "reading": "resutoran",
     "accept": ["resutorann"],
     "meaning": "restaurant",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1545,7 +1545,7 @@
     "reading": "wain",
     "accept": ["wainn"],
     "meaning": "wine",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1554,7 +1554,7 @@
     "text": "トルコ",
     "reading": "toruko",
     "meaning": "Turkey",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {"id": "ガ", "kind": "character", "text": "ガ", "reading": "ga", "meaning": "the sound ga", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -1586,7 +1586,7 @@
     "reading": "gēmu",
     "accept": ["geemu", "gemu"],
     "meaning": "game",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1595,7 +1595,7 @@
     "text": "サラダ",
     "reading": "sarada",
     "meaning": "salad",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1604,7 +1604,7 @@
     "text": "ドア",
     "reading": "doa",
     "meaning": "door",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1614,7 +1614,7 @@
     "reading": "rajio",
     "accept": ["razio"],
     "meaning": "radio",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1623,7 +1623,7 @@
     "text": "ガラス",
     "reading": "garasu",
     "meaning": "glass (the material)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1633,7 +1633,7 @@
     "reading": "dezāto",
     "accept": ["dezaato", "dezato"],
     "meaning": "dessert",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {"id": "バ", "kind": "character", "text": "バ", "reading": "ba", "meaning": "the sound ba", "source": "Kana chart, standard Hepburn", "reviewed": false},
@@ -1653,7 +1653,7 @@
     "reading": "pan",
     "accept": ["pann"],
     "meaning": "bread",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1662,7 +1662,7 @@
     "text": "バス",
     "reading": "basu",
     "meaning": "bus",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1671,7 +1671,7 @@
     "text": "テレビ",
     "reading": "terebi",
     "meaning": "television",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1681,7 +1681,7 @@
     "reading": "pen",
     "accept": ["penn"],
     "meaning": "pen",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1690,7 +1690,7 @@
     "text": "バナナ",
     "reading": "banana",
     "meaning": "banana",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1699,7 +1699,7 @@
     "text": "ピアノ",
     "reading": "piano",
     "meaning": "piano",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1846,7 +1846,7 @@
     "reading": "shatsu",
     "accept": ["shatu", "syatsu", "syatu"],
     "meaning": "shirt",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1856,7 +1856,7 @@
     "reading": "nyūsu",
     "accept": ["nyusu", "nyuusu"],
     "meaning": "news",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1866,7 +1866,7 @@
     "reading": "jūsu",
     "accept": ["jusu", "juusu", "jyusu", "jyuusu", "jyūsu", "zyusu", "zyuusu", "zyūsu"],
     "meaning": "juice",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1875,7 +1875,7 @@
     "text": "コップ",
     "reading": "koppu",
     "meaning": "a glass, a cup",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1884,7 +1884,7 @@
     "text": "ベッド",
     "reading": "beddo",
     "meaning": "bed",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1894,7 +1894,7 @@
     "reading": "pātī",
     "accept": ["paati", "paatii", "pati", "patii"],
     "meaning": "party",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1904,7 +1904,7 @@
     "reading": "fōku",
     "accept": ["foku", "fooku"],
     "meaning": "fork",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1914,7 +1914,7 @@
     "reading": "menyū",
     "accept": ["menyu", "menyuu"],
     "meaning": "menu",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1924,7 +1924,7 @@
     "reading": "chokorēto",
     "accept": ["chokoreeto", "chokoreto", "tyokoreeto", "tyokoreto"],
     "meaning": "chocolate",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -1989,7 +1989,7 @@
     "reading": "watashi",
     "accept": ["watasi"],
     "meaning": "I, me",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2000,7 +2000,7 @@
     "reading": "hon",
     "accept": ["honn"],
     "meaning": "book",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2009,7 +2009,7 @@
     "text": "がくせい",
     "reading": "gakusei",
     "meaning": "student",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2019,7 +2019,7 @@
     "reading": "sensei",
     "accept": ["sennsei"],
     "meaning": "teacher",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2059,7 +2059,7 @@
     "reading": "nani",
     "meaning": "what",
     "note": "Before です it is said nan.",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2069,7 +2069,7 @@
     "say": "なまえ",
     "reading": "namae",
     "meaning": "name",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2078,7 +2078,7 @@
     "text": "どこ",
     "reading": "doko",
     "meaning": "where",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2087,7 +2087,7 @@
     "text": "それ",
     "reading": "sore",
     "meaning": "that",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2143,7 +2143,7 @@
     "say": "ひ",
     "reading": "hi",
     "meaning": "day, sun",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2154,7 +2154,7 @@
     "reading": "hito",
     "meaning": "person",
     "note": "After the name of a country it is said jin.",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2165,7 +2165,7 @@
     "reading": "nihon",
     "accept": ["nihonn"],
     "meaning": "Japan",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2213,7 +2213,7 @@
     "reading": "ichi",
     "accept": ["iti"],
     "meaning": "one",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2223,7 +2223,7 @@
     "say": "に",
     "reading": "ni",
     "meaning": "two",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2234,7 +2234,7 @@
     "reading": "san",
     "accept": ["sann"],
     "meaning": "three",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2246,7 +2246,7 @@
     "accept": ["yonn"],
     "meaning": "four",
     "note": "Also said shi.",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2256,7 +2256,7 @@
     "say": "ご",
     "reading": "go",
     "meaning": "five",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2284,7 +2284,7 @@
     "say": "ろく",
     "reading": "roku",
     "meaning": "six",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2295,7 +2295,7 @@
     "reading": "nana",
     "meaning": "seven",
     "note": "Also said shichi, as in seven o’clock.",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2306,7 +2306,7 @@
     "reading": "hachi",
     "accept": ["hati"],
     "meaning": "eight",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2318,7 +2318,7 @@
     "accept": ["kyuu"],
     "meaning": "nine",
     "note": "Also said ku, as in nine o’clock.",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2329,7 +2329,7 @@
     "reading": "jū",
     "accept": ["juu", "jyuu", "jyū", "zyuu", "zyū"],
     "meaning": "ten",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2340,7 +2340,7 @@
     "reading": "en",
     "accept": ["enn"],
     "meaning": "yen",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2369,7 +2369,7 @@
     "text": "ある",
     "reading": "aru",
     "meaning": "to be there (a thing)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2378,7 +2378,7 @@
     "text": "いる",
     "reading": "iru",
     "meaning": "to be there (a person, an animal)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2388,7 +2388,7 @@
     "say": "おかね",
     "reading": "okane",
     "meaning": "money",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2398,7 +2398,7 @@
     "say": "うえ",
     "reading": "ue",
     "meaning": "up, above",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2408,7 +2408,7 @@
     "reading": "kyōdai",
     "accept": ["kyoudai"],
     "meaning": "brothers and sisters",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2457,7 +2457,7 @@
     "say": "みず",
     "reading": "mizu",
     "meaning": "water",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2467,7 +2467,7 @@
     "say": "たべる",
     "reading": "taberu",
     "meaning": "to eat",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2477,7 +2477,7 @@
     "say": "のむ",
     "reading": "nomu",
     "meaning": "to drink",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2487,7 +2487,7 @@
     "say": "みる",
     "reading": "miru",
     "meaning": "to see, to watch",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2498,7 +2498,7 @@
     "reading": "mainichi",
     "accept": ["mainiti"],
     "meaning": "every day",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2509,7 +2509,7 @@
     "reading": "maiban",
     "accept": ["maibann"],
     "meaning": "every evening",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2547,7 +2547,7 @@
     "say": "いく",
     "reading": "iku",
     "meaning": "to go",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2558,7 +2558,7 @@
     "reading": "gakkō",
     "accept": ["gakkou"],
     "meaning": "school",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2569,7 +2569,7 @@
     "reading": "densha",
     "accept": ["dennsha", "dennsya", "densya"],
     "meaning": "train",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2580,7 +2580,7 @@
     "reading": "ashita",
     "accept": ["asita"],
     "meaning": "tomorrow",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2625,7 +2625,7 @@
     "text": "さかな",
     "reading": "sakana",
     "meaning": "fish",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2634,7 +2634,7 @@
     "text": "えいが",
     "reading": "eiga",
     "meaning": "film",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2644,7 +2644,7 @@
     "reading": "mō",
     "accept": ["mou"],
     "meaning": "already",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2702,7 +2702,7 @@
     "say": "いま",
     "reading": "ima",
     "meaning": "now",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2712,7 +2712,7 @@
     "say": "まいあさ",
     "reading": "maiasa",
     "meaning": "every morning",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2721,7 +2721,7 @@
     "text": "おきる",
     "reading": "okiru",
     "meaning": "to get up",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2732,7 +2732,7 @@
     "reading": "ichiji",
     "accept": ["ichizi", "itiji", "itizi"],
     "meaning": "one o’clock",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2743,7 +2743,7 @@
     "reading": "shichiji",
     "accept": ["shichizi", "shitiji", "shitizi", "sichiji", "sichizi", "sitiji", "sitizi"],
     "meaning": "seven o’clock",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2784,7 +2784,7 @@
     "reading": "kyō",
     "accept": ["kyou"],
     "meaning": "today",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2795,7 +2795,7 @@
     "reading": "ōkii",
     "accept": ["ookii"],
     "meaning": "big",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2806,7 +2806,7 @@
     "reading": "chiisai",
     "accept": ["tiisai"],
     "meaning": "small",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2815,7 +2815,7 @@
     "text": "やすい",
     "reading": "yasui",
     "meaning": "cheap",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2825,7 +2825,7 @@
     "reading": "oishii",
     "accept": ["oisii"],
     "meaning": "tasty",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2835,7 +2835,7 @@
     "reading": "atsui",
     "accept": ["atui"],
     "meaning": "hot",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2844,7 +2844,7 @@
     "text": "さむい",
     "reading": "samui",
     "meaning": "cold (weather)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2904,7 +2904,7 @@
     "reading": "chotto",
     "accept": ["tyotto"],
     "meaning": "a little, a moment",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2913,7 +2913,7 @@
     "text": "ゆっくり",
     "reading": "yukkuri",
     "meaning": "slowly",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2923,7 +2923,7 @@
     "reading": "mō ichido",
     "accept": ["mouichido", "mouitido", "mōichido", "mōitido"],
     "meaning": "once more",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -2933,7 +2933,7 @@
     "say": "はなす",
     "reading": "hanasu",
     "meaning": "to speak",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3001,7 +3001,7 @@
     "reading": "chichi",
     "accept": ["chiti", "tichi", "titi"],
     "meaning": "(my) father",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3011,7 +3011,7 @@
     "say": "はは",
     "reading": "haha",
     "meaning": "(my) mother",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3021,7 +3021,7 @@
     "reading": "isha",
     "accept": ["isya"],
     "meaning": "doctor",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3030,7 +3030,7 @@
     "text": "かれ",
     "reading": "kare",
     "meaning": "he",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3040,7 +3040,7 @@
     "reading": "kanojo",
     "accept": ["kanojyo", "kanozyo"],
     "meaning": "she",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3080,7 +3080,7 @@
     "say": "すき",
     "reading": "suki",
     "meaning": "liked, favourite",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3090,7 +3090,7 @@
     "reading": "ongaku",
     "accept": ["onngaku"],
     "meaning": "music",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3099,7 +3099,7 @@
     "text": "あなた",
     "reading": "anata",
     "meaning": "you",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3138,7 +3138,7 @@
     "say": "みぎ",
     "reading": "migi",
     "meaning": "right (side)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3148,7 +3148,7 @@
     "say": "ひだり",
     "reading": "hidari",
     "meaning": "left (side)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3158,7 +3158,7 @@
     "reading": "chikai",
     "accept": ["tikai"],
     "meaning": "near",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3168,7 +3168,7 @@
     "reading": "tōi",
     "accept": ["tooi"],
     "meaning": "far",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3178,7 +3178,7 @@
     "reading": "ichiban",
     "accept": ["ichibann", "itiban", "itibann"],
     "meaning": "most, number one",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3218,7 +3218,7 @@
     "say": "かう",
     "reading": "kau",
     "meaning": "to buy",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3228,7 +3228,7 @@
     "say": "みせる",
     "reading": "miseru",
     "meaning": "to show",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3237,7 +3237,7 @@
     "text": "きっぷ",
     "reading": "kippu",
     "meaning": "ticket",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3247,7 +3247,7 @@
     "say": "たかい",
     "reading": "takai",
     "meaning": "tall, expensive",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3294,7 +3294,7 @@
     "say": "よむ",
     "reading": "yomu",
     "meaning": "to read",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3304,7 +3304,7 @@
     "say": "あめ",
     "reading": "ame",
     "meaning": "rain",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3313,7 +3313,7 @@
     "text": "する",
     "reading": "suru",
     "meaning": "to do",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3322,7 +3322,7 @@
     "text": "すむ",
     "reading": "sumu",
     "meaning": "to live (somewhere)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3332,7 +3332,7 @@
     "reading": "tōkyō",
     "accept": ["toukyou"],
     "meaning": "Tokyo",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3390,7 +3390,7 @@
     "text": "かえる",
     "reading": "kaeru",
     "meaning": "to go home",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3399,7 +3399,7 @@
     "text": "おなか",
     "reading": "onaka",
     "meaning": "stomach",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3457,7 +3457,7 @@
     "reading": "nihongo",
     "accept": ["nihonngo"],
     "meaning": "Japanese (language)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3466,7 +3466,7 @@
     "text": "えいご",
     "reading": "eigo",
     "meaning": "English (language)",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3476,7 +3476,7 @@
     "reading": "sukoshi",
     "accept": ["sukosi"],
     "meaning": "a little",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3524,7 +3524,7 @@
     "text": "あたま",
     "reading": "atama",
     "meaning": "head",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3533,7 +3533,7 @@
     "text": "いたい",
     "reading": "itai",
     "meaning": "sore, painful",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3593,7 +3593,7 @@
     "reading": "isshoni",
     "accept": ["issyoni"],
     "meaning": "together",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {
@@ -3603,7 +3603,7 @@
     "reading": "tetsudau",
     "accept": ["tetudau"],
     "meaning": "to help",
-    "source": "Written for ForceLanguage, checked against JMdict",
+    "source": "Written for Lingo Express, checked against JMdict",
     "reviewed": false
   },
   {

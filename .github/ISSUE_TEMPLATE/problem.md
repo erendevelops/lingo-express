@@ -8,5 +8,5 @@ about: The app did something wrong / Uygulama bir şeyi yanlış yaptı
 - What happened? / Ne oldu?
 - App version and Windows version / Uygulama ve Windows sürümü:
 
-If the lock is involved, add the last lines of `%APPDATA%\forcelanguage\main.log`. Read them first.
-Sorun kilitle ilgiliyse `%APPDATA%\forcelanguage\main.log` dosyasının son satırlarını ekle. Önce kendin oku.
+If the lock is involved, add the last lines of `%APPDATA%\lingo-express\main.log`. Read them first.
+Sorun kilitle ilgiliyse `%APPDATA%\lingo-express\main.log` dosyasının son satırlarını ekle. Önce kendin oku.

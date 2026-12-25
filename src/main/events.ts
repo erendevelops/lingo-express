@@ -1,6 +1,7 @@
 // What main does when something happens. Electron is only named for its types, so that all of this
 // can be tried with stand-ins.
-import { resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, renameSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import type { BrowserWindow, PowerMonitor, WebContents } from 'electron';
 import { each, SILENT, type Lock } from './lock.ts';
 import type { AppService } from './service.ts';
@@ -14,7 +15,28 @@ const IDLE_POLL_MS = 30_000;
  * progress nor keep the real app from starting.
  */
 export function dataDir(env: NodeJS.ProcessEnv, userData: string, dev: boolean): string {
-  return resolve(env.FORCELANGUAGE_DATA || (dev ? `${userData}-dev` : userData));
+  return resolve(env.LINGO_EXPRESS_DATA || (dev ? `${userData}-dev` : userData));
+}
+
+const STATE_FILES = ['state.json', 'state.bak.json'];
+
+/**
+ * The folder beside `data` from when the app was called ForceLanguage, while its progress still has to be
+ * brought over. Development in its own folder starts afresh, as ever.
+ */
+export function oldDataDir(env: NodeJS.ProcessEnv, data: string, dev: boolean): string | undefined {
+  if (dev && !env.LINGO_EXPRESS_DATA) return undefined;
+  const old = join(dirname(data), 'forcelanguage');
+  const saved = (dir: string) => STATE_FILES.some((name) => existsSync(join(dir, name)));
+  return saved(old) && !saved(data) ? old : undefined;
+}
+
+/** Copies the progress. The old folder stays as it is. The state itself is put in place first, and whole. */
+export function bringProgress(old: string, data: string): void {
+  mkdirSync(data, { recursive: true });
+  const found = STATE_FILES.filter((name) => existsSync(join(old, name)));
+  for (const name of found) copyFileSync(join(old, name), join(data, `${name}.moving`));
+  for (const name of found) renameSync(join(data, `${name}.moving`), join(data, name));
 }
 
 export interface LetGo { log(line: string): void; setAside(): void; released(): void; restartPage(): void }
@@ -85,8 +107,8 @@ export function secondLaunch(argv: string[], o: SecondLaunch, again = false): vo
 
 /** The fixed words of the page that says why the app could not start. */
 const FAILURE = {
-  en: { heading: 'ForceLanguage could not start', close: 'Close' },
-  tr: { heading: 'ForceLanguage açılamadı', close: 'Kapat' },
+  en: { heading: 'Lingo Express could not start', close: 'Close' },
+  tr: { heading: 'Lingo Express açılamadı', close: 'Kapat' },
 };
 
 /** What that page says. `original` is the error's own English message, shown after a text that does not word it. */
@@ -110,7 +132,7 @@ export async function startSafely(start: () => Promise<void>, o: StartFailure): 
     await start();
   } catch (error) {
     each(o.cleanup);
-    console.error('ForceLanguage could not start:', error);
+    console.error('Lingo Express could not start:', error);
     if (o.background) o.quit();
     else o.showFailure(error as Error);
   }

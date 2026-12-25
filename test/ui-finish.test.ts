@@ -151,7 +151,7 @@ test('stops out of sight do not make room above the line', async (t) => {
   const unit = JSON.parse(await readFile(file, 'utf8')) as { stops: { name: string }[] };
   for (const stop of unit.stops) stop.name = `${stop.name}という名前の長い駅`;
   await writeFile(file, JSON.stringify(unit));
-  const { app } = await start(t, { state: at('japanese', japanese[8]!.id, 0), size: [760, 760], reducedMotion: true, env: { FORCELANGUAGE_PACKS: packs } });
+  const { app } = await start(t, { state: at('japanese', japanese[8]!.id, 0), size: [760, 760], reducedMotion: true, env: { LINGO_EXPRESS_PACKS: packs } });
   await app.wait(phase('due'));
   assert.ok((await inSight(app)).length < 18);
   const [set, needed] = await app.js<number[]>(`(() => {
@@ -257,7 +257,7 @@ test('an extra ride is “Ride over.”, and moves nothing', async (t) => {
 
 test('a free ride that runs past 04:00 into an open day is “Ride over.”', async (t) => {
   // The day of the welcome is the 6th until four in the morning of the 7th.
-  const env = { FORCELANGUAGE_NOW: '2027-01-07T03:55:00', FORCELANGUAGE_SPEED: '20' };
+  const env = { LINGO_EXPRESS_NOW: '2027-01-07T03:55:00', LINGO_EXPRESS_SPEED: '20' };
   const { app } = await start(t, { state: learner({ days: withToday({ status: 'welcome' }) }), reducedMotion: true, env });
   await app.wait(phase('free'));
   await choose(app, /^(Ride Again|Depart)$/);

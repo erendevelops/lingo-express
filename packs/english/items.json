@@ -1,15 +1,15 @@
 [
-  {"id": "hello", "kind": "word", "text": "hello", "reading": "he-LOU", "meaning": "merhaba", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "hello", "kind": "word", "text": "hello", "reading": "he-LOU", "meaning": "merhaba", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "goodbye",
     "kind": "word",
     "text": "goodbye",
     "reading": "gud-BAY",
     "meaning": "hoşça kal",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "please", "kind": "word", "text": "please", "reading": "PLİİZ", "meaning": "lütfen", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "please", "kind": "word", "text": "please", "reading": "PLİİZ", "meaning": "lütfen", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "thank you",
     "kind": "phrase",
@@ -17,7 +17,7 @@
     "reading": "TENK yu",
     "meaning": "teşekkür ederim",
     "note": "Put the tip of your tongue between your teeth for th.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -26,11 +26,11 @@
     "text": "good morning",
     "reading": "gud MOR-ning",
     "meaning": "günaydın",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "yes", "kind": "word", "text": "yes", "reading": "yes", "meaning": "evet", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "no", "kind": "word", "text": "no", "reading": "nou", "meaning": "hayır", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "yes", "kind": "word", "text": "yes", "reading": "yes", "meaning": "evet", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "no", "kind": "word", "text": "no", "reading": "nou", "meaning": "hayır", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "water",
     "kind": "word",
@@ -38,7 +38,7 @@
     "reading": "UO-tır",
     "meaning": "su",
     "note": "Round your lips for w. It is not a v.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -48,7 +48,7 @@
     "reading": "UİN-dou",
     "meaning": "pencere",
     "note": "Round your lips for w. It is not a v.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -58,7 +58,7 @@
     "reading": "trii",
     "meaning": "üç",
     "note": "Put the tip of your tongue between your teeth for th.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -68,7 +68,7 @@
     "reading": "tink",
     "meaning": "düşünmek",
     "note": "Put the tip of your tongue between your teeth for th.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -78,7 +78,7 @@
     "reading": "dis",
     "meaning": "bu",
     "note": "The tongue sits as in think, but the voice is on.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -88,7 +88,7 @@
     "reading": "MA-dır",
     "meaning": "anne",
     "note": "This th sounds as in this.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -98,7 +98,7 @@
     "reading": "nou",
     "meaning": "bilmek",
     "note": "The k is silent.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -108,7 +108,7 @@
     "reading": "nayt",
     "meaning": "gece",
     "note": "The gh is silent.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -118,7 +118,7 @@
     "reading": "Lİ-sın",
     "meaning": "dinlemek",
     "note": "The t is silent.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -128,7 +128,7 @@
     "reading": "rayt",
     "meaning": "yazmak",
     "note": "The w is silent.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -138,7 +138,7 @@
     "reading": "haaf",
     "meaning": "yarım",
     "note": "The l is silent.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -147,7 +147,7 @@
     "text": "I am ready",
     "reading": "ay em RE-di",
     "meaning": "hazırım",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -156,7 +156,7 @@
     "text": "you are right",
     "reading": "yu ar RAYT",
     "meaning": "haklısın",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -165,7 +165,7 @@
     "text": "he is tired",
     "reading": "hi iz TAY-ırd",
     "meaning": "o yorgun (erkek)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -174,7 +174,7 @@
     "text": "she is happy",
     "reading": "şi iz HE-pi",
     "meaning": "o mutlu (kadın)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -183,7 +183,7 @@
     "text": "it is cold",
     "reading": "it iz KOULD",
     "meaning": "hava soğuk",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -192,7 +192,7 @@
     "text": "we are here",
     "reading": "ui ar HİR",
     "meaning": "buradayız",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -201,7 +201,7 @@
     "text": "how are you?",
     "reading": "hau AR yu",
     "meaning": "nasılsın?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -210,7 +210,7 @@
     "text": "my name is Deniz",
     "reading": "may NEYM iz de-NİZ",
     "meaning": "benim adım Deniz",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -219,7 +219,7 @@
     "text": "what is your name?",
     "reading": "uat iz yor NEYM",
     "meaning": "adın ne?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -228,7 +228,7 @@
     "text": "nice to meet you",
     "reading": "nays tu MİİT yu",
     "meaning": "tanıştığımıza memnun oldum",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -237,7 +237,7 @@
     "text": "where are you from?",
     "reading": "uer ar yu FROM",
     "meaning": "nerelisin?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -246,7 +246,7 @@
     "text": "I am from Turkey",
     "reading": "ay em from TÖR-ki",
     "meaning": "Türkiye’denim",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -255,7 +255,7 @@
     "text": "a book",
     "reading": "ı BUK",
     "meaning": "bir kitap",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -264,7 +264,7 @@
     "text": "an apple",
     "reading": "ın E-pıl",
     "meaning": "bir elma",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -273,7 +273,7 @@
     "text": "the book",
     "reading": "dı BUK",
     "meaning": "(belirli) kitap",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -282,7 +282,7 @@
     "text": "the door",
     "reading": "dı DOR",
     "meaning": "(belirli) kapı",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -292,7 +292,7 @@
     "reading": "ın AU-ır",
     "meaning": "bir saat (60 dakika)",
     "note": "The h is silent, so it starts with a vowel sound.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -302,7 +302,7 @@
     "reading": "ı yu-ni-VÖR-si-ti",
     "meaning": "bir üniversite",
     "note": "It starts with the sound y, which isn’t a vowel.",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -311,7 +311,7 @@
     "text": "I drink tea",
     "reading": "ay drink Tİİ",
     "meaning": "çay içerim",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -320,7 +320,7 @@
     "text": "we speak Turkish",
     "reading": "ui spiik TÖR-kiş",
     "meaning": "Türkçe konuşuruz",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -329,7 +329,7 @@
     "text": "she reads books",
     "reading": "şi riidz BUKS",
     "meaning": "o kitap okur (kadın)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -338,7 +338,7 @@
     "text": "he works here",
     "reading": "hi UÖRKS hir",
     "meaning": "o burada çalışır (erkek)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -347,7 +347,7 @@
     "text": "you like music",
     "reading": "yu layk MYU-zik",
     "meaning": "müzik seversin",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -356,7 +356,7 @@
     "text": "I don't know",
     "reading": "ay dount NOU",
     "meaning": "bilmiyorum",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -365,7 +365,7 @@
     "text": "she doesn't drink coffee",
     "reading": "şi DA-zınt drink KO-fi",
     "meaning": "o kahve içmez (kadın)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -374,7 +374,7 @@
     "text": "do you speak English?",
     "reading": "du yu spiik İNG-liş",
     "meaning": "İngilizce konuşur musun?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -383,7 +383,7 @@
     "text": "does he live here?",
     "reading": "daz hi LİV hir",
     "meaning": "o burada mı yaşıyor? (erkek)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -392,20 +392,20 @@
     "text": "where do you live?",
     "reading": "uer du yu LİV",
     "meaning": "nerede yaşıyorsun?",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "cat", "kind": "word", "text": "cat", "reading": "ket", "meaning": "kedi", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "house", "kind": "word", "text": "house", "reading": "haus", "meaning": "ev", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "pen", "kind": "word", "text": "pen", "reading": "pen", "meaning": "tükenmez kalem", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "time", "kind": "word", "text": "time", "reading": "taym", "meaning": "zaman", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "cat", "kind": "word", "text": "cat", "reading": "ket", "meaning": "kedi", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "house", "kind": "word", "text": "house", "reading": "haus", "meaning": "ev", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "pen", "kind": "word", "text": "pen", "reading": "pen", "meaning": "tükenmez kalem", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "time", "kind": "word", "text": "time", "reading": "taym", "meaning": "zaman", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "question",
     "kind": "word",
     "text": "question",
     "reading": "KUES-çın",
     "meaning": "soru",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -462,10 +462,10 @@
     "source": "Tatoeba 458023 by qcomplex5",
     "reviewed": false
   },
-  {"id": "swim", "kind": "word", "text": "swim", "reading": "suim", "meaning": "yüzmek", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "sleep", "kind": "word", "text": "sleep", "reading": "sliip", "meaning": "uyumak", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "help", "kind": "word", "text": "help", "reading": "help", "meaning": "yardım etmek", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "speak", "kind": "word", "text": "speak", "reading": "spiik", "meaning": "konuşmak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "swim", "kind": "word", "text": "swim", "reading": "suim", "meaning": "yüzmek", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "sleep", "kind": "word", "text": "sleep", "reading": "sliip", "meaning": "uyumak", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "help", "kind": "word", "text": "help", "reading": "help", "meaning": "yardım etmek", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "speak", "kind": "word", "text": "speak", "reading": "spiik", "meaning": "konuşmak", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "I can swim",
     "kind": "phrase",
@@ -511,10 +511,10 @@
     "source": "Tatoeba 427920 by CK",
     "reviewed": false
   },
-  {"id": "read", "kind": "word", "text": "read", "reading": "riid", "meaning": "okumak", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "work", "kind": "word", "text": "work", "reading": "uörk", "meaning": "çalışmak", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "rain", "kind": "word", "text": "rain", "reading": "reyn", "meaning": "yağmur", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "eat", "kind": "word", "text": "eat", "reading": "iit", "meaning": "yemek yemek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "read", "kind": "word", "text": "read", "reading": "riid", "meaning": "okumak", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "work", "kind": "word", "text": "work", "reading": "uörk", "meaning": "çalışmak", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "rain", "kind": "word", "text": "rain", "reading": "reyn", "meaning": "yağmur", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "eat", "kind": "word", "text": "eat", "reading": "iit", "meaning": "yemek yemek", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "I'm working",
     "kind": "phrase",
@@ -560,10 +560,10 @@
     "source": "Tatoeba 16492 by CK",
     "reviewed": false
   },
-  {"id": "table", "kind": "word", "text": "table", "reading": "TEY-bıl", "meaning": "masa", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "under", "kind": "word", "text": "under", "reading": "AN-dır", "meaning": "altında", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "bank", "kind": "word", "text": "bank", "reading": "benk", "meaning": "banka", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "near", "kind": "word", "text": "near", "reading": "nir", "meaning": "yakınında", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "table", "kind": "word", "text": "table", "reading": "TEY-bıl", "meaning": "masa", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "under", "kind": "word", "text": "under", "reading": "AN-dır", "meaning": "altında", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "bank", "kind": "word", "text": "bank", "reading": "benk", "meaning": "banka", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "near", "kind": "word", "text": "near", "reading": "nir", "meaning": "yakınında", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "there is no water",
     "kind": "phrase",
@@ -600,10 +600,10 @@
     "source": "Tatoeba 57186 by CK",
     "reviewed": false
   },
-  {"id": "bread", "kind": "word", "text": "bread", "reading": "bred", "meaning": "ekmek", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "milk", "kind": "word", "text": "milk", "reading": "milk", "meaning": "süt", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "coffee", "kind": "word", "text": "coffee", "reading": "KO-fi", "meaning": "kahve", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "bill", "kind": "word", "text": "bill", "reading": "bil", "meaning": "hesap", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "bread", "kind": "word", "text": "bread", "reading": "bred", "meaning": "ekmek", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "milk", "kind": "word", "text": "milk", "reading": "milk", "meaning": "süt", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "coffee", "kind": "word", "text": "coffee", "reading": "KO-fi", "meaning": "kahve", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "bill", "kind": "word", "text": "bill", "reading": "bil", "meaning": "hesap", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "I'm hungry",
     "kind": "phrase",
@@ -664,21 +664,21 @@
     "text": "Monday",
     "reading": "MAN-dey",
     "meaning": "pazartesi",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "Friday", "kind": "word", "text": "Friday", "reading": "FRAY-dey", "meaning": "cuma", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "today", "kind": "word", "text": "today", "reading": "tı-DEY", "meaning": "bugün", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "Friday", "kind": "word", "text": "Friday", "reading": "FRAY-dey", "meaning": "cuma", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "today", "kind": "word", "text": "today", "reading": "tı-DEY", "meaning": "bugün", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "tomorrow",
     "kind": "word",
     "text": "tomorrow",
     "reading": "tı-MO-rou",
     "meaning": "yarın",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "early", "kind": "word", "text": "early", "reading": "ÖR-li", "meaning": "erken", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "early", "kind": "word", "text": "early", "reading": "ÖR-li", "meaning": "erken", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "see you tomorrow",
     "kind": "phrase",
@@ -739,11 +739,11 @@
     "text": "yesterday",
     "reading": "YES-tır-dey",
     "meaning": "dün",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "happy", "kind": "word", "text": "happy", "reading": "HE-pi", "meaning": "mutlu", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "tired", "kind": "word", "text": "tired", "reading": "TAY-ırd", "meaning": "yorgun", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "happy", "kind": "word", "text": "happy", "reading": "HE-pi", "meaning": "mutlu", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "tired", "kind": "word", "text": "tired", "reading": "TAY-ırd", "meaning": "yorgun", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "I was tired",
     "kind": "phrase",
@@ -780,14 +780,14 @@
     "source": "Tatoeba 16486 by CK",
     "reviewed": false
   },
-  {"id": "saw", "kind": "word", "text": "saw", "reading": "soo", "meaning": "gördüm, gördü", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "saw", "kind": "word", "text": "saw", "reading": "soo", "meaning": "gördüm, gördü", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "went",
     "kind": "word",
     "text": "went",
     "reading": "uent",
     "meaning": "gittim, gitti",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -796,10 +796,10 @@
     "text": "bought",
     "reading": "boot",
     "meaning": "satın aldım, aldı",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "did", "kind": "word", "text": "did", "reading": "did", "meaning": "yaptım, yaptı", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "did", "kind": "word", "text": "did", "reading": "did", "meaning": "yaptım, yaptı", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "we went home",
     "kind": "phrase",
@@ -854,15 +854,15 @@
     "source": "Tatoeba 70131 by CK",
     "reviewed": false
   },
-  {"id": "go", "kind": "word", "text": "go", "reading": "gou", "meaning": "gitmek", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "soon", "kind": "word", "text": "soon", "reading": "suun", "meaning": "yakında", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "go", "kind": "word", "text": "go", "reading": "gou", "meaning": "gitmek", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "soon", "kind": "word", "text": "soon", "reading": "suun", "meaning": "yakında", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "later",
     "kind": "word",
     "text": "later",
     "reading": "LEY-tır",
     "meaning": "daha sonra",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -910,18 +910,18 @@
     "source": "Tatoeba 533171 by darinmex",
     "reviewed": false
   },
-  {"id": "left", "kind": "word", "text": "left", "reading": "left", "meaning": "sol", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "right", "kind": "word", "text": "right", "reading": "rayt", "meaning": "sağ", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "left", "kind": "word", "text": "left", "reading": "left", "meaning": "sol", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "right", "kind": "word", "text": "right", "reading": "rayt", "meaning": "sağ", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "station",
     "kind": "word",
     "text": "station",
     "reading": "STEY-şın",
     "meaning": "istasyon",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "far", "kind": "word", "text": "far", "reading": "faar", "meaning": "uzak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "far", "kind": "word", "text": "far", "reading": "faar", "meaning": "uzak", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "turn left",
     "kind": "phrase",
@@ -976,18 +976,18 @@
     "source": "Tatoeba 4135169 by CK",
     "reviewed": false
   },
-  {"id": "cheap", "kind": "word", "text": "cheap", "reading": "çiip", "meaning": "ucuz", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "cheap", "kind": "word", "text": "cheap", "reading": "çiip", "meaning": "ucuz", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "expensive",
     "kind": "word",
     "text": "expensive",
     "reading": "ik-SPEN-siv",
     "meaning": "pahalı",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "shop", "kind": "word", "text": "shop", "reading": "şop", "meaning": "dükkân", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "money", "kind": "word", "text": "money", "reading": "MA-ni", "meaning": "para", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "shop", "kind": "word", "text": "shop", "reading": "şop", "meaning": "dükkân", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "money", "kind": "word", "text": "money", "reading": "MA-ni", "meaning": "para", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "I'll take it",
     "kind": "phrase",
@@ -1042,18 +1042,18 @@
     "source": "Tatoeba 6357393 by CK",
     "reviewed": false
   },
-  {"id": "train", "kind": "word", "text": "train", "reading": "treyn", "meaning": "tren", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "ticket", "kind": "word", "text": "ticket", "reading": "Tİ-kıt", "meaning": "bilet", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "train", "kind": "word", "text": "train", "reading": "treyn", "meaning": "tren", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "ticket", "kind": "word", "text": "ticket", "reading": "Tİ-kıt", "meaning": "bilet", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "leave",
     "kind": "word",
     "text": "leave",
     "reading": "liiv",
     "meaning": "ayrılmak, kalkmak",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "buy", "kind": "word", "text": "buy", "reading": "bay", "meaning": "satın almak", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "buy", "kind": "word", "text": "buy", "reading": "bay", "meaning": "satın almak", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "say it again",
     "kind": "phrase",
@@ -1108,15 +1108,15 @@
     "source": "Tatoeba 24537 by CK",
     "reviewed": false
   },
-  {"id": "want", "kind": "word", "text": "want", "reading": "uont", "meaning": "istemek", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "dance", "kind": "word", "text": "dance", "reading": "dens", "meaning": "dans etmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "want", "kind": "word", "text": "want", "reading": "uont", "meaning": "istemek", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "dance", "kind": "word", "text": "dance", "reading": "dens", "meaning": "dans etmek", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "need",
     "kind": "word",
     "text": "need",
     "reading": "niid",
     "meaning": "ihtiyaç duymak",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1173,24 +1173,24 @@
     "source": "Tatoeba 2795088 by megamanenm",
     "reviewed": false
   },
-  {"id": "rest", "kind": "word", "text": "rest", "reading": "rest", "meaning": "dinlenmek", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "rest", "kind": "word", "text": "rest", "reading": "rest", "meaning": "dinlenmek", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "doctor",
     "kind": "word",
     "text": "doctor",
     "reading": "DOK-tır",
     "meaning": "doktor",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "sick", "kind": "word", "text": "sick", "reading": "sik", "meaning": "hasta", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "sick", "kind": "word", "text": "sick", "reading": "sik", "meaning": "hasta", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "headache",
     "kind": "word",
     "text": "headache",
     "reading": "HE-deyk",
     "meaning": "baş ağrısı",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1253,7 +1253,7 @@
     "text": "older",
     "reading": "OUL-dır",
     "meaning": "daha yaşlı, daha eski",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1262,7 +1262,7 @@
     "text": "taller",
     "reading": "TOO-lır",
     "meaning": "daha uzun boylu",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1271,10 +1271,10 @@
     "text": "better",
     "reading": "BE-tır",
     "meaning": "daha iyi",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
-  {"id": "best", "kind": "word", "text": "best", "reading": "best", "meaning": "en iyi", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "best", "kind": "word", "text": "best", "reading": "best", "meaning": "en iyi", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "this is better",
     "kind": "phrase",
@@ -1311,15 +1311,15 @@
     "source": "Tatoeba 12638033 by anzart",
     "reviewed": false
   },
-  {"id": "snow", "kind": "word", "text": "snow", "reading": "snou", "meaning": "kar", "source": "Written for ForceLanguage", "reviewed": false},
-  {"id": "key", "kind": "word", "text": "key", "reading": "kii", "meaning": "anahtar", "source": "Written for ForceLanguage", "reviewed": false},
+  {"id": "snow", "kind": "word", "text": "snow", "reading": "snou", "meaning": "kar", "source": "Written for Lingo Express", "reviewed": false},
+  {"id": "key", "kind": "word", "text": "key", "reading": "kii", "meaning": "anahtar", "source": "Written for Lingo Express", "reviewed": false},
   {
     "id": "never",
     "kind": "word",
     "text": "never",
     "reading": "NE-vır",
     "meaning": "hiçbir zaman",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {
@@ -1328,7 +1328,7 @@
     "text": "ever",
     "reading": "E-vır",
     "meaning": "hiç (soruda)",
-    "source": "Written for ForceLanguage",
+    "source": "Written for Lingo Express",
     "reviewed": false
   },
   {

@@ -17,9 +17,9 @@ const root = join(import.meta.dirname, '..');
 
 test('only the development variable turns the real lock off, and off-screen needs it', () => {
   assert.deepEqual(modeFrom({}), { dev: false, offscreen: false, takeOver: true });
-  assert.deepEqual(modeFrom({ FORCELANGUAGE_DEV: '1' }), { dev: true, offscreen: false, takeOver: false });
-  assert.deepEqual(modeFrom({ FORCELANGUAGE_DEV: '1', FORCELANGUAGE_OFFSCREEN: '1' }), { dev: true, offscreen: true, takeOver: false });
-  assert.deepEqual(modeFrom({ FORCELANGUAGE_OFFSCREEN: '1' }), { dev: false, offscreen: false, takeOver: true });
+  assert.deepEqual(modeFrom({ LINGO_EXPRESS_DEV: '1' }), { dev: true, offscreen: false, takeOver: false });
+  assert.deepEqual(modeFrom({ LINGO_EXPRESS_DEV: '1', LINGO_EXPRESS_OFFSCREEN: '1' }), { dev: true, offscreen: true, takeOver: false });
+  assert.deepEqual(modeFrom({ LINGO_EXPRESS_OFFSCREEN: '1' }), { dev: false, offscreen: false, takeOver: true });
 });
 
 /** A window, a screen and a window class that write down every call, and a Task Manager to open. */
@@ -68,7 +68,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 test('in development nothing takes over the computer and no startup entry is made', async () => {
   const { calls, handlers, app, state, electron } = screenAndWindow();
-  const mode = modeFrom({ FORCELANGUAGE_DEV: '1' });
+  const mode = modeFrom({ LINGO_EXPRESS_DEV: '1' });
   const taking = takeover(mode, electron);
   taking.apply();
   await settle();
@@ -84,8 +84,8 @@ test('in development the window is shown without ever taking focus', () => {
   const calls: string[] = [];
   const note = (name: string) => () => void calls.push(name);
   const win = { showInactive: note('showInactive'), show: note('show'), focus: note('focus'), restore: note('restore'), isMinimized: () => true } as never;
-  reveal(modeFrom({ FORCELANGUAGE_DEV: '1' }), win);
-  reveal(modeFrom({ FORCELANGUAGE_DEV: '1', FORCELANGUAGE_OFFSCREEN: '1' }), win);
+  reveal(modeFrom({ LINGO_EXPRESS_DEV: '1' }), win);
+  reveal(modeFrom({ LINGO_EXPRESS_DEV: '1', LINGO_EXPRESS_OFFSCREEN: '1' }), win);
   assert.deepEqual(calls, ['showInactive', 'showInactive']);
   calls.length = 0;
   reveal(modeFrom({}), win);
@@ -471,7 +471,7 @@ test('at each start the startup entry is written again, and one turned off in Ta
   const args = ['C:\\a b\\app', '--background'];
   for (const items of [[], [{ enabled: true }], [{ enabled: false }]]) keepStartup(modeFrom({}), appWith(items), [args[0]!]);
   assert.deepEqual(calls, [true, true, false].map((enabled) => ({ openAtLogin: true, enabled, args })));
-  keepStartup(modeFrom({ FORCELANGUAGE_DEV: '1' }), appWith([]), [args[0]!]);
+  keepStartup(modeFrom({ LINGO_EXPRESS_DEV: '1' }), appWith([]), [args[0]!]);
   assert.equal(calls.length, 3);
 });
 

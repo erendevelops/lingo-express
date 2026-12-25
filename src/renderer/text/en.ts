@@ -179,7 +179,7 @@ export const en = {
     rideLength: 'Ride length',
     rideLengthDoes: 'The train always arrives on time, even mid-lesson.',
     startWithWindows: 'Start with Windows',
-    startWithWindowsDoes: 'Starts ForceLanguage when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
+    startWithWindowsDoes: 'Starts Lingo Express when you sign in to Windows, so that the daily lock comes by itself. Off, it comes only while the app is already running.',
     sounds: 'Sounds',
     /** `voiceless` is true when Windows has no voice for the course's language. */
     soundsDoes: (voiceless: boolean, language: string): string =>

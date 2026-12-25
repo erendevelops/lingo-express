@@ -161,7 +161,7 @@ describe('interruptions', () => {
   async function relaunch(t: TestContext, boot: string) {
     const data = await mkdtemp(join(tmpdir(), 'fl-ui-'));
     const partly = { ...state(), days: withToday({ status: 'partial', secondsLeft: LEFT }) };
-    const first = await ride(t, { data, state: partly, env: { FORCELANGUAGE_BOOT: '1000000' } });
+    const first = await ride(t, { data, state: partly, env: { LINGO_EXPRESS_BOOT: '1000000' } });
     await ready(first.app);
     // Some of the time is spent before the answer, which writes down what is left.
     await first.app.wait(`document.querySelector('[role=timer] b').textContent <= '3:16'`, 10_000);
@@ -172,7 +172,7 @@ describe('interruptions', () => {
     const left = await seconds(first.app);
     const next = await screen(first.app);
     await first.app.close();
-    const again = await start(t, { data, env: { FORCELANGUAGE_BOOT: boot } });
+    const again = await start(t, { data, env: { LINGO_EXPRESS_BOOT: boot } });
     // Registered after the app's own closing, and so run after it.
     t.after(() => rm(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
     return { app: again.app, data, next, left };
@@ -207,7 +207,7 @@ describe('interruptions', () => {
   });
 
   test('left alone, the ride says it is waiting', async (t) => {
-    const { app } = await ride(t, { state: state(), env: { FORCELANGUAGE_SPEED: '50' } });
+    const { app } = await ride(t, { state: state(), env: { LINGO_EXPRESS_SPEED: '50' } });
     await app.wait(`document.querySelector('[role=timer] span')?.textContent === 'Waiting for you'`, 10_000);
     const left = await seconds(app);
     await sleep(1000);
@@ -345,7 +345,7 @@ describe('a new word', () => {
     const file = join(packsDir, 'spanish', 'items.json');
     const wide = 'mammmmmmmmmmmmmm';
     await writeFile(file, (await readFile(file, 'utf8')).replace(/"text": ?"sol"/, `"text":"${wide}"`));
-    const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'meaning') + 3), size: [1440, 860], env: { FORCELANGUAGE_PACKS: packsDir } });
+    const { app } = await ride(t, { state: at('spanish', 'vowels', stepAt('spanish', 'vowels', 'meaning') + 3), size: [1440, 860], env: { LINGO_EXPRESS_PACKS: packsDir } });
     await ready(app, 'asking', introducing(wide));
     const size = () => app.js<number>(`parseFloat(getComputedStyle(document.querySelector('#face .big')).fontSize)`);
     const large = await size();

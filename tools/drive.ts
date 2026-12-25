@@ -23,10 +23,10 @@ export interface StartOptions { data: string; args?: string[]; env?: Record<stri
 
 /** Starts the built app. The three settings that keep it harmless cannot be overridden. */
 export function startApp(o: StartOptions): ChildProcess {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(FORCELANGUAGE_|ELECTRON_RUN_AS_NODE$)/i.test(name)));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(LINGO_EXPRESS_|ELECTRON_RUN_AS_NODE$)/i.test(name)));
   return spawn(electron, [root, ...(o.args ?? [])], {
     stdio: 'ignore',
-    env: { ...env, ...o.env, FORCELANGUAGE_DEV: '1', FORCELANGUAGE_OFFSCREEN: '1', FORCELANGUAGE_DATA: o.data },
+    env: { ...env, ...o.env, LINGO_EXPRESS_DEV: '1', LINGO_EXPRESS_OFFSCREEN: '1', LINGO_EXPRESS_DATA: o.data },
   });
 }
 
@@ -80,7 +80,7 @@ export async function launch(o: StartOptions & { size?: [number, number]; reduce
   const child = startApp({
     ...o,
     args: [...(o.args ?? []), `--remote-debugging-port=${port}`],
-    env: { ...o.env, ...(o.size && { FORCELANGUAGE_SIZE: o.size.join('x') }) },
+    env: { ...o.env, ...(o.size && { LINGO_EXPRESS_SIZE: o.size.join('x') }) },
   });
   const exited = once(child, 'exit');
   // Should the test process end without closing, the app does not stay behind.

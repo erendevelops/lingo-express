@@ -32,14 +32,14 @@ export function beatCounter(limit: number): { beat(): void; tick(): boolean } {
 }
 
 /**
- * The time the app service sees. In development it can start elsewhere (FORCELANGUAGE_NOW) and run
- * faster (FORCELANGUAGE_SPEED): the ticks then come more often and each moves it on by one second,
+ * The time the app service sees. In development it can start elsewhere (LINGO_EXPRESS_NOW) and run
+ * faster (LINGO_EXPRESS_SPEED): the ticks then come more often and each moves it on by one second,
  * because the ride clock does not count longer steps.
  */
 export function serviceClock(env: NodeJS.ProcessEnv, dev: boolean, read: () => number = Date.now) {
-  const asked = dev ? Number(env.FORCELANGUAGE_SPEED) : 1;
+  const asked = dev ? Number(env.LINGO_EXPRESS_SPEED) : 1;
   const speed = asked > 1 ? Math.min(asked, MAX_SPEED) : 1;
-  const from = dev ? Date.parse(env.FORCELANGUAGE_NOW ?? '') : NaN;
+  const from = dev ? Date.parse(env.LINGO_EXPRESS_NOW ?? '') : NaN;
   const offset = Number.isNaN(from) ? 0 : from - read();
   let fast = read() + offset;
   return {

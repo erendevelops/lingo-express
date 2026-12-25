@@ -1,4 +1,4 @@
-# ForceLanguage
+# Lingo Express
 
 **English** | [Türkçe](README.tr.md)
 
@@ -14,7 +14,7 @@ A free Windows app that makes time for language practice. The first time you use
 
 **This is an early version.** The lock has been used on only one real PC so far.
 
-**Your way out is Ctrl+Alt+Del.** It always works, and from there you can open Task Manager. ForceLanguage is a tool for keeping a promise to yourself. It is not a security lock, and you can always get past it.
+**Your way out is Ctrl+Alt+Del.** It always works, and from there you can open Task Manager. Lingo Express is a tool for keeping a promise to yourself. It is not a security lock, and you can always get past it.
 
 Before you start, check that Ctrl+Alt+Del lets you open Task Manager on your PC. If it does not (some work PCs block it), do not use this app.
 
@@ -22,7 +22,7 @@ Before you start, check that Ctrl+Alt+Del lets you open Task Manager on your PC.
 
 You need 64-bit Windows 10 or 11.
 
-1. Download `ForceLanguage-Setup-<version>.exe` from [Releases](../../releases/latest), and open it. It needs no administrator rights.
+1. Download `Lingo-Express-Setup-<version>.exe` from [Releases](../../releases/latest), and open it. It needs no administrator rights.
 2. The installer is not signed, so Windows may say “Windows protected your PC”. If you trust where you got the file, choose **More info**, then **Run anyway**.
 3. The app opens by itself and asks what you want to learn and for how long.
 
@@ -30,7 +30,7 @@ Nothing is locked on the day you set it up. **Turn on Start with Windows if you 
 
 To update, open a newer installer. Your progress stays. To make the installer yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#make-the-installer).
 
-The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar, or open ForceLanguage from the Start menu.
+The Close button puts the app out of the way, but it keeps running. There is no tray icon. To see it again, click it on the taskbar, or open Lingo Express from the Start menu.
 
 ## How the lock works
 
@@ -72,7 +72,7 @@ A skipped or missed day is not made up later. Lessons do not pile up: a ride tak
 
 1. Press **Ctrl+Alt+Del**.
 2. Choose **Task Manager**. The lock steps out of the way.
-3. Select **ForceLanguage** and choose **End task**.
+3. Select **Lingo Express** and choose **End task**.
 
 Your PC is then yours. The app will not lock it again that day, with one exception: if you restart the PC before the app has been started again, it will lock again with the time you had left.
 
@@ -89,12 +89,12 @@ Signing out or restarting from the Ctrl+Alt+Del screen also gets you out, but on
 
 To stop the lock from coming, open **Settings** in the app and turn **Start with Windows** off. Settings are closed while the PC is locked. You can also disable the entry in Task Manager under **Startup apps**.
 
-To remove an installed app, open Windows Settings, **Apps**, **Installed apps**, and uninstall ForceLanguage. It no longer starts with Windows then.
+To remove an installed app, open Windows Settings, **Apps**, **Installed apps**, and uninstall Lingo Express. It no longer starts with Windows then.
 
 Your progress stays until you delete the data folder. Paste this into the address bar of File Explorer:
 
 ```
-%APPDATA%\forcelanguage
+%APPDATA%\lingo-express
 ```
 
 The data folder holds your progress and settings (`state.json`, with a backup) and the log (`main.log`).
@@ -123,11 +123,11 @@ The app shows these too, under **Settings**, in **Sources and Licences**.
 
 | Part | Licence | Source |
 | --- | --- | --- |
-| The program | [MIT](LICENSE) | ForceLanguage contributors |
-| Japanese course | [CC BY-SA 4.0](packs/japanese/LICENSE) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Words checked against [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) by the EDRDG. The rest written for ForceLanguage. |
+| The program | [MIT](LICENSE) | Lingo Express contributors |
+| Japanese course | [CC BY-SA 4.0](packs/japanese/LICENSE) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). Words checked against [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) by the EDRDG. The rest written for Lingo Express. |
 | Japanese stroke shapes | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [KanjiVG](http://kanjivg.tagaini.net) by Ulrich Apel |
-| Spanish course | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for ForceLanguage. |
-| English course | [CC BY-NC-SA 4.0](packs/english/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for ForceLanguage. |
+| Spanish course | [CC BY-NC-SA 4.0](packs/spanish/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for Lingo Express. |
+| English course | [CC BY-NC-SA 4.0](packs/english/LICENSE) (no commercial use) | Most sentences from [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)). The rest written for Lingo Express. |
 
 Details are in the `SOURCES.md` of each pack: [Japanese](packs/japanese/SOURCES.md), [Spanish](packs/spanish/SOURCES.md) and [English](packs/english/SOURCES.md).
 

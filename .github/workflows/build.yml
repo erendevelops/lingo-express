@@ -51,6 +51,6 @@ jobs:
       - run: npm run installer
       - run: sha256sum *.exe > SHA256SUMS.txt
         working-directory: release
-      - run: gh release create "$GITHUB_REF_NAME" release/*.exe release/SHA256SUMS.txt --draft --verify-tag --title "ForceLanguage ${GITHUB_REF_NAME#v}" --notes-file notes.md
+      - run: gh release create "$GITHUB_REF_NAME" release/*.exe release/SHA256SUMS.txt --draft --verify-tag --title "Lingo Express ${GITHUB_REF_NAME#v}" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

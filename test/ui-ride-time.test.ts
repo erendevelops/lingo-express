@@ -11,7 +11,7 @@ const LEFT_BEHIND = `[...document.querySelectorAll('#win .choice, #win .pick, #w
 describe('time running out', () => {
   test('with an answer on its way drops it without a word', async (t) => {
     const state = at('japanese', 'hiragana-a', stepAt('japanese', 'hiragana-a', 'recognise'), { change: { days: withToday({ status: 'partial', secondsLeft: 16 }) } });
-    const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
+    const { app, data } = await ride(t, { state, env: { LINGO_EXPRESS_SPEED: '4' } });
     await ready(app);
     const before = await progress(data);
     await app.js(`(() => {
@@ -33,7 +33,7 @@ describe('time running out', () => {
   test('with a verdict on show arrives, and the answer stands', async (t) => {
     const place = stepAt('japanese', 'hiragana-a', 'recognise');
     const state = at('japanese', 'hiragana-a', place, { change: { days: withToday({ status: 'partial', secondsLeft: 24 }) } });
-    const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
+    const { app, data } = await ride(t, { state, env: { LINGO_EXPRESS_SPEED: '4' } });
     await ready(app);
     const { item } = await screen(app);
     await answer(app, 'japanese', false);
@@ -65,7 +65,7 @@ describe('time running out', () => {
   for (const [what, line, stopId, place] of cases) {
     test(`during ${what} records no answer and arrives`, async (t) => {
       const state = at(line, stopId, place, { fresh: what === 'an introduction', change: { days: withToday({ status: 'partial', secondsLeft: 24 }) } });
-      const { app, data } = await ride(t, { state, env: { FORCELANGUAGE_SPEED: '4' } });
+      const { app, data } = await ride(t, { state, env: { LINGO_EXPRESS_SPEED: '4' } });
       const before = await progress(data, line);
       const s = await screen(app);
       assert.equal(s.type, what === 'an introduction' ? 'trace' : what);

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { format } from 'node:util';
 import { readCoursePack, type CoursePack } from '../engine/pack.ts';
 import { uiFor } from '../engine/schedule.ts';
-import { dataDir, failureText, letGo, REPLACE, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
+import { bringProgress, dataDir, failureText, letGo, oldDataDir, REPLACE, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
 import { keepStartup, Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
@@ -23,17 +23,17 @@ const LOG_LIMIT = 1_000_000;
 const REPLACE_MS = 6000;
 
 const mode = modeFrom(process.env);
-const lockTest = process.env.FORCELANGUAGE_LOCK_TEST === '1';
+const lockTest = process.env.LINGO_EXPRESS_LOCK_TEST === '1';
 const background = process.argv.includes('--background');
 /** What Electron has to be told to run. An installed app is its own program. */
 const program = app.isPackaged ? [] : [app.getAppPath()];
 const page = join(import.meta.dirname, '..', 'renderer', 'index.html');
 
 // The name of the startup entry too: the uninstaller looks for it (tools/installer.nsh).
-if (app.isPackaged) app.setAppUserModelId('org.forcelanguage.app');
+if (app.isPackaged) app.setAppUserModelId('org.lingoexpress.app');
 
 // The data folder comes first: the single-instance lock belongs to it.
-const data = dataDir(process.env, app.getPath('userData'), mode.dev);
+let data = dataDir(process.env, app.getPath('userData'), mode.dev);
 mkdirSync(data, { recursive: true });
 app.setPath('userData', data);
 writeLog(join(data, 'main.log'));
@@ -111,7 +111,31 @@ function onlyCopy(): boolean {
   return false;
 }
 
-if (!onlyCopy()) {
+/**
+ * The first start under the new name takes the progress of the old one along. A copy from before the
+ * change knows only the old folder's lock, so this one holds that lock first: no two copies run, and
+ * nothing is written there any more.
+ */
+function onlyCopyWithProgress(): boolean {
+  const old = oldDataDir(process.env, data, mode.dev);
+  if (!old) return onlyCopy();
+  app.setPath('userData', old);
+  if (!onlyCopy()) return false;
+  try {
+    bringProgress(old, data);
+  } catch (error) {
+    // The old folder still has everything, so this run goes on there and the next one tries again.
+    console.error('Could not bring the progress over:', error);
+    data = old;
+    return true;
+  }
+  console.log(`progress brought over from ${old}`);
+  app.releaseSingleInstanceLock();
+  app.setPath('userData', data);
+  return onlyCopy();
+}
+
+if (!onlyCopyWithProgress()) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv, _directory, extra) => {
@@ -144,7 +168,7 @@ function screensEnd() {
 }
 
 function newWindow(options: BrowserWindowConstructorOptions): BrowserWindow {
-  const asked = mode.dev ? /^(\d+)x(\d+)$/.exec(process.env.FORCELANGUAGE_SIZE ?? '') : null;
+  const asked = mode.dev ? /^(\d+)x(\d+)$/.exec(process.env.LINGO_EXPRESS_SIZE ?? '') : null;
   const window = new BrowserWindow({
     width: asked ? Number(asked[1]) : 1440,
     height: asked ? Number(asked[2]) : 860,
@@ -236,11 +260,11 @@ const host: Host = {
 };
 
 /** The system's language. In development a test names it, so that it does not depend on the PC it runs on. */
-const systemLocale = () => (mode.dev ? (process.env.FORCELANGUAGE_LOCALE ?? 'en') : app.getLocale());
+const systemLocale = () => (mode.dev ? (process.env.LINGO_EXPRESS_LOCALE ?? 'en') : app.getLocale());
 
 async function loadPacks(): Promise<CoursePack[]> {
   // In development, a test can bring packs of its own.
-  const dir = (mode.dev && process.env.FORCELANGUAGE_PACKS) || join(import.meta.dirname, '..', 'packs');
+  const dir = (mode.dev && process.env.LINGO_EXPRESS_PACKS) || join(import.meta.dirname, '..', 'packs');
   const packs: CoursePack[] = [];
   for (const name of await readdir(dir).catch(() => [])) {
     try {
@@ -258,7 +282,7 @@ async function start() {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   const clock = serviceClock(process.env, mode.dev);
-  const boot = mode.dev ? Number(process.env.FORCELANGUAGE_BOOT) : 0;
+  const boot = mode.dev ? Number(process.env.LINGO_EXPRESS_BOOT) : 0;
   try {
     service = await AppService.create({
       store: new Store(data),
@@ -352,14 +376,14 @@ const escape = (text: string) => text.replace(/[&<>]/g, (sign) => `&#${sign.char
  * was started in the background: unseen, the process would stay and keep its single-instance lock.
  */
 function showFailure(error: Error) {
-  console.error('ForceLanguage could not start:', error);
+  console.error('Lingo Express could not start:', error);
   failure = newWindow({ webPreferences: { sandbox: true, backgroundThrottling: false } });
   failure.on('closed', () => app.quit());
   const ui = uiFor(systemLocale());
   // There is no state to ask, so the system's language is used.
   const { heading, close, reason } = failureText(ui, error.message);
   const original = reason.original === undefined ? '' : ` <span lang="en">${escape(reason.original)}</span>`;
-  const html = `<!doctype html><html lang="${ui}"><meta charset="utf-8"><title>ForceLanguage</title>
+  const html = `<!doctype html><html lang="${ui}"><meta charset="utf-8"><title>Lingo Express</title>
 <body style="margin:40px;background:${PAPER};color:#1d2b26;font:18px 'Segoe UI',sans-serif">
 <h1>${heading}</h1><p lang="${reason.lang}">${escape(reason.text)}${original}</p>
 <button autofocus style="font:inherit;padding:8px 24px" onclick="window.close()">${close}</button>`;

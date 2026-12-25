@@ -18,7 +18,7 @@ export const TODAY = '2027-01-06';
 export const SIZES: [number, number][] = [[760, 760], [1440, 860], [1920, 1080]];
 
 // `npm test` has built already, and a second build would pull the app from under the other files.
-if (!process.env.FORCELANGUAGE_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
+if (!process.env.LINGO_EXPRESS_BUILT) before(() => void execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' }));
 
 // State
 
@@ -47,7 +47,7 @@ export async function start(t: TestContext, o: Start = {}) {
     await app?.close();
     if (!o.data) await rm(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
-  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { FORCELANGUAGE_NOW: NOW, ...o.env } });
+  app = await launch({ data, size: o.size, reducedMotion: o.reducedMotion, args: o.args, env: { LINGO_EXPRESS_NOW: NOW, ...o.env } });
   return { app, data };
 }
 

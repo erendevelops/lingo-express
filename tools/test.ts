@@ -11,6 +11,6 @@ const files = readdirSync(join(root, 'test'))
   .map((name) => join('test', name));
 execFileSync(process.execPath, [join(root, 'build.mjs')], { cwd: root, stdio: 'inherit' });
 const { status } = spawnSync(process.execPath, ['--test', '--test-concurrency=4', '--test-reporter=dot', ...files], {
-  cwd: root, stdio: 'inherit', env: { ...process.env, FORCELANGUAGE_BUILT: '1' },
+  cwd: root, stdio: 'inherit', env: { ...process.env, LINGO_EXPRESS_BUILT: '1' },
 });
 process.exit(status ?? 1);

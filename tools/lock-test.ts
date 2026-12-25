@@ -37,8 +37,8 @@ await sleep(8000);
 const data = await mkdtemp(join(tmpdir(), 'fl-lock-test-'));
 await writeFile(join(data, 'state.json'), JSON.stringify({ ...newState('lock-test'), firstRunDone: true }));
 
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(FORCELANGUAGE_|ELECTRON_RUN_AS_NODE$)/i.test(name)));
-const app = spawn(electron, [root], { stdio: 'ignore', env: { ...env, FORCELANGUAGE_DATA: data, FORCELANGUAGE_LOCK_TEST: '1' } });
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(LINGO_EXPRESS_|ELECTRON_RUN_AS_NODE$)/i.test(name)));
+const app = spawn(electron, [root], { stdio: 'ignore', env: { ...env, LINGO_EXPRESS_DATA: data, LINGO_EXPRESS_LOCK_TEST: '1' } });
 // The last resort, should both of the others fail.
 const backstop = setTimeout(() => app.kill(), 40_000);
 await new Promise((resolve) => app.on('exit', resolve));

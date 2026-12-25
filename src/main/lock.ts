@@ -41,8 +41,8 @@ export interface Mode {
 
 /** The one place that decides whether the app may take over the computer. */
 export function modeFrom(env: NodeJS.ProcessEnv): Mode {
-  const dev = env.FORCELANGUAGE_DEV === '1';
-  return { dev, offscreen: dev && env.FORCELANGUAGE_OFFSCREEN === '1', takeOver: !dev };
+  const dev = env.LINGO_EXPRESS_DEV === '1';
+  return { dev, offscreen: dev && env.LINGO_EXPRESS_OFFSCREEN === '1', takeOver: !dev };
 }
 
 // The window

@@ -1,9 +1,9 @@
 {
-  "name": "forcelanguage",
+  "name": "lingo-express",
   "version": "0.2.0",
   "description": "A locked language lesson once a day.",
   "license": "MIT",
-  "author": "ForceLanguage contributors",
+  "author": "Lingo Express contributors",
   "private": true,
   "type": "module",
   "main": "dist/main/main.js",
@@ -31,8 +31,8 @@
     "typescript": "^7.1.2"
   },
   "build": {
-    "appId": "org.forcelanguage.app",
-    "productName": "ForceLanguage",
+    "appId": "org.lingoexpress.app",
+    "productName": "Lingo Express",
     "files": [
       "dist/**",
       "package.json",
@@ -64,7 +64,7 @@
         "en_US",
         "tr_TR"
       ],
-      "artifactName": "ForceLanguage-Setup-${version}.${ext}"
+      "artifactName": "Lingo-Express-Setup-${version}.${ext}"
     },
     "npmRebuild": false
   }

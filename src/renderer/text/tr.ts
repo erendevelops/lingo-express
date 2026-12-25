@@ -135,7 +135,7 @@ export const tr: Texts = {
     rideLength: 'Yolculuk süresi',
     rideLengthDoes: 'Tren her zaman vaktinde varır, dersin ortasında olsan bile.',
     startWithWindows: 'Windows ile başlat',
-    startWithWindowsDoes: 'Windows’ta oturum açtığında ForceLanguage da başlar ve günlük kilit kendiliğinden gelir. Kapalıysa kilit yalnızca uygulama zaten açıkken gelir.',
+    startWithWindowsDoes: 'Windows’ta oturum açtığında Lingo Express de başlar ve günlük kilit kendiliğinden gelir. Kapalıysa kilit yalnızca uygulama zaten açıkken gelir.',
     sounds: 'Sesler',
     soundsDoes: (voiceless: boolean, language: string): string =>
       `Çanlar, raylar ve her kelimenin sesli okunuşu.${voiceless ? ` Windows’ta ${language} için bir ses yok. Windows Ayarları’ndaki Konuşma bölümünden ekleyebilirsin.` : ''}`,

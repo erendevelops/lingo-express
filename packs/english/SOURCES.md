@@ -11,10 +11,10 @@ translated by volunteers, released under
 `https://tatoeba.org/sentences/show/1234`.
 
 Changes: capital letters at the start and full stops at the end are left out. Meanings were written
-for ForceLanguage and compared with Tatoeba's Turkish translations.
+for Lingo Express and compared with Tatoeba's Turkish translations.
 
 ## Everything else
 
 The words, the sentences not marked as Tatoeba's, pronunciation guides, meanings, hints and
-explanations were written for ForceLanguage. They have not yet been checked by a teacher or a fluent
+explanations were written for Lingo Express. They have not yet been checked by a teacher or a fluent
 speaker of both languages, so every item is marked `"reviewed": false`.
