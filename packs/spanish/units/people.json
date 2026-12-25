@@ -31,8 +31,8 @@
         {"type": "read", "item": "hermana", "ask": "text"},
         {"type": "read", "item": "soy estudiante", "ask": "text"},
         {"type": "order", "item": "soy de Turquía", "tiles": ["de", "Turquía", "es", "soy"], "answer": ["soy", "de", "Turquía"], "hint": "The ending of the verb already says who.", "why": [{"tile": "es", "slot": 0, "text": "“Es” is for he or she. For yourself it is “soy”."}], "otherwise": "The verb comes first, then the rest."},
-        {"type": "order", "item": "ella es mi hermana", "tiles": ["soy mi", "hermana", "ella", "es mi"], "answer": ["ella", "es mi", "hermana"], "hint": "The ending of the verb already says who.", "why": [{"tile": "soy mi", "slot": 1, "text": "“Soy” is for yourself. For her it is “es”."}], "otherwise": "The verb comes first, then the rest."},
-        {"type": "order", "item": "¿de dónde eres?", "tiles": ["eres", "dónde", "de", "es"], "answer": ["de", "dónde", "eres"], "hint": "The ending of the verb already says who.", "why": [{"tile": "es", "slot": 2, "text": "“Es” is for he or she. For you it is “eres”."}], "otherwise": "The verb comes first, then the rest."}
+        {"type": "order", "item": "ella es mi hermana", "tiles": ["soy mi", "hermana", "ella", "es mi"], "answer": ["ella", "es mi", "hermana"], "hint": "The ending of the verb already says who.", "why": [{"tile": "soy mi", "slot": 1, "text": "“Soy” is for yourself. For her it is “es”."}], "otherwise": "The order is ella, es, then who she is."},
+        {"type": "order", "item": "¿de dónde eres?", "tiles": ["eres", "dónde", "de", "es"], "answer": ["de", "dónde", "eres"], "hint": "The ending of the verb already says who.", "why": [{"tile": "es", "slot": 2, "text": "“Es” is for he or she. For you it is “eres”."}], "otherwise": "The order is de dónde, then the verb."}
       ]
     },
     {
@@ -66,7 +66,7 @@
         {"type": "read", "item": "estoy bien", "ask": "text"},
         {"type": "read", "item": "¿cómo estás?", "ask": "text"},
         {"type": "order", "item": "estoy en casa", "tiles": ["en", "soy", "casa", "estoy"], "answer": ["estoy", "en", "casa"], "hint": "The ending of the verb already says who.", "why": [{"tile": "soy", "slot": 0, "text": "“Soy” says who you are. Where you are takes “estoy”."}], "otherwise": "The verb comes first, then the rest."},
-        {"type": "order", "item": "¿dónde está el baño?", "tiles": ["está", "el", "es", "baño", "dónde"], "answer": ["dónde", "está", "el", "baño"], "hint": "The ending of the verb already says who.", "why": [{"tile": "es", "slot": 1, "text": "“Es” says what something is. Where it is takes “está”."}], "otherwise": "The verb comes first, then the rest."}
+        {"type": "order", "item": "¿dónde está el baño?", "tiles": ["está", "el", "es", "baño", "dónde"], "answer": ["dónde", "está", "el", "baño"], "hint": "The ending of the verb already says who.", "why": [{"tile": "es", "slot": 1, "text": "“Es” says what something is. Where it is takes “está”."}], "otherwise": "The order is dónde, está, then the place."}
       ]
     },
     {
@@ -104,7 +104,7 @@
         {"type": "read", "item": "seis", "ask": "text"},
         {"type": "read", "item": "ocho", "ask": "text"},
         {"type": "read", "item": "diez", "ask": "text"},
-        {"type": "order", "item": "¿cuántos años tienes?", "tiles": ["años", "cuántos", "tienes", "eres"], "answer": ["cuántos", "años", "tienes"], "hint": "In Spanish you have years: tengo.", "why": [{"tile": "eres", "slot": 2, "text": "“Eres” is you are. In Spanish you have years: “tienes”."}], "otherwise": "The order is the verb, the number, then años."},
+        {"type": "order", "item": "¿cuántos años tienes?", "tiles": ["años", "cuántos", "tienes", "eres"], "answer": ["cuántos", "años", "tienes"], "hint": "In Spanish you have years: tengo.", "why": [{"tile": "eres", "slot": 2, "text": "“Eres” is you are. In Spanish you have years: “tienes”."}], "otherwise": "The order is cuántos años, then the verb."},
         {"type": "order", "item": "tengo veinte años", "tiles": ["veinte", "años", "tengo", "soy"], "answer": ["tengo", "veinte", "años"], "hint": "In Spanish you have years: tengo.", "why": [{"tile": "soy", "slot": 0, "text": "“Soy” is I am. In Spanish you have years: “tengo”."}], "otherwise": "The order is the verb, the number, then años."}
       ]
     },
@@ -141,7 +141,7 @@
         {"type": "read", "item": "¿tienes hijos?", "ask": "text"},
         {"type": "order", "item": "tengo un perro", "tiles": ["un", "tengo", "una", "perro"], "answer": ["tengo", "un", "perro"], "hint": "The ending of the verb already says who.", "why": [{"tile": "una", "slot": 1, "text": "Perro is an “el” word, so it takes “un”."}], "otherwise": "The verb comes first, then the rest."},
         {"type": "order", "item": "tengo dos hermanos", "tiles": ["dos", "hermanos", "tengo", "hermano"], "answer": ["tengo", "dos", "hermanos"], "hint": "The ending of the verb already says who.", "why": [{"tile": "hermano", "slot": 2, "text": "Two or more takes an s: “hermanos”."}], "otherwise": "The verb comes first, then the rest."},
-        {"type": "order", "item": "mi padre es alto", "tiles": ["padre", "alto", "está", "es", "mi"], "answer": ["mi", "padre", "es", "alto"], "hint": "The ending of the verb already says who.", "why": [{"tile": "está", "slot": 2, "text": "“Está” is for now. Being tall doesn’t change, so it takes “es”."}], "otherwise": "The verb comes first, then the rest."}
+        {"type": "order", "item": "mi padre es alto", "tiles": ["padre", "alto", "está", "es", "mi"], "answer": ["mi", "padre", "es", "alto"], "hint": "The ending of the verb already says who.", "why": [{"tile": "está", "slot": 2, "text": "“Está” is for now. Being tall doesn’t change, so it takes “es”."}], "otherwise": "The order is who, then es, then how."}
       ]
     },
     {
@@ -176,8 +176,8 @@
         {"type": "read", "item": "bebo agua", "ask": "text"},
         {"type": "read", "item": "¿qué comes?", "ask": "text"},
         {"type": "order", "item": "no como carne", "tiles": ["carne", "come", "como", "no"], "answer": ["no", "como", "carne"], "hint": "No goes right before the verb.", "why": [{"tile": "come", "slot": 1, "text": "“Come” is he or she eats. For yourself it is “como”."}], "otherwise": "The order is no, then the verb, then the rest."},
-        {"type": "order", "item": "el café está caliente", "tiles": ["está", "es", "caliente", "el", "café"], "answer": ["el", "café", "está", "caliente"], "hint": "No goes right before the verb.", "why": [{"tile": "es", "slot": 2, "text": "Being hot is for now, so it takes “está”."}], "otherwise": "The order is no, then the verb, then the rest."},
-        {"type": "order", "item": "la sopa está fría", "tiles": ["está", "sopa", "fría", "la", "frío"], "answer": ["la", "sopa", "está", "fría"], "hint": "No goes right before the verb.", "why": [{"tile": "frío", "slot": 3, "text": "Sopa is a “la” word, so it is “fría”."}], "otherwise": "The order is no, then the verb, then the rest."}
+        {"type": "order", "item": "el café está caliente", "tiles": ["está", "es", "caliente", "el", "café"], "answer": ["el", "café", "está", "caliente"], "hint": "Está comes after what you talk about.", "why": [{"tile": "es", "slot": 2, "text": "Being hot is for now, so it takes “está”."}], "otherwise": "The order is what, then está, then how it is."},
+        {"type": "order", "item": "la sopa está fría", "tiles": ["está", "sopa", "fría", "la", "frío"], "answer": ["la", "sopa", "está", "fría"], "hint": "Está comes after what you talk about.", "why": [{"tile": "frío", "slot": 3, "text": "Sopa is a “la” word, so it is “fría”."}], "otherwise": "The order is what, then está, then how it is."}
       ]
     },
     {

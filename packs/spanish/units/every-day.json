@@ -33,7 +33,7 @@
         {"type": "read", "item": "lunes", "ask": "text"},
         {"type": "read", "item": "domingo", "ask": "text"},
         {"type": "read", "item": "hoy es lunes", "ask": "text"},
-        {"type": "order", "item": "¿qué hora es?", "tiles": ["está", "es", "qué", "hora"], "answer": ["qué", "hora", "es"], "hint": "One o’clock takes es la, the rest son las.", "why": [{"tile": "está", "slot": 2, "text": "The time takes “es”."}], "otherwise": "The order is the verb, the article, then the hour."},
+        {"type": "order", "item": "¿qué hora es?", "tiles": ["está", "es", "qué", "hora"], "answer": ["qué", "hora", "es"], "hint": "The question comes first.", "why": [{"tile": "está", "slot": 2, "text": "The time takes “es”."}], "otherwise": "The order is qué hora, then es."},
         {"type": "order", "item": "es la una", "tiles": ["son", "es", "una", "la"], "answer": ["es", "la", "una"], "hint": "One o’clock takes es la, the rest son las.", "why": [{"tile": "son", "slot": 0, "text": "One is a single hour, so it takes “es”."}], "otherwise": "The order is the verb, the article, then the hour."},
         {"type": "order", "item": "son las tres", "tiles": ["es", "tres", "las", "son"], "answer": ["son", "las", "tres"], "hint": "One o’clock takes es la, the rest son las.", "why": [{"tile": "es", "slot": 0, "text": "Three is more than one hour, so it takes “son”."}], "otherwise": "The order is the verb, the article, then the hour."}
       ]
@@ -62,8 +62,8 @@
         {"type": "order", "item": "me gusta leer", "tiles": ["gusta", "me", "leer", "gustan"], "answer": ["me", "gusta", "leer"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "gustan", "slot": 1, "text": "“Gustan” is for more than one thing."}], "otherwise": "The order is me, then gusta, then the thing."},
         {"type": "order", "item": "me gusta la música", "tiles": ["música", "gusta la", "gustan la", "me"], "answer": ["me", "gusta la", "música"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "gustan la", "slot": 1, "text": "“Gustan” is for more than one thing."}], "otherwise": "The order is me, then gusta, then the thing."},
         {"type": "order", "item": "me gustan los gatos", "tiles": ["me", "gatos", "gusta los", "gustan los"], "answer": ["me", "gustan los", "gatos"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "gusta los", "slot": 1, "text": "Cats are more than one, so it takes “gustan”."}], "otherwise": "The order is me, then gusta, then the thing."},
-        {"type": "order", "item": "no me gusta el café", "tiles": ["gusta el", "me", "te", "no", "café"], "answer": ["no", "me", "gusta el", "café"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "te", "slot": 1, "text": "“Te” is you. For yourself it is “me”."}], "otherwise": "The order is me, then gusta, then the thing."},
-        {"type": "order", "item": "¿te gusta el café?", "tiles": ["gusta el", "café", "te", "me"], "answer": ["te", "gusta el", "café"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "me", "slot": 0, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is me, then gusta, then the thing."}
+        {"type": "order", "item": "no me gusta el café", "tiles": ["gusta el", "me", "te", "no", "café"], "answer": ["no", "me", "gusta el", "café"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "te", "slot": 1, "text": "“Te” is you. For yourself it is “me”."}], "otherwise": "The order is no, me, gusta, then the thing."},
+        {"type": "order", "item": "¿te gusta el café?", "tiles": ["gusta el", "café", "te", "me"], "answer": ["te", "gusta el", "café"], "hint": "What you like is what does the pleasing.", "why": [{"tile": "me", "slot": 0, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is te, then gusta, then the thing."}
       ]
     },
     {
@@ -130,7 +130,7 @@
         {"type": "read", "item": "manos", "ask": "text"},
         {"type": "order", "item": "me levanto a las siete", "tiles": ["me", "levanto a la", "siete", "levanto a las"], "answer": ["me", "levanto a las", "siete"], "hint": "Me stands right before the verb.", "why": [{"tile": "levanto a la", "slot": 1, "text": "Only one o’clock takes “a la”."}], "otherwise": "The order is me, the verb, then the rest."},
         {"type": "order", "item": "me lavo las manos", "tiles": ["lavo las", "manos", "me", "lavo mis"], "answer": ["me", "lavo las", "manos"], "hint": "Me stands right before the verb.", "why": [{"tile": "lavo mis", "slot": 1, "text": "Spanish says the hands, not my hands, since me says whose."}], "otherwise": "The order is me, the verb, then the rest."},
-        {"type": "order", "item": "¿a qué hora te levantas?", "tiles": ["levantas", "te", "me", "hora", "a", "qué"], "answer": ["a", "qué", "hora", "te", "levantas"], "hint": "Me stands right before the verb.", "why": [{"tile": "me", "slot": 3, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is me, the verb, then the rest."}
+        {"type": "order", "item": "¿a qué hora te levantas?", "tiles": ["levantas", "te", "me", "hora", "a", "qué"], "answer": ["a", "qué", "hora", "te", "levantas"], "hint": "Te stands right before the verb.", "why": [{"tile": "me", "slot": 3, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is a qué hora, te, then the verb."}
       ]
     },
     {
@@ -158,10 +158,10 @@
         {"type": "listen", "item": "no puedo dormir"},
         {"type": "read", "item": "médico", "ask": "text"},
         {"type": "read", "item": "estoy enfermo", "ask": "text"},
-        {"type": "order", "item": "¿qué te pasa?", "tiles": ["qué", "pasa", "te", "me"], "answer": ["qué", "te", "pasa"], "hint": "What hurts comes last.", "why": [{"tile": "me", "slot": 1, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is me, duele, then the part that hurts."},
-        {"type": "order", "item": "necesito un médico", "tiles": ["un", "médico", "una", "necesito"], "answer": ["necesito", "un", "médico"], "hint": "What hurts comes last.", "why": [{"tile": "una", "slot": 1, "text": "Médico is an “el” word, so it takes “un”."}], "otherwise": "The order is me, duele, then the part that hurts."},
+        {"type": "order", "item": "¿qué te pasa?", "tiles": ["qué", "pasa", "te", "me"], "answer": ["qué", "te", "pasa"], "hint": "Te stands right before the verb.", "why": [{"tile": "me", "slot": 1, "text": "“Me” is for yourself. To ask someone else, it is “te”."}], "otherwise": "The order is qué, te, then the verb."},
+        {"type": "order", "item": "necesito un médico", "tiles": ["un", "médico", "una", "necesito"], "answer": ["necesito", "un", "médico"], "hint": "Un comes right before médico.", "why": [{"tile": "una", "slot": 1, "text": "Médico is an “el” word, so it takes “un”."}], "otherwise": "The order is the verb, un, then médico."},
         {"type": "order", "item": "me duele la cabeza", "tiles": ["duele mi", "cabeza", "me", "duele la"], "answer": ["me", "duele la", "cabeza"], "hint": "What hurts comes last.", "why": [{"tile": "duele mi", "slot": 1, "text": "Spanish says the head, not my head, since me says whose."}], "otherwise": "The order is me, duele, then the part that hurts."},
-        {"type": "order", "item": "no puedo dormir", "tiles": ["dormir", "puedo", "duermo", "no"], "answer": ["no", "puedo", "dormir"], "hint": "What hurts comes last.", "why": [{"tile": "duermo", "slot": 2, "text": "After “puedo” the verb stays whole: “dormir”."}], "otherwise": "The order is me, duele, then the part that hurts."}
+        {"type": "order", "item": "no puedo dormir", "tiles": ["dormir", "puedo", "duermo", "no"], "answer": ["no", "puedo", "dormir"], "hint": "No goes right before the verb.", "why": [{"tile": "duermo", "slot": 2, "text": "After “puedo” the verb stays whole: “dormir”."}], "otherwise": "The order is no, puedo, then the other verb."}
       ]
     },
     {

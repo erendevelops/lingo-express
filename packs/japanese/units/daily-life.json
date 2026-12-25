@@ -88,9 +88,9 @@
         {"type": "listen", "item": "あなたは何が好きですか"},
         {"type": "read", "item": "好き", "ask": "reading"},
         {"type": "read", "item": "あなた", "ask": "reading"},
-        {"type": "order", "item": "ねこが好きです", "tiles": ["です", "好き", "を", "が", "ねこ"], "answer": ["ねこ", "が", "好き", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is who or what, then は, then the rest, and です last."},
-        {"type": "order", "item": "おんがくが好きです", "tiles": ["おんがく", "です", "を", "好き", "が"], "answer": ["おんがく", "が", "好き", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is who or what, then は, then the rest, and です last."},
-        {"type": "order", "item": "あなたは何が好きですか", "tiles": ["好き", "ですか", "あなたは", "を", "が", "何"], "answer": ["あなたは", "何", "が", "好き", "ですか"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 2, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is who or what, then は, then the rest, and です last."}
+        {"type": "order", "item": "ねこが好きです", "tiles": ["です", "好き", "を", "が", "ねこ"], "answer": ["ねこ", "が", "好き", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is what you like, が, 好き, then です."},
+        {"type": "order", "item": "おんがくが好きです", "tiles": ["おんがく", "です", "を", "好き", "が"], "answer": ["おんがく", "が", "好き", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is what you like, が, 好き, then です."},
+        {"type": "order", "item": "あなたは何が好きですか", "tiles": ["好き", "ですか", "あなたは", "を", "が", "何"], "answer": ["あなたは", "何", "が", "好き", "ですか"], "hint": "か comes at the very end.", "why": [{"tile": "を", "slot": 2, "text": "好き isn’t a verb, so what you like takes が."}], "otherwise": "The order is あなたは, 何, が, 好き, then ですか."}
       ]
     },
     {
@@ -122,7 +122,7 @@
         {"type": "read", "item": "いちばん", "ask": "reading"},
         {"type": "order", "item": "右にまがってください", "tiles": ["ください", "右", "まがって", "左", "に"], "answer": ["右", "に", "まがって", "ください"], "hint": "ください comes last.", "why": [{"tile": "左", "slot": 0, "text": "左 is left. Right is 右."}], "otherwise": "What you want or do comes first, and ください last."},
         {"type": "order", "item": "左にまがってください", "tiles": ["右", "まがって", "に", "左", "ください"], "answer": ["左", "に", "まがって", "ください"], "hint": "ください comes last.", "why": [{"tile": "右", "slot": 0, "text": "右 is right. Left is 左."}], "otherwise": "What you want or do comes first, and ください last."},
-        {"type": "order", "item": "いちばんちかいびょういんはどこですか", "tiles": ["どこですか", "いちばん", "びょういんは", "ちかい", "とおい"], "answer": ["いちばん", "ちかい", "びょういんは", "どこですか"], "hint": "ください comes last.", "why": [{"tile": "とおい", "slot": 1, "text": "とおい is far. Near is ちかい."}], "otherwise": "What you want or do comes first, and ください last."}
+        {"type": "order", "item": "いちばんちかいびょういんはどこですか", "tiles": ["どこですか", "いちばん", "びょういんは", "ちかい", "とおい"], "answer": ["いちばん", "ちかい", "びょういんは", "どこですか"], "hint": "どこですか comes last.", "why": [{"tile": "とおい", "slot": 1, "text": "とおい is far. Near is ちかい."}], "otherwise": "The order is いちばん, ちかい, the place, then どこですか."}
       ]
     },
     {
@@ -249,7 +249,7 @@
       "title": "Feeling ill",
       "summary": "What hurts takes が.",
       "items": ["あたま", "いたい", "あたまがいたいです", "だいじょうぶですか", "つかれました", "かぜをひきました", "びょういんに行きました"],
-      "steps": [{"type": "meaning", "item": "あたま"}, {"type": "meaning", "item": "いたい"}, {"type": "meaning", "item": "あたまがいたいです"}, {"type": "meaning", "item": "だいじょうぶですか"}, {"type": "meaning", "item": "つかれました"}, {"type": "meaning", "item": "かぜをひきました"}, {"type": "meaning", "item": "びょういんに行きました"}, {"type": "recall", "item": "あたま"}, {"type": "recall", "item": "だいじょうぶですか"}, {"type": "recall", "item": "かぜをひきました"}, {"type": "listen", "item": "いたい"}, {"type": "listen", "item": "つかれました"}, {"type": "listen", "item": "あたまがいたいです"}, {"type": "read", "item": "あたま", "ask": "reading"}, {"type": "order", "item": "あたまがいたいです", "tiles": ["あたま", "を", "です", "いたい", "が"], "answer": ["あたま", "が", "いたい", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "The part that hurts takes が."}], "otherwise": "The order is who or what, then は, then the rest, and です last."}, {"type": "order", "item": "びょういんに行きました", "tiles": ["行きました", "びょういん", "を", "に"], "answer": ["びょういん", "に", "行きました"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "を marks what something is done to. Where to takes に."}], "otherwise": "The order is who or what, then は, then the rest, and です last."}]
+      "steps": [{"type": "meaning", "item": "あたま"}, {"type": "meaning", "item": "いたい"}, {"type": "meaning", "item": "あたまがいたいです"}, {"type": "meaning", "item": "だいじょうぶですか"}, {"type": "meaning", "item": "つかれました"}, {"type": "meaning", "item": "かぜをひきました"}, {"type": "meaning", "item": "びょういんに行きました"}, {"type": "recall", "item": "あたま"}, {"type": "recall", "item": "だいじょうぶですか"}, {"type": "recall", "item": "かぜをひきました"}, {"type": "listen", "item": "いたい"}, {"type": "listen", "item": "つかれました"}, {"type": "listen", "item": "あたまがいたいです"}, {"type": "read", "item": "あたま", "ask": "reading"}, {"type": "order", "item": "あたまがいたいです", "tiles": ["あたま", "を", "です", "いたい", "が"], "answer": ["あたま", "が", "いたい", "です"], "hint": "です comes last.", "why": [{"tile": "を", "slot": 1, "text": "The part that hurts takes が."}], "otherwise": "The order is what hurts, が, いたい, then です."}, {"type": "order", "item": "びょういんに行きました", "tiles": ["行きました", "びょういん", "を", "に"], "answer": ["びょういん", "に", "行きました"], "hint": "The verb comes last.", "why": [{"tile": "を", "slot": 1, "text": "を marks what something is done to. Where to takes に."}], "otherwise": "The order is the place, に, then the verb."}]
     },
     {
       "id": "together",
@@ -274,7 +274,7 @@
         {"type": "listen", "item": "てつだってください"},
         {"type": "listen", "item": "いいてんきですね"},
         {"type": "read", "item": "いっしょに", "ask": "reading"},
-        {"type": "order", "item": "いいてんきですね", "tiles": ["てんき", "ですね", "いい"], "answer": ["いい", "てんき", "ですね"], "hint": "The verb comes last.", "otherwise": "The verb goes last, and each small word follows the word it belongs to."},
+        {"type": "order", "item": "いいてんきですね", "tiles": ["てんき", "ですね", "いい"], "answer": ["いい", "てんき", "ですね"], "hint": "ですね comes last.", "otherwise": "The order is いい, てんき, then ですね."},
         {"type": "order", "item": "明日は雨です", "tiles": ["明日", "です", "は", "を", "雨"], "answer": ["明日", "は", "雨", "です"], "hint": "The verb comes last.", "why": [{"tile": "を", "slot": 1, "text": "を marks what something is done to. Here は says what the sentence is about."}], "otherwise": "The verb goes last, and each small word follows the word it belongs to."}
       ]
     }

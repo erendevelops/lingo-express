@@ -97,8 +97,8 @@
         {"type": "read", "item": "日本", "ask": "reading"},
         {"type": "order", "item": "これは私の本です", "tiles": ["これは", "私", "本", "です", "の", "は"], "answer": ["これは", "私", "の", "本", "です"], "hint": "The owner comes before の.", "why": [{"tile": "は", "slot": 2, "text": "は marks the topic. The owner is followed by の."}], "otherwise": "The order is what it is about, は, the owner, の, the thing, then です."},
         {"type": "order", "item": "これはだれの本ですか", "tiles": ["本", "ですか", "だれ", "何", "の", "これは"], "answer": ["これは", "だれ", "の", "本", "ですか"], "hint": "The owner comes before の.", "why": [{"tile": "何", "slot": 1, "text": "何 asks what. For whose, it is だれの."}], "otherwise": "The order is what it is about, は, the owner, の, the thing, then です."},
-        {"type": "order", "item": "私は日本人です", "tiles": ["です", "は", "私", "の", "日本人"], "answer": ["私", "は", "日本人", "です"], "hint": "The owner comes before の.", "why": [{"tile": "の", "slot": 1, "text": "の would make it “my”. は says who the sentence is about."}], "otherwise": "The order is what it is about, は, the owner, の, the thing, then です."},
-        {"type": "order", "item": "私はトルコ人です", "tiles": ["の", "です", "トルコ人", "は", "私"], "answer": ["私", "は", "トルコ人", "です"], "hint": "The owner comes before の.", "why": [{"tile": "の", "slot": 1, "text": "の would make it “my”. は says who the sentence is about."}], "otherwise": "The order is what it is about, は, the owner, の, the thing, then です."}
+        {"type": "order", "item": "私は日本人です", "tiles": ["です", "は", "私", "の", "日本人"], "answer": ["私", "は", "日本人", "です"], "hint": "です comes last.", "why": [{"tile": "の", "slot": 1, "text": "の would make it “my”. は says who the sentence is about."}], "otherwise": "The order is who, は, the nationality, then です."},
+        {"type": "order", "item": "私はトルコ人です", "tiles": ["の", "です", "トルコ人", "は", "私"], "answer": ["私", "は", "トルコ人", "です"], "hint": "です comes last.", "why": [{"tile": "の", "slot": 1, "text": "の would make it “my”. は says who the sentence is about."}], "otherwise": "The order is who, は, the nationality, then です."}
       ]
     },
     {
@@ -266,7 +266,7 @@
         {"type": "read", "item": "今", "ask": "reading"},
         {"type": "read", "item": "おきる", "ask": "reading"},
         {"type": "read", "item": "七時", "ask": "reading"},
-        {"type": "order", "item": "今何時ですか", "tiles": ["今", "何", "ですか", "何時"], "answer": ["今", "何時", "ですか"], "hint": "The time comes before the verb, with に.", "why": [{"tile": "何", "slot": 1, "text": "何 alone asks what. The hour is 何時."}], "otherwise": "The order is when, then に, then the verb."},
+        {"type": "order", "item": "今何時ですか", "tiles": ["今", "何", "ですか", "何時"], "answer": ["今", "何時", "ですか"], "hint": "か comes at the very end.", "why": [{"tile": "何", "slot": 1, "text": "何 alone asks what. The hour is 何時."}], "otherwise": "The order is 今, 何時, then ですか."},
         {"type": "order", "item": "毎朝六時におきます", "tiles": ["おきます", "に", "を", "毎朝六時"], "answer": ["毎朝六時", "に", "おきます"], "hint": "The time comes before the verb, with に.", "why": [{"tile": "を", "slot": 1, "text": "を marks what something is done to. A time takes に."}], "otherwise": "The order is when, then に, then the verb."},
         {"type": "order", "item": "七時におきました", "tiles": ["に", "七時", "を", "おきました"], "answer": ["七時", "に", "おきました"], "hint": "The time comes before the verb, with に.", "why": [{"tile": "を", "slot": 1, "text": "を marks what something is done to. A time takes に."}], "otherwise": "The order is when, then に, then the verb."}
       ]

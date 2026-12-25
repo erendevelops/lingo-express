@@ -643,14 +643,14 @@
       "otherwise": "Sıra şöyledir: konu, は, sahibi, の, nesne, sonra です."
     },
     "no:18": {
-      "hint": "Sahip olan, の önüne gelir.",
+      "hint": "です en sona gelir.",
       "why": ["の, “benim” yapar. Cümlenin kim hakkında olduğunu は söyler."],
-      "otherwise": "Sıra şöyledir: konu, は, sahibi, の, nesne, sonra です."
+      "otherwise": "Önce kim, sonra は, sonra milliyet, sonra です gelir."
     },
     "no:19": {
-      "hint": "Sahip olan, の önüne gelir.",
+      "hint": "です en sona gelir.",
       "why": ["の, “benim” yapar. Cümlenin kim hakkında olduğunu は söyler."],
-      "otherwise": "Sıra şöyledir: konu, は, sahibi, の, nesne, sonra です."
+      "otherwise": "Önce kim, sonra は, sonra milliyet, sonra です gelir."
     },
     "one-five:22": {"hint": "いくら, ne kadar demektir.", "why": ["どこ, nerede demektir. Fiyat için いくら kullanılır."], "otherwise": "Sıra şöyledir: これ, は, いくら, sonra ですか."},
     "aru-iru:20": {
@@ -714,9 +714,9 @@
       "otherwise": "Fiil sona gelir. Küçük kelimeler ait oldukları kelimeden hemen sonra gelir."
     },
     "ji:19": {
-      "hint": "Saat, に ile birlikte fiilden önce gelir.",
+      "hint": "か en sona gelir.",
       "why": ["何 tek başına ne demektir. Saat sormak için 何時 denir."],
-      "otherwise": "Önce ne zaman, sonra に, sonra fiil gelir."
+      "otherwise": "Önce 今, sonra 何時, sonra ですか gelir."
     },
     "ji:20": {
       "hint": "Saat, に ile birlikte fiilden önce gelir.",
@@ -780,21 +780,21 @@
     "suki:13": {
       "hint": "です en sona gelir.",
       "why": ["好き bir fiil değildir. Bu yüzden sevilen şey が alır."],
-      "otherwise": "Önce kim ya da ne, sonra は, sonra gerisi, en sonda です gelir."
+      "otherwise": "Önce sevilen şey, sonra が, sonra 好き, sonra です gelir."
     },
     "suki:14": {
       "hint": "です en sona gelir.",
       "why": ["好き bir fiil değildir. Bu yüzden sevilen şey が alır."],
-      "otherwise": "Önce kim ya da ne, sonra は, sonra gerisi, en sonda です gelir."
+      "otherwise": "Önce sevilen şey, sonra が, sonra 好き, sonra です gelir."
     },
     "suki:15": {
-      "hint": "です en sona gelir.",
+      "hint": "か en sona gelir.",
       "why": ["好き bir fiil değildir. Bu yüzden sevilen şey が alır."],
-      "otherwise": "Önce kim ya da ne, sonra は, sonra gerisi, en sonda です gelir."
+      "otherwise": "Önce あなたは, sonra 何, sonra が, sonra 好き, sonra ですか gelir."
     },
     "directions:20": {"hint": "ください en sona gelir.", "why": ["左 sol demektir. Sağ, 右 olur."], "otherwise": "Önce istenen şey ya da iş, en sonda ください gelir."},
     "directions:21": {"hint": "ください en sona gelir.", "why": ["右 sağ demektir. Sol, 左 olur."], "otherwise": "Önce istenen şey ya da iş, en sonda ください gelir."},
-    "directions:22": {"hint": "ください en sona gelir.", "why": ["とおい uzak demektir. Yakın, ちかい olur."], "otherwise": "Önce istenen şey ya da iş, en sonda ください gelir."},
+    "directions:22": {"hint": "どこですか en sona gelir.", "why": ["とおい uzak demektir. Yakın, ちかい olur."], "otherwise": "Önce いちばん, sonra ちかい, sonra yer, sonra どこですか gelir."},
     "shopping:17": {
       "hint": "Fiil Türkçedeki gibi en sona gelir.",
       "why": ["に yer ya da zaman gösterir. Alınan şey を alır."],
@@ -866,13 +866,13 @@
       "otherwise": "Fiil sona gelir. Küçük kelimeler ait oldukları kelimeden hemen sonra gelir."
     },
     "dekiru:17": {"hint": "Fiil Türkçedeki gibi en sona gelir.", "otherwise": "Fiil sona gelir. Küçük kelimeler ait oldukları kelimeden hemen sonra gelir."},
-    "health:14": {"hint": "です en sona gelir.", "why": ["Ağrıyan yer が alır."], "otherwise": "Önce kim ya da ne, sonra は, sonra gerisi, en sonda です gelir."},
+    "health:14": {"hint": "です en sona gelir.", "why": ["Ağrıyan yer が alır."], "otherwise": "Önce ağrıyan yer, sonra が, sonra いたい, sonra です gelir."},
     "health:15": {
-      "hint": "です en sona gelir.",
+      "hint": "Fiil en sona gelir.",
       "why": ["を, işten etkilenen şeyi gösterir. Nereye için に kullanılır."],
-      "otherwise": "Önce kim ya da ne, sonra は, sonra gerisi, en sonda です gelir."
+      "otherwise": "Önce yer, sonra に, sonra fiil gelir."
     },
-    "together:16": {"hint": "Fiil Türkçedeki gibi en sona gelir.", "otherwise": "Fiil sona gelir. Küçük kelimeler ait oldukları kelimeden hemen sonra gelir."},
+    "together:16": {"hint": "ですね en sona gelir.", "otherwise": "Önce いい, sonra てんき, sonra ですね gelir."},
     "together:17": {
       "hint": "Fiil Türkçedeki gibi en sona gelir.",
       "why": ["を, işten etkilenen şeyi gösterir. Burada は, cümlenin ne hakkında olduğunu söyler."],

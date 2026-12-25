@@ -36,7 +36,7 @@
         {"type": "read", "item": "trabajo aquí", "ask": "text"},
         {"type": "read", "item": "no sé", "ask": "text"},
         {"type": "order", "item": "no hablo español", "tiles": ["no", "habla", "español", "hablo"], "answer": ["no", "hablo", "español"], "hint": "No goes right before the verb.", "why": [{"tile": "habla", "slot": 1, "text": "“Habla” is he or she speaks. For yourself it is “hablo”."}], "otherwise": "The order is no, then the verb, then the rest."},
-        {"type": "order", "item": "más despacio, por favor", "tiles": ["despacio", "más", "por favor"], "answer": ["más", "despacio", "por favor"], "hint": "No goes right before the verb.", "otherwise": "The order is no, then the verb, then the rest."}
+        {"type": "order", "item": "más despacio, por favor", "tiles": ["despacio", "más", "por favor"], "answer": ["más", "despacio", "por favor"], "hint": "Más goes right before despacio.", "otherwise": "The order is más, despacio, then por favor."}
       ]
     },
     {
@@ -63,7 +63,7 @@
         {"type": "read", "item": "puerta", "ask": "text"},
         {"type": "read", "item": "habitación", "ask": "text"},
         {"type": "read", "item": "¿dónde vives?", "ask": "text"},
-        {"type": "order", "item": "vivo en Madrid", "tiles": ["a", "Madrid", "en", "vivo"], "answer": ["vivo", "en", "Madrid"], "hint": "The question word comes first.", "why": [{"tile": "a", "slot": 1, "text": "“A” is to. In a place takes “en”."}], "otherwise": "The order is the question word, the verb, then the rest."},
+        {"type": "order", "item": "vivo en Madrid", "tiles": ["a", "Madrid", "en", "vivo"], "answer": ["vivo", "en", "Madrid"], "hint": "En comes right before the place.", "why": [{"tile": "a", "slot": 1, "text": "“A” is to. In a place takes “en”."}], "otherwise": "The order is the verb, then en, then the place."},
         {"type": "order", "item": "¿qué es esto?", "tiles": ["es", "esto", "qué", "está"], "answer": ["qué", "es", "esto"], "hint": "The question word comes first.", "why": [{"tile": "está", "slot": 1, "text": "“Está” is where or how. What it is takes “es”."}], "otherwise": "The order is the question word, the verb, then the rest."},
         {"type": "order", "item": "¿quién es ella?", "tiles": ["ella", "qué", "quién", "es"], "answer": ["quién", "es", "ella"], "hint": "The question word comes first.", "why": [{"tile": "qué", "slot": 0, "text": "“Qué” asks what. For a person it is “quién”."}], "otherwise": "The order is the question word, the verb, then the rest."}
       ]
@@ -101,7 +101,7 @@
         {"type": "order", "item": "voy al trabajo", "tiles": ["trabajo", "a la", "al", "voy"], "answer": ["voy", "al", "trabajo"], "hint": "A comes between going and where or what.", "why": [{"tile": "a la", "slot": 1, "text": "Trabajo is an “el” word, and a with el becomes “al”."}], "otherwise": "The order is the verb, then a, then where or what."},
         {"type": "order", "item": "voy a dormir", "tiles": ["duermo", "dormir", "voy", "a"], "answer": ["voy", "a", "dormir"], "hint": "A comes between going and where or what.", "why": [{"tile": "duermo", "slot": 2, "text": "After “a” the verb stays whole: “dormir”."}], "otherwise": "The order is the verb, then a, then where or what."},
         {"type": "order", "item": "vamos a comer", "tiles": ["comer", "a", "vamos", "en"], "answer": ["vamos", "a", "comer"], "hint": "A comes between going and where or what.", "why": [{"tile": "en", "slot": 1, "text": "Going takes “a”."}], "otherwise": "The order is the verb, then a, then where or what."},
-        {"type": "order", "item": "¿a dónde vas?", "tiles": ["a", "en", "vas", "dónde"], "answer": ["a", "dónde", "vas"], "hint": "A comes between going and where or what.", "why": [{"tile": "en", "slot": 0, "text": "“En” is in. Where to takes “a”."}], "otherwise": "The order is the verb, then a, then where or what."}
+        {"type": "order", "item": "¿a dónde vas?", "tiles": ["a", "en", "vas", "dónde"], "answer": ["a", "dónde", "vas"], "hint": "A comes right before dónde.", "why": [{"tile": "en", "slot": 0, "text": "“En” is in. Where to takes “a”."}], "otherwise": "The order is a, dónde, then the verb."}
       ]
     },
     {
@@ -135,7 +135,7 @@
         {"type": "order", "item": "gira a la derecha", "tiles": ["al", "a la", "gira", "derecha"], "answer": ["gira", "a la", "derecha"], "hint": "Places take está.", "why": [{"tile": "al", "slot": 1, "text": "Derecha is a “la” word, so it is “a la”."}], "otherwise": "The order is the verb, then where."},
         {"type": "order", "item": "gira a la izquierda", "tiles": ["izquierda", "gira", "al", "a la"], "answer": ["gira", "a la", "izquierda"], "hint": "Places take está.", "why": [{"tile": "al", "slot": 1, "text": "Izquierda is a “la” word, so it is “a la”."}], "otherwise": "The order is the verb, then where."},
         {"type": "order", "item": "está lejos de aquí", "tiles": ["aquí", "es", "lejos", "de", "está"], "answer": ["está", "lejos", "de", "aquí"], "hint": "Places take está.", "why": [{"tile": "es", "slot": 0, "text": "Where something is takes “está”."}], "otherwise": "The order is the verb, then where."},
-        {"type": "order", "item": "¿dónde está la estación?", "tiles": ["está", "el", "estación", "la", "dónde"], "answer": ["dónde", "está", "la", "estación"], "hint": "Places take está.", "why": [{"tile": "el", "slot": 2, "text": "Estación is a “la” word."}], "otherwise": "The order is the verb, then where."}
+        {"type": "order", "item": "¿dónde está la estación?", "tiles": ["está", "el", "estación", "la", "dónde"], "answer": ["dónde", "está", "la", "estación"], "hint": "Places take está.", "why": [{"tile": "el", "slot": 2, "text": "Estación is a “la” word."}], "otherwise": "The order is dónde, está, then the place."}
       ]
     },
     {

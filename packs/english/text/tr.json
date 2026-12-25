@@ -351,14 +351,14 @@
       "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."
     },
     "have:25": {
-      "hint": "Önce kim, sonra fiil, sonra gerisi.",
+      "hint": "Soru do ile başlar.",
       "why": ["“Has” yalnızca he, she ve it içindir."],
-      "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce do, sonra kim, sonra have, sonra ne gelir."
     },
     "have:26": {
-      "hint": "Önce kim, sonra fiil, sonra gerisi.",
+      "hint": "Don’t fiilden önce gelir.",
       "why": ["“Not” fiilden önce tek başına duramaz. Burada “don’t” gelir."],
-      "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce kim, sonra don’t, sonra have, sonra ne gelir."
     },
     "can:17": {
       "hint": "Can fiilden önce gelir. Soruda ise başa geçer.",
@@ -403,7 +403,7 @@
     "ing:22": {
       "hint": "İkisi birden gerekir: am, is ya da are ve -ing.",
       "why": ["“-ing” ile birlikte yardımcı fiil “are” olur."],
-      "otherwise": "Önce kim, sonra am, is ya da are, sonra -ing alan fiil gelir."
+      "otherwise": "Önce what, sonra are, sonra kim, sonra -ing almış fiil gelir."
     },
     "there-is:16": {"hint": "There is başa, yer sona gelir.", "why": ["İsimden önce “no” gelir."], "otherwise": "Önce there is, sonra ne olduğu, sonra yeri gelir."},
     "there-is:17": {"hint": "There is başa, yer sona gelir.", "why": ["Tek bir kedi “is” alır."], "otherwise": "Önce there is, sonra ne olduğu, sonra yeri gelir."},
@@ -412,7 +412,7 @@
       "why": ["“On” üstünde demektir. Altında için “under” kullanılır."],
       "otherwise": "Önce there is, sonra ne olduğu, sonra yeri gelir."
     },
-    "there-is:19": {"hint": "There is başa, yer sona gelir.", "why": ["Tek bir banka “is” alır."], "otherwise": "Önce there is, sonra ne olduğu, sonra yeri gelir."},
+    "there-is:19": {"hint": "Soruda is, there kelimesinden önce gelir.", "why": ["Tek bir banka “is” alır."], "otherwise": "Önce is, sonra there, sonra ne, sonra nerede gelir."},
     "food:22": {
       "hint": "Bir şey ikram ederken would başa gelir.",
       "why": ["Su sayılamaz. Bu yüzden “some” alır."],
@@ -424,11 +424,11 @@
       "otherwise": "Önce kim, sonra would like, sonra ne gelir. İkram would ile başlar."
     },
     "clock:21": {
-      "hint": "Önce kim, sonra fiil, sonra gerisi.",
+      "hint": "On, günden hemen önce gelir.",
       "why": ["“At” saatler içindir. Günler “on” alır."],
-      "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce see, sonra you, sonra gün gelir."
     },
-    "clock:22": {"hint": "Önce kim, sonra fiil, sonra gerisi.", "why": ["“It” ile “is” kullanılır."], "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."},
+    "clock:22": {"hint": "Soru başa gelir.", "why": ["“It” ile “is” kullanılır."], "otherwise": "Önce what time, sonra is, sonra it gelir."},
     "clock:23": {"hint": "Önce kim, sonra fiil, sonra gerisi.", "otherwise": "Önce kim, sonra fiil, sonra gerisi gelir."},
     "clock:24": {
       "hint": "Önce kim, sonra fiil, sonra gerisi.",
@@ -504,17 +504,17 @@
     "will:19": {
       "hint": "Will fiilden önce gelir.",
       "why": ["Yalın fiilden önce “will” gelir."],
-      "otherwise": "Önce kim, sonra will, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce what, sonra will, sonra kim, sonra fiil gelir."
     },
     "way:22": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
       "why": ["Tek bir istasyon “is” alır."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce where, sonra is, sonra yer gelir."
     },
     "way:23": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Soru is ile başlar.",
       "why": ["Far bir fiil değildir. Bu yüzden soru “is” ile başlar."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce is, sonra it, sonra far, sonra from here gelir."
     },
     "way:24": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
@@ -522,19 +522,19 @@
       "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
     },
     "shop:20": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Just fiilden hemen önce gelir.",
       "why": ["“I’m” sonrasında fiil “-ing” alır."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce I’m, sonra just, sonra -ing almış fiil gelir."
     },
     "shop:21": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Too, expensive kelimesinden hemen önce gelir.",
       "why": ["Tek o ile yazılan “to” yön gösterir. Fazla demek için “too” kullanılır."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce it’s, sonra too, sonra nasıl olduğu gelir."
     },
     "shop:22": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
       "why": ["“Many” sayılan şeyler içindir. Fiyat için “much” kullanılır."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce how much, sonra is, sonra this gelir."
     },
     "shop:23": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
@@ -542,14 +542,14 @@
       "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
     },
     "shop:24": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Is, sözü edilen şeyden sonra gelir.",
       "why": ["“Cheap” ucuz demektir. Daha ucuz “cheaper” olur."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce this one, sonra is, sonra nasıl olduğu gelir."
     },
     "train:20": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Don’t fiilden önce gelir.",
       "why": ["“Am”, understand gibi bir fiille kullanılmaz. Olumsuzu “don’t” yapar."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra don’t, sonra fiil gelir."
     },
     "train:21": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
@@ -557,9 +557,9 @@
       "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
     },
     "train:22": {
-      "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
+      "hint": "Önce kim, sonra fiil, sonra ne.",
       "why": ["“Miss” şimdiki zamandır. Geçmiş için “missed” kullanılır."],
-      "otherwise": "Önce soru kelimesi, sonra yardımcı fiil, sonra kim, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra fiil, sonra ne gelir."
     },
     "train:23": {
       "hint": "Soru kelimesi başa gelir, sonra yardımcı fiil.",
@@ -582,34 +582,34 @@
       "otherwise": "Önce kim, sonra want, sonra to, sonra fiil gelir."
     },
     "want:18": {
-      "hint": "To, want ile fiil arasına gelir.",
+      "hint": "To, like ile fiilin arasına girer.",
       "why": ["“To” sonrasında fiil ek almaz: “read”."],
-      "otherwise": "Önce kim, sonra want, sonra to, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra like, sonra to, sonra fiil gelir."
     },
     "want:19": {
       "hint": "To, want ile fiil arasına gelir.",
       "why": ["“To” sonrasında fiil ek almaz: “dance”."],
-      "otherwise": "Önce kim, sonra want, sonra to, sonra fiil gelir."
+      "otherwise": "Önce do, sonra kim, sonra want, sonra to, sonra fiil gelir."
     },
     "want:20": {
       "hint": "To, want ile fiil arasına gelir.",
       "why": ["Want, sonraki fiilden önce “to” ister."],
-      "otherwise": "Önce kim, sonra want, sonra to, sonra fiil gelir."
+      "otherwise": "Önce what, sonra do, sonra kim, sonra want, sonra to, sonra fiil gelir."
     },
     "want:21": {
-      "hint": "To, want ile fiil arasına gelir.",
+      "hint": "Need, gereken şeyden hemen önce gelir.",
       "why": ["“Need” zaten fiildir. “Am” gerekmez."],
-      "otherwise": "Önce kim, sonra want, sonra to, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra need, sonra ne gelir."
     },
     "should:20": {
-      "hint": "Should ve must sonrasında fiil ek almaz.",
+      "hint": "Feel, nasıl hissettiğinden hemen önce gelir.",
       "why": ["“Feel” zaten fiildir. “Am” gerekmez."],
-      "otherwise": "Önce kim, sonra should ya da must, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra feel, sonra nasıl olduğu gelir."
     },
     "should:21": {
-      "hint": "Should ve must sonrasında fiil ek almaz.",
+      "hint": "Önce kim, sonra fiil, sonra ne.",
       "why": ["İngilizcede baş ağrısına sahip olunur: “have”."],
-      "otherwise": "Önce kim, sonra should ya da must, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra have, sonra ne gelir."
     },
     "should:22": {
       "hint": "Should ve must sonrasında fiil ek almaz.",
@@ -617,24 +617,24 @@
       "otherwise": "Önce kim, sonra should ya da must, sonra fiil gelir."
     },
     "should:23": {
-      "hint": "Should ve must sonrasında fiil ek almaz.",
+      "hint": "Have to sonrasında fiil yalın kalır.",
       "why": ["“Must” hiçbir zaman “to” almaz. “To” ile birlikte “have” kullanılır."],
-      "otherwise": "Önce kim, sonra should ya da must, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra have, sonra to, sonra fiil gelir."
     },
     "should:24": {
-      "hint": "Should ve must sonrasında fiil ek almaz.",
+      "hint": "Have to sonrasında fiil yalın kalır.",
       "why": ["“Mustn’t” yasaklar. Gerek yok demek “don’t have to” olur."],
-      "otherwise": "Önce kim, sonra should ya da must, sonra fiil gelir."
+      "otherwise": "Önce kim, sonra don’t, sonra have to, sonra fiil gelir."
     },
     "than:16": {
-      "hint": "Than, karşılaştırılan şeyden hemen önce gelir.",
+      "hint": "Is, sözü edilen şeyden sonra gelir.",
       "why": ["“Good” karşılaştırırken “better” olur."],
-      "otherwise": "Önce kim, sonra is, sonra nasıl, sonra than, en sonda diğeri gelir."
+      "otherwise": "Önce this, sonra is, sonra nasıl olduğu gelir."
     },
     "than:17": {
-      "hint": "Than, karşılaştırılan şeyden hemen önce gelir.",
+      "hint": "The, best kelimesinden hemen önce gelir.",
       "why": ["En iyi tektir. Bu yüzden “the” alır."],
-      "otherwise": "Önce kim, sonra is, sonra nasıl, sonra than, en sonda diğeri gelir."
+      "otherwise": "Önce kim, sonra is, sonra the, sonra best gelir."
     },
     "than:18": {
       "hint": "Than, karşılaştırılan şeyden hemen önce gelir.",

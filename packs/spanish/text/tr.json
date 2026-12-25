@@ -273,12 +273,12 @@
     "ser:22": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
       "why": ["“Soy” kendin içindir. Onun için “es” kullanılır."],
-      "otherwise": "Önce fiil, sonra gerisi gelir."
+      "otherwise": "Önce ella, sonra es, sonra kim olduğu gelir."
     },
     "ser:23": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
       "why": ["“Es” o içindir. Sen için “eres” kullanılır."],
-      "otherwise": "Önce fiil, sonra gerisi gelir."
+      "otherwise": "Önce de dónde, sonra fiil gelir."
     },
     "estar:23": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
@@ -288,12 +288,12 @@
     "estar:24": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
       "why": ["“Es” bir şeyin ne olduğunu söyler. Nerede olduğu için “está” kullanılır."],
-      "otherwise": "Önce fiil, sonra gerisi gelir."
+      "otherwise": "Önce dónde, sonra está, sonra yer gelir."
     },
     "numeros:28": {
       "hint": "İspanyolcada yaşına “sahip olursun”: tengo.",
       "why": ["“Eres” sensin demektir. İspanyolcada yaşa sahip olunur: “tienes”."],
-      "otherwise": "Önce fiil, sonra sayı, sonra años gelir."
+      "otherwise": "Önce cuántos años, sonra fiil gelir."
     },
     "numeros:29": {
       "hint": "İspanyolcada yaşına “sahip olursun”: tengo.",
@@ -309,7 +309,7 @@
     "familia:26": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
       "why": ["“Está” geçici durumlar içindir. Boy değişmez, bu yüzden “es” gelir."],
-      "otherwise": "Önce fiil, sonra gerisi gelir."
+      "otherwise": "Önce kim, sonra es, sonra nasıl olduğu gelir."
     },
     "comida:24": {
       "hint": "No fiilden hemen önce gelir.",
@@ -317,14 +317,14 @@
       "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
     },
     "comida:25": {
-      "hint": "No fiilden hemen önce gelir.",
+      "hint": "Está, sözü edilen şeyden sonra gelir.",
       "why": ["Sıcaklık geçicidir. Bu yüzden “está” gelir."],
-      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce ne, sonra está, sonra nasıl olduğu gelir."
     },
     "comida:26": {
-      "hint": "No fiilden hemen önce gelir.",
+      "hint": "Está, sözü edilen şeyden sonra gelir.",
       "why": ["Sopa “la” alan bir kelimedir. Bu yüzden “fría” olur."],
-      "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce ne, sonra está, sonra nasıl olduğu gelir."
     },
     "cafeteria:24": {
       "hint": "Fiilin eki kim olduğunu zaten söyler.",
@@ -341,11 +341,11 @@
       "why": ["“Habla” o konuşur demektir. Kendin için “hablo” kullanılır."],
       "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."
     },
-    "hablar:27": {"hint": "No fiilden hemen önce gelir.", "otherwise": "Önce no, sonra fiil, sonra gerisi gelir."},
+    "hablar:27": {"hint": "Más, despacio kelimesinden hemen önce gelir.", "otherwise": "Önce más, sonra despacio, sonra por favor gelir."},
     "vivir:17": {
-      "hint": "Soru kelimesi başa gelir.",
+      "hint": "En, yerden hemen önce gelir.",
       "why": ["“A” yön gösterir. Bir yerin içinde olmak için “en” kullanılır."],
-      "otherwise": "Önce soru kelimesi, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce fiil, sonra en, sonra yer gelir."
     },
     "vivir:18": {
       "hint": "Soru kelimesi başa gelir.",
@@ -383,9 +383,9 @@
       "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
     },
     "ir:26": {
-      "hint": "Gitmek ile gidilen yer ya da iş arasında a olur.",
+      "hint": "A, dónde kelimesinden hemen önce gelir.",
       "why": ["“En” içinde demektir. Nereye için “a” kullanılır."],
-      "otherwise": "Önce fiil, sonra a, sonra nereye ya da ne gelir."
+      "otherwise": "Önce a, sonra dónde, sonra fiil gelir."
     },
     "calles:21": {
       "hint": "Yerler için está kullanılır.",
@@ -402,16 +402,16 @@
       "why": ["Bir şeyin nerede olduğu “está” ile söylenir."],
       "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."
     },
-    "calles:24": {"hint": "Yerler için está kullanılır.", "why": ["Estación “la” alan bir kelimedir."], "otherwise": "Önce fiil, sonra nerede ya da nereye gelir."},
+    "calles:24": {"hint": "Yerler için está kullanılır.", "why": ["Estación “la” alan bir kelimedir."], "otherwise": "Önce dónde, sonra está, sonra yer gelir."},
     "billetes:21": {
       "hint": "Puedo ve puedes sonrasında fiil çekilmez.",
       "why": ["“Puedo” sonrasında fiil çekilmez: “comprar”."],
       "otherwise": "Önce soru kelimesi, sonra puedo, sonra fiil, sonra gerisi gelir."
     },
     "hora:24": {
-      "hint": "Saat bir es la, diğerleri son las alır.",
+      "hint": "Soru başa gelir.",
       "why": ["Saat için “es” kullanılır."],
-      "otherwise": "Önce fiil, sonra tanımlık, sonra saat gelir."
+      "otherwise": "Önce qué hora, sonra es gelir."
     },
     "hora:25": {
       "hint": "Saat bir es la, diğerleri son las alır.",
@@ -441,12 +441,12 @@
     "gustar:17": {
       "hint": "Kelimesi kelimesine: bana hoş gelir.",
       "why": ["“Te” sen içindir. Kendin için “me” kullanılır."],
-      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+      "otherwise": "Önce no, sonra me, sonra gusta, sonra sevilen şey gelir."
     },
     "gustar:18": {
       "hint": "Kelimesi kelimesine: bana hoş gelir.",
       "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
-      "otherwise": "Önce me, sonra gusta, sonra sevilen şey gelir."
+      "otherwise": "Önce te, sonra gusta, sonra sevilen şey gelir."
     },
     "tiempo:26": {"hint": "Hava durumunda hace kullanılır.", "why": ["Hava için “hace” kullanılır."], "otherwise": "Önce hace, sonra ne kadar, sonra ne olduğu gelir."},
     "tiempo:27": {
@@ -461,19 +461,19 @@
       "otherwise": "Önce me, sonra fiil, sonra gerisi gelir."
     },
     "rutina:20": {
-      "hint": "Me fiilden hemen önce durur.",
+      "hint": "Te fiilden hemen önce durur.",
       "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
-      "otherwise": "Önce me, sonra fiil, sonra gerisi gelir."
+      "otherwise": "Önce a qué hora, sonra te, sonra fiil gelir."
     },
     "salud:18": {
-      "hint": "Ağrıyan yer sona gelir.",
+      "hint": "Te fiilden hemen önce durur.",
       "why": ["“Me” kendin içindir. Karşındakine sorarken “te” kullanılır."],
-      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+      "otherwise": "Önce qué, sonra te, sonra fiil gelir."
     },
     "salud:19": {
-      "hint": "Ağrıyan yer sona gelir.",
+      "hint": "Un, médico kelimesinden hemen önce gelir.",
       "why": ["Médico “el” alan bir kelimedir. Bu yüzden “un” alır."],
-      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+      "otherwise": "Önce fiil, sonra un, sonra médico gelir."
     },
     "salud:20": {
       "hint": "Ağrıyan yer sona gelir.",
@@ -481,9 +481,9 @@
       "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
     },
     "salud:21": {
-      "hint": "Ağrıyan yer sona gelir.",
+      "hint": "No fiilden hemen önce gelir.",
       "why": ["“Puedo” sonrasında fiil çekilmez: “dormir”."],
-      "otherwise": "Önce me, sonra duele, sonra ağrıyan yer gelir."
+      "otherwise": "Önce no, sonra puedo, sonra öteki fiil gelir."
     },
     "pasado:23": {
       "hint": "Sondaki aksan, benim yaptığım işi gösterir.",
