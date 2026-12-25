@@ -39,7 +39,7 @@ const sample = (): AppState => ({
   firstRunDone: true,
   settings: { minutes: 9, startWithWindows: true, sounds: false, ui: 'tr' },
   skipDays: ['2026-12-21'],
-  days: { '2026-12-22': { status: 'partial', secondsLeft: 100, bootTime: 5, endedBySystem: true }, '2026-12-21': { status: 'skipped' } },
+  days: { '2026-12-22': { status: 'partial', secondsLeft: 100, bootTime: 5, uptime: 7, endedBySystem: true }, '2026-12-21': { status: 'skipped' } },
   lines: { 'line-a': { cards: { one: markKnown(new Date(2026, 11, 1)), two: grade(undefined, false, new Date(2026, 11, 2)) }, stop: 2, step: 3, rides: 4, placed: true } },
 });
 

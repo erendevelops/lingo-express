@@ -53,12 +53,13 @@ async function setup(t: TestContext, o: { state?: AppState; packs?: Pack[]; cour
   };
   const time = { ms: MORNING };
   const boot = { ms: BOOT };
+  const up = { ms: 30_000 };
   const courses = o.courses ?? (o.packs ?? [japanese, spanish]).map((base) => ({ base, texts: {} }));
-  const create = () => AppService.create({ store, packs: courses, locale: o.locale ?? 'en', host, now: () => new Date(time.ms), bootTime: boot.ms });
+  const create = () => AppService.create({ store, packs: courses, locale: o.locale ?? 'en', host, now: () => new Date(time.ms), bootTime: boot.ms, uptime: () => up.ms });
   const app = await create();
 
   const made = {
-    app, dir, store, host, calls, time, boot, create,
+    app, dir, store, host, calls, time, boot, up, create,
     async saved() {
       await Promise.allSettled(writes);
       return JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')) as AppState;
@@ -188,7 +189,7 @@ test('waking on a day with a ride due locks the PC, once', async (t) => {
   const snapshot = await app.snapshot();
   assert.deepEqual([snapshot.phase, snapshot.locked], ['due', true]);
   await app.systemEnding();
-  assert.deepEqual((await saved()).days[TODAY], { status: 'partial', secondsLeft: 420, bootTime: BOOT, endedBySystem: true });
+  assert.deepEqual((await saved()).days[TODAY], { status: 'partial', secondsLeft: 420, bootTime: BOOT, uptime: 30_000, endedBySystem: true });
 });
 
 test('the record that Windows is ending is on disk before the call returns', async (t) => {
@@ -227,6 +228,22 @@ test('closing the app by force ends the day, without locking again', async (t) =
   assert.equal((await again.snapshot()).phase, 'free');
   assert.equal((await first.saved()).days[TODAY]!.status, 'left-early');
 });
+
+for (const [what, uptime, status] of [
+  ['a clock put right since does not lock the PC again', 600_000, 'left-early'],
+  ['a power cut leaves the ride waiting', 35_000, 'partial'],
+] as const) {
+  test(`closed by force: ${what}`, async (t) => {
+    const first = await locked(t);
+    await first.saved();
+    first.boot.ms += 300_000;
+    first.up.ms = uptime;
+    const again = await first.create();
+    again.wake();
+    assert.equal((await again.snapshot()).locked, status === 'partial');
+    assert.equal((await first.saved()).days[TODAY]!.status, status);
+  });
+}
 
 for (const [what, newBoot] of [['a restart', BOOT + 3_600_000], ['signing out', BOOT]] as const) {
   test(`the minutes left are waiting after ${what}`, async (t) => {

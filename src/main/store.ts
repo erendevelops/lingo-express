@@ -58,6 +58,7 @@ function dayRecord(value: unknown): DayRecord | undefined {
   const record: DayRecord = { status: value.status as DayStatus };
   if (isAmount(value.secondsLeft)) record.secondsLeft = Math.min(value.secondsLeft, MAX_MINUTES * 60);
   if (isAmount(value.bootTime)) record.bootTime = value.bootTime;
+  if (isAmount(value.uptime)) record.uptime = value.uptime;
   if (value.endedBySystem === true) record.endedBySystem = true;
   return record;
 }

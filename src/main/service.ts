@@ -22,7 +22,7 @@ const OPEN_AFTER_MS = 60_000;
 const MORE_SECONDS = 90;
 /** A missed question comes back this often in one ride at most. */
 const AGAIN_MOST = 2;
-/** Two boot times this close are the same boot. */
+/** Two boot times this close are the same boot. So is an uptime that has grown by more than this: a new boot starts from zero. */
 const SAME_BOOT_MS = 60_000;
 /** The time left is written down whenever this much more of it has gone. */
 const SAVE_EVERY_SECONDS = 5;
@@ -92,6 +92,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #host: Host;
   #now: () => Date;
   #bootTime: number;
+  #uptime: () => number;
   #state: AppState;
   /** When the lock went on; its day is the one that the lock's ride or skip settles. */
   #lockedAt: Date | undefined;
@@ -109,17 +110,18 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   #locks = 0;
   #ending = false;
 
-  private constructor(o: { store: Store; packs: Map<string, CoursePack>; host: Host; now: () => Date; bootTime: number }, state: AppState) {
+  private constructor(o: { store: Store; packs: Map<string, CoursePack>; host: Host; now: () => Date; bootTime: number; uptime: () => number }, state: AppState) {
     this.#store = o.store;
     this.#packs = o.packs;
     this.#host = o.host;
     this.#now = o.now;
     this.#bootTime = o.bootTime;
+    this.#uptime = o.uptime;
     this.#state = state;
   }
 
   /** `locale` is the system's, which a new install takes its language from. */
-  static async create(o: { store: Store; packs: CoursePack[]; host: Host; now: () => Date; bootTime: number; locale: string }): Promise<AppService> {
+  static async create(o: { store: Store; packs: CoursePack[]; host: Host; now: () => Date; bootTime: number; uptime: () => number; locale: string }): Promise<AppService> {
     // Courses for everybody come first, so that a new install starts on one of them.
     const some = (course: CoursePack) => Number(course.base.manifest.speakers !== undefined);
     const packs = new Map(o.packs.filter((course) => usable(course.base)).sort((a, b) => some(a) - some(b)).map((course) => [course.base.manifest.id, course]));
@@ -135,7 +137,10 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
     const now = this.#now();
     const today = this.#state.days[dayKey(now)];
     if (today?.status !== 'partial' || today.endedBySystem || today.bootTime === undefined) return;
-    if (Math.abs(today.bootTime - this.#bootTime) > SAME_BOOT_MS) return;
+    const sameBoot = Math.abs(today.bootTime - this.#bootTime) <= SAME_BOOT_MS
+      // The clock may have been put right since, which moves the boot time but not the uptime.
+      || (today.uptime !== undefined && this.#uptime() - today.uptime > SAME_BOOT_MS);
+    if (!sameBoot) return;
     this.#state = settleDay(this.#state, now, { status: 'left-early' });
     await this.#save();
   }
@@ -204,7 +209,7 @@ export class AppService implements Omit<AppBridge, 'on' | 'alive'> {
   }
 
   #writePartial(secondsLeft: number) {
-    const record = { status: 'partial' as const, secondsLeft, bootTime: this.#bootTime, ...(this.#ending && { endedBySystem: true }) };
+    const record = { status: 'partial' as const, secondsLeft, bootTime: this.#bootTime, uptime: this.#uptime(), ...(this.#ending && { endedBySystem: true }) };
     this.#state = settleDay(this.#state, this.#lockedAt!, record);
   }
 

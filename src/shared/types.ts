@@ -1,6 +1,6 @@
 /** `welcome` is the day the app was set up: nothing is due, and nothing was ridden or missed. */
 export type DayStatus = 'partial' | 'done' | 'skipped' | 'left-early' | 'welcome';
-export interface DayRecord { status: DayStatus; secondsLeft?: number; bootTime?: number; endedBySystem?: boolean }
+export interface DayRecord { status: DayStatus; secondsLeft?: number; bootTime?: number; /** How long Windows had been running, in milliseconds, when this was written. */ uptime?: number; endedBySystem?: boolean }
 /** The language of the interface. */
 export type Ui = 'en' | 'tr';
 export interface Settings { minutes: number; startWithWindows: boolean; sounds: boolean; ui: Ui }

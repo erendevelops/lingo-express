@@ -266,6 +266,7 @@ async function start() {
       host,
       now: clock.now,
       bootTime: boot > 0 ? boot : Date.now() - uptime() * 1000,
+      uptime: () => (boot > 0 ? Date.now() - boot : uptime() * 1000),
       locale: systemLocale(),
     });
   } catch (error) {
