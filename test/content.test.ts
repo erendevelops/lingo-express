@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { allStops, checkPack, readPack } from '../src/engine/pack.ts';
+import { allStops, checkPack, readCoursePack, readPack } from '../src/engine/pack.ts';
 import type { Item, Pack, Step } from '../src/shared/types.ts';
 
 const packDir = (name: string) => join(import.meta.dirname, '..', 'packs', name);
@@ -588,4 +588,17 @@ test('make-strokes: fails when a path cannot be read, or a unit name is unsafe',
   assert.notEqual(unsafe.status, 0);
   assert.match(unsafe.output, /unit name/);
   assert.equal(unsafe.strokes, undefined);
+});
+
+test('a Japanese word in kana and in kanji has one meaning, so that both are never offered as answers', async () => {
+  const { base, texts } = await readCoursePack(packDir('japanese'), assert.fail);
+  const sound = (reading: string) => reading.replace(/ū/g, 'uu').replace(/ō/g, 'ou');
+  for (const pack of [base, texts.tr!]) {
+    const meanings = new Map<string, string>();
+    for (const { kind, reading, meaning } of Object.values(pack.items)) {
+      if (kind !== 'word') continue;
+      assert.equal(meanings.get(sound(reading)) ?? meaning, meaning, reading);
+      meanings.set(sound(reading), meaning);
+    }
+  }
 });
