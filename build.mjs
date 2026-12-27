@@ -10,7 +10,7 @@ const root = import.meta.dirname;
 const source = (...parts) => join(root, ...parts);
 const output = (...parts) => join(root, 'dist', ...parts);
 
-const node = { platform: 'node', format: 'esm', target: 'node22', external: ['electron'] };
+const node = { platform: 'node', format: 'esm', target: 'node22', external: ['electron', 'koffi'] };
 const bundles = [
   { ...node, entry: 'src/main/main.ts', out: 'main/main.js' },
   { ...node, entry: 'src/main/watchdog.ts', out: 'main/watchdog.js' },

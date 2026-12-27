@@ -97,7 +97,7 @@ What you should see:
 - Alt+F4 does not close it.
 - After 30 seconds it lets go by itself. If it has not, a second process ends the app after 33 seconds.
 
-While it is locked, try Alt+Tab, the Windows key and Alt+F4. Then press Ctrl+Alt+Del and open Task Manager. The lock should step out of the way: its window is minimised and your other screens are uncovered. Keep Task Manager open for about 10 seconds, then close it. The lock should come back within a few seconds. Try Ctrl+Shift+Esc too.
+While it is locked, try Alt+Tab, Alt+F4, the Windows key and Win+Tab. The Windows key should do nothing. Then press Ctrl+Alt+Del and open Task Manager. The lock should step out of the way: its window is minimised and your other screens are uncovered. Keep Task Manager open for about 10 seconds, then close it. The lock should come back within a few seconds. Try Ctrl+Shift+Esc too. While Task Manager is open, and after the lock ends, the Windows key should work again.
 
 Afterwards the terminal shows `The lock test is over. What the app noted:` and a log. In a good run the log has a line ending in `locked` and a line ending in `lock released: the lock test is over`.
 

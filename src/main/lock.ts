@@ -5,6 +5,7 @@ import { execFile, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import type { BrowserWindow, Screen } from 'electron';
+import type { Keys } from './keys.ts';
 import { beatCounter } from './triggers.ts';
 
 /** The colour of the other screens while locked. */
@@ -35,7 +36,7 @@ export interface Mode {
   dev: boolean;
   /** For tests: the window is outside every screen and never takes focus. */
   offscreen: boolean;
-  /** Kiosk, on top, taking focus back, covers on other screens and the startup entry. */
+  /** Kiosk, on top, taking focus back, holding the Windows key, covers on other screens and the startup entry. */
   takeOver: boolean;
 }
 
@@ -114,9 +115,9 @@ export function each(...steps: (() => void)[]) {
  * The window part of the lock. Task Manager is the way out in an emergency, so while it runs the lock
  * gets out of the way altogether, whatever Windows would make of the order of the windows.
  */
-export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; taskManagerOpen(): Promise<boolean | undefined> }): Takeover {
+export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Cover: typeof BrowserWindow; keys: Keys; taskManagerOpen(): Promise<boolean | undefined> }): Takeover {
   if (!mode.takeOver) return { apply() {}, undo() {}, aside: false };
-  const { win, screen, Cover } = o;
+  const { win, screen, Cover, keys } = o;
   let covers: BrowserWindow[] = [];
   let applied = false;
   /** On top and holding the focus: not before the first look for Task Manager, and not while it runs. */
@@ -164,6 +165,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
   };
   /** On top with the focus, after the first look or coming back, in the order of `apply`. */
   const takePlace = () => {
+    each(() => keys.hold());
     // A lock that holds its place is left alone, so that nothing disturbs what is being typed.
     if (onTop && win.isFocused()) return;
     const returning = steppedBack;
@@ -188,7 +190,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       onTop = false;
       // Set first: minimising is heard at once, and must not be undone.
       steppedBack = true;
-      each(() => win.setKiosk(false), () => win.setAlwaysOnTop(false), () => win.minimize(), ...covers.map((blank) => () => blank.hide()));
+      each(() => keys.free(), () => win.setKiosk(false), () => win.setAlwaysOnTop(false), () => win.minimize(), ...covers.map((blank) => () => blank.hide()));
     }
     lookLater();
   };
@@ -271,6 +273,7 @@ export function takeover(mode: Mode, o: { win: BrowserWindow; screen: Screen; Co
       for (const timer of soon) clearTimeout(timer);
       soon.clear();
       each(
+        () => keys.free(),
         () => win.removeListener('blur', onBlur),
         () => win.removeListener('minimize', onMinimize),
         () => screen.removeListener('display-added', onScreens),

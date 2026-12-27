@@ -33,7 +33,8 @@ function screenAndWindow() {
   const note = (name: string) => (...args: unknown[]) => void calls.push([name, ...args.map((arg) => JSON.stringify(arg))].join(' '));
   const displays = [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } }, { id: 2, bounds: { x: 1920, y: 0, width: 1280, height: 720 } }];
   /** `taskManager` is what a search says: undefined is a search that tells nothing. */
-  const state = { minimised: false, focused: false, taskManager: false as boolean | undefined, checks: 0 };
+  const state = { minimised: false, focused: false, taskManager: false as boolean | undefined, checks: 0, keysHeld: false, holds: 0 };
+  const keys = { hold: () => { state.keysHeld = true; state.holds++; }, free: () => void (state.keysHeld = false) };
   const win = {
     ...listen('window'),
     setKiosk: note('kiosk'), setAlwaysOnTop: note('onTop'), moveTop: note('moveTop'),
@@ -60,7 +61,7 @@ function screenAndWindow() {
     state.checks++;
     return state.taskManager;
   };
-  return { calls, handlers, displays, app, state, electron: { win, screen, Cover, taskManagerOpen } as never };
+  return { calls, handlers, displays, app, state, electron: { win, screen, Cover, keys, taskManagerOpen } as never };
 }
 
 /** Lets a check that has answered be acted on. */
@@ -78,6 +79,7 @@ test('in development nothing takes over the computer and no startup entry is mad
   assert.deepEqual(calls, []);
   assert.equal(handlers.size, 0);
   assert.equal(state.checks, 0);
+  assert.equal(state.holds, 0);
 });
 
 test('in development the window is shown without ever taking focus', () => {
@@ -171,6 +173,37 @@ test('while Task Manager runs the lock is out of the way altogether, and comes b
   assert.deepEqual(calls, ['restore', 'kiosk true', 'onTop true "screen-saver"', 'coverShow', 'coverOnTop true "screen-saver"', 'focus', 'moveTop']);
   assert.equal(taking.aside, false);
   taking.undo();
+});
+
+test('the Windows key is held back only while the lock is in its place', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { handlers, state, electron } = screenAndWindow();
+  const taking = takeover(modeFrom({}), electron);
+  const pass = async (ms: number) => {
+    t.mock.timers.tick(ms);
+    await settle();
+  };
+  taking.apply();
+  assert.equal(state.keysHeld, false, 'not before the first look for Task Manager');
+  await settle();
+  assert.equal(state.keysHeld, true);
+  const holds = state.holds;
+  await pass(5000);
+  assert.equal(state.holds, holds + 1, 'asked for again, should Windows have dropped it');
+
+  state.taskManager = true;
+  handlers.get('window blur')!();
+  await settle();
+  assert.equal(state.keysHeld, false, 'free for Task Manager');
+  state.taskManager = false;
+  await pass(2000);
+  await pass(2000);
+  assert.equal(state.keysHeld, true, 'held again once it is closed');
+
+  taking.undo();
+  assert.equal(state.keysHeld, false);
+  await pass(5000);
+  assert.equal(state.keysHeld, false);
 });
 
 test('a screen that changes while the lock is out of the way is covered only when it returns', async (t) => {
@@ -687,6 +720,7 @@ test('nothing outside lock.ts can take over the computer', async () => {
   for (const name of await readdir(dir)) {
     if (name === 'lock.ts') continue;
     const source = await readFile(join(dir, name), 'utf8');
+    if (name !== 'keys.ts') assert.doesNotMatch(source, /koffi|SetWindowsHook|\.hold\(/, name);
     assert.doesNotMatch(source, /setKiosk|setAlwaysOnTop|setLoginItemSettings|\.focus\(|moveTop|setFullScreen|kiosk:|alwaysOnTop:|fullscreen:|globalShortcut/i, name);
   }
 });

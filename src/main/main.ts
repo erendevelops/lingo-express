@@ -10,6 +10,7 @@ import { readCoursePack, type CoursePack } from '../engine/pack.ts';
 import { uiFor } from '../engine/schedule.ts';
 import { bringProgress, dataDir, failureText, letGo, oldDataDir, REPLACE, secondLaunch, startSafely, watchPage, watchPower, watchSession } from './events.ts';
 import { CALLS, checkCall, fromOwnPage } from './ipc.ts';
+import { windowsKey } from './keys.ts';
 import { keepStartup, Lock, modeFrom, PAPER, processRunning, reveal, revealUnlessAside, setAside, setStartup, startWatchdog, takeover } from './lock.ts';
 import { AppService, type Host } from './service.ts';
 import { Store } from './store.ts';
@@ -328,7 +329,7 @@ async function openWindow(service: AppService, clock: ReturnType<typeof serviceC
         timeoutMs: WATCHDOG_MS,
         ...(lockTest && { hardMs: LOCK_TEST_HARD_MS }),
       }),
-    takeover: takeover(mode, { win, screen, Cover: BrowserWindow, taskManagerOpen: () => processRunning('Taskmgr.exe') }),
+    takeover: takeover(mode, { win, screen, Cover: BrowserWindow, keys: windowsKey(), taskManagerOpen: () => processRunning('Taskmgr.exe') }),
     engaged: () => console.log('locked'),
     letGo: lockLetGo,
   });

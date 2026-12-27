@@ -16,7 +16,8 @@ console.log(`This locks your screen for 30 seconds, as a real morning would.
   - It lets go by itself after 30 seconds. A second process ends the app after 33 seconds if it has not.
   - Ctrl+Alt+Del keeps working. From there you can open Task Manager or sign out.
 
-Please try: Alt+Tab, the Windows key, Alt+F4 and another monitor.
+Please try: Alt+Tab, Alt+F4, another monitor, and the Windows key and Win+Tab, which should do nothing.
+While Task Manager is open, and after the lock ends, the Windows key should work again.
 
 Then, early on, press Ctrl+Alt+Del and open Task Manager. Opening Task Manager makes the lock step
 out of the way: its window is minimised and other screens are uncovered. Keep Task Manager open for
