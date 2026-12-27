@@ -4,6 +4,8 @@
 
 Dil çalışmaya zaman ayırmanı sağlayan ücretsiz bir Windows uygulaması. Bilgisayarını her gün ilk kullandığında ekranı kaplar ve kısa bir ders bitene kadar açılmaz. Derslere yolculuk denir, 5 ile 10 dakika arası sürer.
 
+[![Windows için indir](docs/download.tr.svg)](../../releases/latest/download/Lingo-Express-Setup.exe)
+
 ![Bugün sayfası: tren penceresinde sıradaki durağı gösteren istasyon tabelası](docs/today.tr.png)
 
 - **Japonca ve İspanyolca,** Türkçe ya da İngilizce anlatımla. Türkçe konuşanlar için **İngilizce.**
@@ -22,7 +24,7 @@ Başlamadan önce Ctrl+Alt+Del ile Görev Yöneticisi’ni açabildiğini kontro
 
 64 bit Windows 10 ya da 11 gerekir.
 
-1. [Sürümler](../../releases/latest) sayfasından `Lingo-Express-Setup-<sürüm>.exe` dosyasını indirip aç. Yönetici izni istemez.
+1. **[Lingo Express’i indir](../../releases/latest/download/Lingo-Express-Setup.exe)** ve `Lingo-Express-Setup.exe` dosyasını aç. Yönetici izni istemez.
 2. Kurulum dosyası imzalı değil, bu yüzden Windows bilgisayarını koruduğunu söyleyen bir uyarı gösterebilir. Dosyayı aldığın yere güveniyorsan **Ek bilgi**, sonra **Yine de çalıştır** de.
 3. Uygulama kendiliğinden açılır, ne öğrenmek istediğini ve günde kaç dakika çalışacağını sorar.
 
@@ -43,7 +45,7 @@ Kapat düğmesi uygulamayı ortadan kaldırır ama uygulama çalışmaya devam e
 
 Yeni gün gece yarısı değil, 04.00’te başlar. Saat 04.00’te zaten çalışıyorsan yukarıdakilerden biri olana kadar seni bölmez. O sırada bir yolculuktaysan yolculuğun silinmez, bitirebilirsin.
 
-**Ne yapar.** Ekranı doldurur, en üstte kalır ve öteki monitörlerini kaplar. Görev Yöneticisi açıkken kenara çekilir, kapattıktan birkaç saniye sonra geri gelir. Görev Yöneticisi’ni birkaç saniyede bir arar, fark etmesi için biraz bekle. Görev Yöneticisi zaten açıksa kilit sen kapatana kadar bekler. Windows açık olup olmadığını söyleyemezse kilit yaklaşık yarım dakika sonra geri gelir.
+**Ne yapar.** Ekranı doldurur, en üstte kalır ve öteki monitörlerini kaplar. Kilitliyken Windows tuşu çalışmaz, yani Win+Tab ve Win+L gibi kısayollar da çalışmaz. Uygulama başka programlarda basılan tuşlara yalnızca bunun için ve yalnızca kilitliyken bakar, hiçbirini kaydetmez. Görev Yöneticisi açıkken kenara çekilir, kapattıktan birkaç saniye sonra geri gelir. Görev Yöneticisi’ni birkaç saniyede bir arar, fark etmesi için biraz bekle. Görev Yöneticisi zaten açıksa kilit sen kapatana kadar bekler. Windows açık olup olmadığını söyleyemezse kilit yaklaşık yarım dakika sonra geri gelir.
 
 **Nasıl biter.** **Yola Çık**’a bas ve yolculuğunu yap. Bitince **Bilgisayarımı Aç**’a bas ya da birkaç saniye bekle, kendi açılır.
 
@@ -131,7 +133,7 @@ Bunları uygulamada **Ayarlar** sayfasındaki **Kaynaklar ve Lisanslar** bölüm
 
 Ayrıntılar her paketin `SOURCES.md` dosyasında: [Japonca](packs/japanese/SOURCES.md), [İspanyolca](packs/spanish/SOURCES.md) ve [İngilizce](packs/english/SOURCES.md).
 
-Uygulama ayrıca [Electron](https://www.electronjs.org) ve tekrarlarını planlayan [ts-fsrs](https://www.npmjs.com/package/ts-fsrs) ile çalışır. İkisi de MIT lisanslıdır.
+Uygulama ayrıca [Electron](https://www.electronjs.org), tekrarlarını planlayan [ts-fsrs](https://www.npmjs.com/package/ts-fsrs) ve Windows tuşunu tutan [koffi](https://www.npmjs.com/package/koffi) ile çalışır. Üçü de MIT lisanslıdır.
 
 ## Katkıda bulun
 

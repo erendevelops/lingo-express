@@ -47,10 +47,16 @@ jobs:
           test "v$version" = "$GITHUB_REF_NAME"
           awk -v heading="## $version" '$0 == heading { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
           grep -q . notes.md
+          # The file comes first: GitHub keeps the list of files closed, at the end of the page.
+          file="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Lingo-Express-Setup.exe"
+          { printf '# [⬇ Download for Windows](%s)\n\n' "$file"
+            printf 'Türkçe: **[⬇ Windows için indir](%s)**\n\n' "$file"
+            printf 'Open the file you downloaded. If Windows shows a warning, choose **More info**, then **Run anyway**: the installer is not signed.\n\n## What is in it\n'
+            cat notes.md; } > body.md
       - run: npm ci
       - run: npm run installer
       - run: sha256sum *.exe > SHA256SUMS.txt
         working-directory: release
-      - run: gh release create "$GITHUB_REF_NAME" release/*.exe release/SHA256SUMS.txt --draft --verify-tag --title "Lingo Express ${GITHUB_REF_NAME#v}" --notes-file notes.md
+      - run: gh release create "$GITHUB_REF_NAME" release/*.exe release/SHA256SUMS.txt --draft --verify-tag --title "Lingo Express ${GITHUB_REF_NAME#v}" --notes-file body.md
         env:
           GH_TOKEN: ${{ github.token }}

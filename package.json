@@ -1,6 +1,6 @@
 {
   "name": "lingo-express",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A locked language lesson once a day.",
   "license": "MIT",
   "author": "Lingo Express contributors",
@@ -65,7 +65,7 @@
         "en_US",
         "tr_TR"
       ],
-      "artifactName": "Lingo-Express-Setup-${version}.${ext}"
+      "artifactName": "Lingo-Express-Setup.${ext}"
     },
     "npmRebuild": false
   }

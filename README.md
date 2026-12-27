@@ -4,6 +4,8 @@
 
 A free Windows app that makes time for language practice. The first time you use your PC each day, it covers the screen until you have done a short lesson. A lesson is called a ride, and takes 5 to 10 minutes.
 
+[![Download for Windows](docs/download.svg)](../../releases/latest/download/Lingo-Express-Setup.exe)
+
 ![The Today page: a train window with a station sign that names the next stop](docs/today.png)
 
 - **Japanese and Spanish,** explained in English or Turkish, and **English** for speakers of Turkish.
@@ -22,7 +24,7 @@ Before you start, check that Ctrl+Alt+Del lets you open Task Manager on your PC.
 
 You need 64-bit Windows 10 or 11.
 
-1. Download `Lingo-Express-Setup-<version>.exe` from [Releases](../../releases/latest), and open it. It needs no administrator rights.
+1. **[Download Lingo Express](../../releases/latest/download/Lingo-Express-Setup.exe)** and open `Lingo-Express-Setup.exe`. It needs no administrator rights.
 2. The installer is not signed, so Windows may say “Windows protected your PC”. If you trust where you got the file, choose **More info**, then **Run anyway**.
 3. The app opens by itself and asks what you want to learn and for how long.
 
@@ -43,7 +45,7 @@ The Close button puts the app out of the way, but it keeps running. There is no 
 
 A new day starts at 04:00, not at midnight. If you are already working at 04:00, it does not interrupt you until one of the things above happens. A ride you are in the middle of then is not thrown away: you can finish it.
 
-**What it does.** It fills the screen, stays on top, and covers your other monitors. It steps out of the way while Task Manager is open, and comes back a few seconds after you close it. It looks for Task Manager every few seconds, so give it a moment to notice. If Task Manager is already open, the lock stays out of the way until you close it. If Windows cannot say whether it is still open, the lock comes back after about half a minute.
+**What it does.** It fills the screen, stays on top, and covers your other monitors. The Windows key does nothing while it is locked, so shortcuts such as Win+Tab and Win+L do not work. The app looks at keys pressed in other programs only for this, only while it is locked, and keeps none of them. It steps out of the way while Task Manager is open, and comes back a few seconds after you close it. It looks for Task Manager every few seconds, so give it a moment to notice. If Task Manager is already open, the lock stays out of the way until you close it. If Windows cannot say whether it is still open, the lock comes back after about half a minute.
 
 **How it ends.** Press **Depart** and do your ride. When the ride is over, press **Open My PC**, or wait a few seconds and it opens by itself.
 
@@ -131,7 +133,7 @@ The app shows these too, under **Settings**, in **Sources and Licences**.
 
 Details are in the `SOURCES.md` of each pack: [Japanese](packs/japanese/SOURCES.md), [Spanish](packs/spanish/SOURCES.md) and [English](packs/english/SOURCES.md).
 
-The app also uses [Electron](https://www.electronjs.org) and [ts-fsrs](https://www.npmjs.com/package/ts-fsrs) (which schedules your reviews). Both are under the MIT licence.
+The app also uses [Electron](https://www.electronjs.org), [ts-fsrs](https://www.npmjs.com/package/ts-fsrs) (which schedules your reviews) and [koffi](https://www.npmjs.com/package/koffi) (which holds back the Windows key). All three are under the MIT licence.
 
 ## Contributing
 
